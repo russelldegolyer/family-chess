@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
 | 2026-11-18 | 4 |
 | 2026-11-17 | 19 |
@@ -20,7 +21,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-24 — 30-day course (deployed 3:43 PM)
 
 **Added**
 - 30-day course: one locked course for every account, in six units (Foundations, First tactics, Checkmates, Openings and attack, Combinations, Endgames), with a unit test at the end of each and a final test on day 30.
