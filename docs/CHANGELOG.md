@@ -20,6 +20,17 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+**Added**
+- 30-day course: one locked course for every account, in six units (Foundations, First tactics, Checkmates, Openings and attack, Combinations, Endgames), with a unit test at the end of each and a final test on day 30.
+  - Each day teaches one topic: a morning session to learn it (warm-up, the idea, practice, prove it, a game) and an evening session to make it stick (speed round, more puzzles on the topic, mixed review from earlier days, Spot the threat or Blunder check, a game). Each session is about 2 hours.
+  - A day opens when the day before is finished; the evening opens after the morning. Puzzles, drills, speed rounds and finished games count toward the block you started.
+  - Chapters, Academy lessons and endgame challenges stay locked until the course reaches them; everything else opens once the course is done.
+  - The 30-day course card replaces the Your path card at the top of Training; Your path now lists chapters in course order.
+- Five new chapters: Develop and castle (with a model opening on the board), Attacking f2 and f7 (with the four-move mate), Trapped pieces, Attack the king, and Rook endgames.
+- Your path filter gains Openings.
+
 ## 2026-11-19 — Your path: filter, steps, goals (deployed 11:15 PM)
 
 **Improved**

@@ -105,3 +105,9 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 ## D-42 Skewers: the pattern first (2026-11-19)
 - Skewer Practice and Speed rounds use puzzles whose first move is the skewer, read from the solution line with the same test Lichess uses to tag skewers; Prove it may need a setup move first. Hints ring the two pieces on the line, and results explain that puzzle's skewer.
 - A chapter's Learn step can carry worked examples on the board, one tap per step (`learn(text, look, demo)`); Skewers has two.
+
+## D-43 The 30-day course is the way through training (2026-11-24)
+- Learning chess is the point, so training is one locked course: 30 days in six units, each day one topic with a ~2-hour morning session (learn) and a ~2-hour evening session (reinforce). A day opens when the previous day is finished; tests close each unit.
+- Chapters, Academy lessons and endgame challenges open on the day the course reaches them (all of them after day 30). Free practice (puzzles, drills, speed rounds, games) stays open. Supersedes "everything is open" on Your path.
+- Same course for every account; progress lives in the training profile (`P.course`).
+

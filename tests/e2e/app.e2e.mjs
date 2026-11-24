@@ -99,6 +99,7 @@ test('Skewers chapter: two worked examples, then a skewer puzzle with a ringed h
   const tap = (txt) => page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((e) => e.offsetParent && !e.disabled && e.textContent.includes(t)); if (!b) throw new Error('no button ' + t); b.click(); }, txt);
   const ready = (txt) => page.waitForFunction((t) => [...document.querySelectorAll('button')].some((b) => b.offsetParent && !b.disabled && b.textContent.includes(t)), txt, { timeout: 15000, polling: 100 });
   await page.evaluate(() => familyChessTraining.open());
+  await page.evaluate(() => familyChessTraining._test.courseSkip(8));   /* Skewers is day 8 of the course */
   await page.evaluate(() => familyChessTraining.openChapterId('c9'));
   await page.evaluate(() => [...document.querySelectorAll('.tr-step')][0].click());
   await tap('See it on the board');
@@ -133,6 +134,30 @@ test('Your style: tapping a dot on the accuracy line shows that game', async () 
   });
   assert.match(cap, /online · won · accuracy 84/);
   assert.match(cap, /Open ›/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('30-day course: day 1 opens, later chapters are locked, a puzzle block counts solved puzzles', async () => {
+  const { page, ctx, errors } = await open({ width: 390, height: 844, store: { 'chess.trainView': '2d' } });
+  await page.evaluate(() => familyChessTraining.open());
+  assert.match(await page.evaluate(() => document.querySelector('.tr-course-card')?.textContent || ''), /Day 1 of 30/);
+  /* locked: Skewers (day 8) sends you to the course instead */
+  await page.evaluate(() => familyChessTraining.openChapterId('c9'));
+  assert.ok(await page.evaluate(() => !!document.querySelector('.tr-course-hero')));
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.tr-course-day.locked').length), 29);
+  /* demos in the new opening chapters are legal */
+  const bad = await page.evaluate(() => { const C = familyChessBoard.Chess, out = [];
+    for (const ch of familyChessTraining._test.CHAPTERS) for (const D of ch.learn?.demo || []) { const c = new C(D.fen); for (const s of D.steps) for (const u of s.moves || []) { try { if (!c.move({ from: u.slice(0, 2), to: u.slice(2, 4) })) out.push(ch.id + ' ' + u); } catch { out.push(ch.id + ' ' + u); } } }
+    return out; });
+  assert.deepEqual(bad, []);
+  /* the warm-up block: solve one puzzle and it counts 1/10 */
+  await page.evaluate(() => [...document.querySelectorAll('.tr-actions button')].find((b) => b.textContent.includes('Start: Warm-up')).click());
+  await page.waitForFunction(() => familyChessTraining._test.pz() && familyChessBoard.moves().length === 1, null, { timeout: 15000, polling: 100 });
+  const moves = await page.evaluate(() => familyChessTraining._test.pz().p.moves);
+  for (let i = 1; i < moves.length; i += 2) await page.waitForFunction(([u, n]) => { if (familyChessBoard.moves().length === n - 1) familyChessBoard.userMove(u); return familyChessBoard.moves().length >= n; }, [moves[i], i + 1], { timeout: 15000, polling: 150 });
+  await page.waitForFunction(() => !!document.querySelector('.tr-result'), null, { timeout: 15000, polling: 100 });
+  assert.match(await page.evaluate(() => [...document.querySelectorAll('.tr-say')].map((e) => e.textContent).join(' ')), /Today: 1\/10/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

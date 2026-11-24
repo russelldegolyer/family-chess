@@ -47,7 +47,24 @@ test('Your path: steps count, a kind filter, a goal on each chapter, and it foll
   const { readFileSync } = await import('node:fs');
   const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
   assert.match(t, /' · ' \+ steps \+ ' of ' \+ all \+ ' steps'/);
-  assert.match(t, /\['tactics', 'Tactics'\], \['mates', 'Mates'\], \['endgames', 'Endgames'\], \['defense', 'Defense'\]/);
+  assert.match(t, /\['openings', 'Openings'\], \['tactics', 'Tactics'\], \['mates', 'Mates'\], \['endgames', 'Endings'\], \['defense', 'Defense'\]/);
   assert.match(t, /'After this chapter'/);
   assert.match(t, /if \(S\.N < 3\) return null;/);
+});
+
+test('30-day course: six units, locked days, morning and evening sessions, ticks from puzzles and drills', async () => {
+  const { readFileSync } = await import('node:fs');
+  const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
+  const units = [...t.matchAll(/\{ title: '[^']+', days: \[([^\]]+)\] \}/g)].map((m) => m[1].split(',').length);
+  assert.equal(units.reduce((a, b) => a + b, 0), 30);
+  assert.match(t, /function courseDay\(\) \{ for \(let d = 0; d < DAYS\.length; d\+\+\) if \(!dayDone\(d\)\) return d; return DAYS\.length; \}/);
+  assert.match(t, /if \(!chapterOpen\(ch\)\) return openCourse\(\);/);
+  assert.match(t, /if \(!lessonOpen\(l\.id\)\) return openCourse\(\);/);
+  assert.match(t, /if \(!challengeOpen\(ch\.id\)\) return openCourse\(\);/);
+  assert.match(t, /courseTick\('puzzle', ok, ok && !PZ\.hints\);/);
+  assert.match(t, /courseTick\('threat', clean\);/);
+  assert.match(t, /courseTick\('blunder', clean\);/);
+  assert.match(t, /courseTick\('speed', true\);/);
+  assert.match(t, /courseCard\(\), dailyCard\(\),/);
+  for (const id of ['o1', 'o2', 'o3', 'm1', 'e1']) assert.match(t, new RegExp("\\{ id: '" + id + "', title"));
 });

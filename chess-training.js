@@ -295,7 +295,7 @@
     lg.replaceChildren(...items.map(([k, t]) => { const i = el('span', 'tr-lg ' + k); i.append(el('i'), document.createTextNode(t)); return i; }));
   }
   function openHub() {
-    session++; screen = 'hub'; PATH = null; RETURN = null; RV = null;
+    session++; screen = 'hub'; PATH = null; RETURN = null; RV = null; ACTIVE = null;
     top.hidden = true; panel.hidden = true;
     B().onMove(null); B().onTap(null); mark({});
     renderHub(); hub.hidden = false;
@@ -346,7 +346,7 @@
     const you = el('div', 'tr-cards');
     const ng = (P.games || []).length;
     card('Your style', styleLine(), '◎', ng ? String(Math.min(ng, 20)) + (ng === 1 ? ' game' : ' games') : '', () => openStyle()); you.append(cards.lastChild);
-    hub.append(head, hero, mini, pathCard(), dailyCard(), el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards, el('div', 'tr-section', 'You'), you);
+    hub.append(head, hero, mini, courseCard(), dailyCard(), el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards, el('div', 'tr-section', 'You'), you);
     const info = el('div', 'tr-cards tr-about-row');
     const ab = btn('', 'tr-card', () => openAbout());
     ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">i</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
@@ -773,8 +773,11 @@
     zugzwang: 'Any move your opponent makes will hurt their position. Find the quiet waiting move.', quietMove: 'The strongest move is quiet: no check, no capture, but a big threat.',
     intermezzo: 'Before recapturing, insert a stronger in-between move.', capturingDefender: 'Take the piece that defends the key square.', exposedKing: 'The king is exposed. Attack it.',
     endgame: 'Endgame tactic: count tempi and use your king actively.', crushing: 'A strong blow decides the game.',
+    opening: 'An opening trick: something is loose or the king is still in the middle. Punish it.', attackingF2F7: 'Aim at f2 or f7 — the square only the king defends.',
+    kingsideAttack: 'Go after the king: count attackers against defenders and open a line.', rookEndgame: 'Rook endgame: active rook, active king, and watch the checks.',
+    pawnEndgame: 'Pawn endgame: count moves to the queening square and use the opposition.',
   };
-  const NAME = { mateIn1: 'Mate in 1', mateIn2: 'Mate in 2', mateIn3: 'Mate in 3', mateIn4: 'Mate in 4', mateIn5: 'Mate in 5', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check', sacrifice: 'Sacrifice', defensiveMove: 'Defensive move', promotion: 'Promotion', hangingPiece: 'Hanging piece', backRankMate: 'Back-rank mate', deflection: 'Deflection', attraction: 'Attraction', zugzwang: 'Zugzwang', quietMove: 'Quiet move', trappedPiece: 'Trapped piece', clearance: 'Clearance', interference: 'Interference', intermezzo: 'In-between move', xRayAttack: 'X-ray attack', capturingDefender: 'Remove the defender', exposedKing: 'Exposed king', advancedPawn: 'Advanced pawn', endgame: 'Endgame' };
+  const NAME = { opening: 'Opening', attackingF2F7: 'f2/f7 attack', kingsideAttack: 'King attack', rookEndgame: 'Rook endgame', pawnEndgame: 'Pawn endgame', mateIn1: 'Mate in 1', mateIn2: 'Mate in 2', mateIn3: 'Mate in 3', mateIn4: 'Mate in 4', mateIn5: 'Mate in 5', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check', sacrifice: 'Sacrifice', defensiveMove: 'Defensive move', promotion: 'Promotion', hangingPiece: 'Hanging piece', backRankMate: 'Back-rank mate', deflection: 'Deflection', attraction: 'Attraction', zugzwang: 'Zugzwang', quietMove: 'Quiet move', trappedPiece: 'Trapped piece', clearance: 'Clearance', interference: 'Interference', intermezzo: 'In-between move', xRayAttack: 'X-ray attack', capturingDefender: 'Remove the defender', exposedKing: 'Exposed king', advancedPawn: 'Advanced pawn', endgame: 'Endgame' };
   let devSet = null;
   async function loadDev() {
     if (devSet) return devSet;
@@ -791,6 +794,7 @@
   /* opt (drills, speed rounds): { theme: string | string[], lo, hi } instead of the puzzle settings */
   let focusName = '';
   async function nextPuzzle(opt = null) {
+    if (PATH && PATH.themes) PATH.theme = PATH.themes[Math.floor(Math.random() * PATH.themes.length)];   /* course blocks mix their themes */
     focusName = '';
     let cat = CATS.find((c) => c[0] === P.settings.cat) || CATS[0];
     const recent = new Set(P.puzzle.history.slice(-300).map((h) => h.id).concat((P.seen || []).slice(-200)));
@@ -849,6 +853,7 @@
     if (PATH && PATH.speed) { PATH.chip = el('span', 'tr-chip dim tr-timer', speedChip()); setTop('Speed · ' + PATH.label, PATH.chip); return; }
     if (PATH && PATH.review) { setTop('Review', el('span', 'tr-chip dim', (RV ? RV.i + 1 : 1) + '/' + (RV ? RV.items.length : 1))); return; }
     if (PATH && PATH.daily) { setTop('Daily puzzle', el('span', 'tr-chip dim', '🔥 ' + (P.daily.streak || 0))); return; }
+    if (PATH && PATH.course) { const S = cstate(PATH.course); setTop(PATH.label, el('span', 'tr-chip dim', PATH.exam ? (S.streak || 0) + '/' + PATH.count + ' in a row' : Math.min(S.n || 0, PATH.count) + '/' + PATH.count)); return; }
     if (PATH) { setTop(PATH.ch.title, el('span', 'tr-chip dim', pathPill())); return; }
     const r = el('button', 'tr-chip', Math.round(P.puzzle.rating) + ''); r.type = 'button'; r.title = 'Puzzle rating · settings';
     r.addEventListener('click', puzzleSettings);
@@ -910,7 +915,7 @@
     PZ.hintBtn = btn('Hint', 'hint', () => hint(), 'hint'); PZ.hintBtn.setAttribute('aria-label', 'Hint (level 1 of 3)');
     const pips = el('span', 'tr-pips'); for (let k = 0; k < 3; k++) pips.append(el('i')); PZ.hintBtn.append(pips);
     if (PATH && PATH.speed) row.append(btn('Pass', 'quiet', () => speedResult(false), 'skip'), btn('Stop round', 'quiet', () => openSpeed(), 'flag'));
-    else row.append(PZ.hintBtn, btn('Solution', 'quiet', () => void showSolution(), 'eye'), btn(PATH && PATH.review ? 'Next card' : 'Skip', 'quiet', () => { if (PATH && PATH.review) { reviewResult(PATH.item, false); return reviewNext(); } if (PATH && PATH.step === 'prove' && !pathState(PATH.ch).prove) { pathState(PATH.ch).streak = 0; save(); } void startPuzzle(); }, 'skip'));
+    else row.append(PZ.hintBtn, btn('Solution', 'quiet', () => void showSolution(), 'eye'), btn(PATH && PATH.review ? 'Next card' : 'Skip', 'quiet', () => { if (PATH && PATH.review) { reviewResult(PATH.item, false); return reviewNext(); } if (PATH && PATH.step === 'prove' && !pathState(PATH.ch).prove) { pathState(PATH.ch).streak = 0; save(); } if (PATH && PATH.exam && !cstate(PATH.course).done) { cstate(PATH.course).streak = 0; save(); } void startPuzzle(); }, 'skip'));
     PZ.rowNode = row;
     panel.append(head, msg, row);
   }
@@ -986,6 +991,7 @@
       pz.attempted++;
       if (ok) { pz.solved++; if (!PZ.hints) pz.clean++; pz.streak++; pz.best = Math.max(pz.best, pz.streak); }
       else { pz.failed++; pz.streak = 0; }
+      courseTick('puzzle', ok, ok && !PZ.hints);
       for (const t of themesList(PZ.p.themes).concat(CATS.filter((c) => c[0] !== 'mixed' && c[2](PZ.p.themes)).map((c) => c[0]))) {
         const s = pz.cats[t] || (pz.cats[t] = { a: 0, s: 0 }); s.a++; if (ok) s.s++;
       }
@@ -1458,16 +1464,16 @@
     back.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Training</span>';
     head.append(back, el('h2', '', 'Endgame Academy'));
     const list = el('div', 'tr-list');
-    let n = 0;
+    let n = 0; const cd = courseDay();
     ALL_LESSONS.forEach((l) => {
       if (l.group) { list.append(el('div', 'tr-group', l.group)); return; }
       const i = n++;
-      const st = P.lessons[l.id] || {};
-      const b = btn('', 'tr-item', () => startLesson(l));
+      const st = P.lessons[l.id] || {}, open = lessonOpen(l.id, cd);
+      const b = btn('', 'tr-item' + (open ? '' : ' locked'), () => (open ? startLesson(l) : openCourse()));
       b.innerHTML = '<span class="tr-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
       b.querySelector('.tr-num').textContent = String(i + 1); b.querySelector('b').textContent = l.title;
-      b.querySelector('.tr-card-text span').textContent = (st.mastered ? 'Mastered' : st.stage ? 'In progress' : 'Not started') + (lessonSide(l) === 'b' ? ' · you defend' : '');
-      b.querySelector('.tr-badge').textContent = st.mastered ? '✓' : '';
+      b.querySelector('.tr-card-text span').textContent = !open ? opensOn(LESSON_DAY[l.id]) : (st.mastered ? 'Mastered' : st.stage ? 'In progress' : 'Not started') + (lessonSide(l) === 'b' ? ' · you defend' : '');
+      b.querySelector('.tr-badge').textContent = !open ? '🔒' : st.mastered ? '✓' : '';
       list.append(b);
     });
     hub.append(head, list); hub.hidden = false;
@@ -1476,6 +1482,7 @@
   /* lesson stages: intro → demo → guided → harder → mastery */
   let LS = null;
   function startLesson(l, stage = 0) {
+    if (!lessonOpen(l.id)) return openCourse();
     hub.hidden = true; screen = 'lesson';
     LS = { l, stage, task: 0, shrinks: 0 };
     runStage();
@@ -1765,18 +1772,20 @@
     for (const [v, label] of [['guided', 'Guided'], ['practice', 'Practice'], ['challenge', 'Challenge']]) modes.append(btn(label, P.settings.mode === v ? 'on' : '', () => { P.settings.mode = v; save(); openChallenges(); }));
     const desc = { guided: 'Suggested moves and explanations as you play.', practice: 'Play on your own; hints when you want them.', challenge: 'No help during the attempt; full review afterwards.' }[P.settings.mode];
     const list = el('div', 'tr-list');
+    const cd = courseDay();
     for (const ch of CHALLENGES) {
-      const st = P.challenges[ch.id] || {};
-      const b = btn('', 'tr-item', () => startChallenge(ch));
+      const st = P.challenges[ch.id] || {}, open = challengeOpen(ch.id, cd);
+      const b = btn('', 'tr-item' + (open ? '' : ' locked'), () => (open ? startChallenge(ch) : openCourse()));
       b.innerHTML = '<span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
       b.querySelector('b').textContent = ch.title;
-      b.querySelector('.tr-card-text span').textContent = st.attempts ? (st.wins || 0) + ' won of ' + st.attempts + (st.best ? ' · best ' + '★'.repeat(st.best) : '') : 'Not tried';
-      b.querySelector('.tr-badge').textContent = st.wins ? '✓' : '';
+      b.querySelector('.tr-card-text span').textContent = !open ? opensOn(CHALLENGE_DAY[ch.id]) : st.attempts ? (st.wins || 0) + ' won of ' + st.attempts + (st.best ? ' · best ' + '★'.repeat(st.best) : '') : 'Not tried';
+      b.querySelector('.tr-badge').textContent = !open ? '🔒' : st.wins ? '✓' : '';
       list.append(b);
     }
     hub.append(head, modes, el('p', 'tr-note', desc), list); hub.hidden = false;
   }
   async function startChallenge(ch, forced) {
+    if (!challengeOpen(ch.id)) return openCourse();
     hub.hidden = true; screen = 'challenge';
     await loadTables();
     const mode = forced || P.settings.mode;
@@ -1870,6 +1879,41 @@
       practice: { theme: 'mateIn3', lo: 1100, hi: 1900, count: 6 }, prove: { theme: 'mateIn3', lo: 1500, hi: 2200, count: 3 } },
     { id: 'c16', title: 'Two bishops and B + N', blurb: 'The hardest basic mates.',
       learn: { lesson: 'l6' }, practice: { lesson: 'l7' }, prove: { challenge: 'kbb' } },
+    { id: 'o1', title: 'Develop and castle', blurb: 'The first ten moves: center, pieces out, king safe.',
+      learn: learn(['The opening has one job: get ready to fight. Put a pawn in the center, bring your knights and bishops out, and castle — usually all within the first ten moves.',
+        'Move each piece once before you move any piece twice. Keep your queen at home early: when she comes out first, your opponent develops while chasing her.',
+        'Once your king is castled and your rooks see each other along the back rank, the opening is over and you are ready for the middlegame.'],
+      ['A pawn on e4 or d4 (e5 or d5 for Black)', 'Knights before bishops, toward the center', 'Castled by move 10, rooks connected'], [
+        { title: 'A model opening', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', steps: [
+          { moves: ['e2e4', 'e7e5'], say: 'Both sides start by taking the center with a pawn.', rings: ['e4', 'e5'] },
+          { moves: ['g1f3', 'b8c6'], say: 'A knight comes out with a threat (the e5 pawn), and Black defends with a knight of their own.', rings: ['f3', 'c6'] },
+          { moves: ['f1c4', 'f8c5'], say: 'Bishops out to active squares, aiming at the center and the opponent’s king side.', rings: ['c4', 'c5'] },
+          { moves: ['e1g1', 'g8f6'], say: 'White castles: the king is safe and the rook joins the game. Four moves, three pieces out.', rings: ['g1', 'f1'] },
+          { moves: ['d2d3', 'e8g8'], say: 'Black castles too. Both sides are developed — this is what a good opening looks like.', rings: ['g8', 'f8'] }] },
+      ]),
+      practice: { theme: 'opening', lo: 500, hi: 1300, count: 6 }, prove: { theme: 'opening', lo: 900, hi: 1600, count: 3 } },
+    { id: 'o2', title: 'Attacking f2 and f7', blurb: 'The weakest square at the start of the game, and how to use or guard it.',
+      learn: learn(['At the start, f7 (f2 for White) is guarded only by the king. That makes it the favorite target of early attacks — a bishop on c4 and a queen on h5 or f3 can mate there.',
+        'When you attack it, bring two pieces at it. When you defend, a knight on f6, the queen on e7, or castling early takes the danger away.'],
+      ['A bishop on c4 (or c5) aimed at f7 (f2)', 'Queen and bishop on the same target', 'Knight on f6 / f3 as the guard'], [
+        { title: 'The four-move mate', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', steps: [
+          { moves: ['e2e4', 'e7e5', 'f1c4', 'b8c6'], say: 'White’s bishop on c4 already looks at f7.', rings: ['c4', 'f7'] },
+          { moves: ['d1h5', 'g8f6'], say: 'The queen joins in: two pieces now aim at f7. Nf6 attacks the queen but does not defend f7…', rings: ['h5', 'c4', 'f7'] },
+          { moves: ['h5f7'], say: 'Qxf7 is checkmate. The defense was g6 or Qe7, which guard f7 — always ask what the queen threatens.', rings: ['f7'] }] },
+      ]),
+      practice: { theme: 'attackingF2F7', lo: 500, hi: 1400, count: 6 }, prove: { theme: 'attackingF2F7', lo: 900, hi: 1800, count: 3 } },
+    { id: 'o3', title: 'Trapped pieces', blurb: 'Win a piece that has nowhere to go.',
+      learn: learn(['A piece is trapped when every square it can reach is attacked. Then you do not need to capture it right away — just attack it, and it is lost.',
+        'Bishops that grab a pawn on a7 or h7, knights on the edge and queens that wander deep into the enemy camp get trapped most often. Count a piece’s escape squares before you send it in.'],
+      ['A piece on the edge or in the corner', 'A greedy capture deep in enemy territory', 'Pawns that take away escape squares']),
+      practice: { theme: 'trappedPiece', lo: 600, hi: 1600, count: 6 }, prove: { theme: 'trappedPiece', lo: 1000, hi: 1900, count: 3 } },
+    { id: 'm1', title: 'Attack the king', blurb: 'Bring more attackers than defenders, then break through.',
+      learn: learn(['An attack on the king works when you have more pieces near it than your opponent has defending it. Count them before you start.',
+        'Open lines toward the king with pawn pushes or sacrifices, bring the queen and rooks over, and look for checks that drag the king out into the open.'],
+      ['More attackers than defenders', 'Open files and diagonals toward the king', 'Checks that pull the king forward']),
+      practice: { theme: 'kingsideAttack', lo: 700, hi: 1500, count: 6 }, prove: { theme: 'kingsideAttack', lo: 1100, hi: 1900, count: 3 } },
+    { id: 'e1', title: 'Rook endgames', blurb: 'The most common endgame: build a bridge to win, hold the third rank to draw.',
+      learn: { lesson: 'r1' }, practice: { lesson: 'r2' }, prove: { theme: 'rookEndgame', lo: 900, hi: 1700, count: 3 } },
   ];
   const pathState = (ch) => P.path[ch.id] || (P.path[ch.id] = { learn: false, practice: 0, prove: false, streak: 0 });
   const lessonById = (id) => LESSONS.find((l) => l.id === id);
@@ -1885,7 +1929,205 @@
   const STEPS = ['learn', 'practice', 'prove'];
   const chapterDone = (ch) => STEPS.every((k) => stepDone(ch, k));
   const nextStep = (ch) => STEPS.find((k) => !stepDone(ch, k)) || null;
-  const recommended = () => { try { const f = styleFocus(); if (f && f.ch) return f.ch; } catch { /* no profile yet */ } return CHAPTERS.find((ch) => !chapterDone(ch)) || null; };
+  const recommended = () => {
+    const cd = courseDay(), today = CHAPTERS.find((c) => c.id === DAYS[cd]?.topic);
+    if (today && !chapterDone(today)) return today;
+    try { const f = styleFocus(); if (f && f.ch) return f.ch; } catch { /* no profile yet */ }
+    return CHAPTERS.find((ch) => chapterOpen(ch, cd) && !chapterDone(ch)) || null;
+  };
+
+  /* ------------------------------------------------------------------ 30-day course (D-43)
+     One locked course for every account. Each day teaches one topic: a morning session to learn it (about 2 hours)
+     and an evening session to make it stick (about 2 hours). A day opens when the day before is finished; chapters,
+     Academy lessons and endgame challenges open on the day the course reaches them, and everything else once it's done. */
+  const UNITS = [
+    { title: 'Foundations', days: ['c1', 'c2', 'd1', 'o1', 'test'] },
+    { title: 'First tactics', days: ['c3', 'c5', 'c9', 'd3', 'test'] },
+    { title: 'Checkmates', days: ['c4', 'c7', 'c6', 'd2', 'c8', 'test'] },
+    { title: 'Openings and attack', days: ['o2', 'o3', 'm1', 'd4', 'test'] },
+    { title: 'Combinations', days: ['c10', 'c13', 'c15', 'test'] },
+    { title: 'Endgames', days: ['c11', 'c12', 'e1', 'c14', 'final'] },
+  ];
+  const DAYS = []; UNITS.forEach((u, unit) => u.days.forEach((topic) => DAYS.push({ unit, topic })));
+  const TOPIC_THEME = { c1: 'mateIn1', c2: 'hangingPiece', d1: 'hangingPiece', o1: 'opening', c3: 'fork', c5: 'pin', c9: 'skewer', d3: 'fork', c4: 'mateIn1', c7: 'mateIn2',
+    c6: 'backRankMate', d2: 'backRankMate', c8: 'mateIn2', o2: 'attackingF2F7', o3: 'trappedPiece', m1: 'kingsideAttack', d4: 'defensiveMove', c10: 'discoveredAttack',
+    c13: 'deflection', c15: 'mateIn3', c11: 'pawnEndgame', c12: 'pawnEndgame', e1: 'rookEndgame', c14: 'defensiveMove' };
+  const TOPIC_DAY = {}; DAYS.forEach((D, i) => { if (!(D.topic in TOPIC_DAY)) TOPIC_DAY[D.topic] = i; });
+  /* chapters in course order (chapters outside the course go last) */
+  CHAPTERS.sort((a, b) => (TOPIC_DAY[a.id] ?? 99) - (TOPIC_DAY[b.id] ?? 99));
+  /* the day an Academy lesson or endgame challenge opens: the day its chapter is taught */
+  const LESSON_DAY = {}, CHALLENGE_DAY = {};
+  for (const ch of CHAPTERS) {
+    const d = TOPIC_DAY[ch.id]; if (d == null) continue;
+    for (const k of STEPS) { if (ch[k].lesson && !(ch[k].lesson in LESSON_DAY)) LESSON_DAY[ch[k].lesson] = d; if (ch[k].challenge && !(ch[k].challenge in CHALLENGE_DAY)) CHALLENGE_DAY[ch[k].challenge] = d; }
+  }
+  const themesThrough = (d) => [...new Set(DAYS.slice(0, d + 1).map((D) => TOPIC_THEME[D.topic]).filter(Boolean))];
+  const cstate = (id) => { const C = P.course || (P.course = { b: {} }); return C.b[id] || (C.b[id] = {}); };
+  /* what each session holds: [{ id, kind, title, sub, min, ... }] */
+  function dayPlan(d) {
+    const D = DAYS[d], ch = CHAPTERS.find((c) => c.id === D.topic), unit = D.unit;
+    const lo = 600 + unit * 100, hi = 1300 + unit * 100, today = TOPIC_THEME[D.topic], past = themesThrough(d - 1);
+    const blk = (id, kind, title, sub, min, x = {}) => ({ id: 'd' + (d + 1) + id, kind, title, sub, min, lo, hi, ...x });
+    const warm = blk('m1', 'review', 'Warm-up', d ? 'Your review cards, or 10 puzzles from earlier days' : '10 easy mate-in-one puzzles', 15, { n: 10, themes: d ? past : ['mateIn1'], lo: 400, hi: 1100 });
+    const game = (id, sub) => blk(id, 'game', 'Play a full game', sub + ' It’s checked off when the game ends.', 35);
+    if (!ch) {
+      const pool = D.topic === 'final' ? themesThrough(d) : [...new Set(UNITS[unit].days.map((t) => TOPIC_THEME[t]).filter(Boolean))];
+      const what = D.topic === 'final' ? 'everything in the course' : 'this unit';
+      return {
+        test: true, title: D.topic === 'final' ? 'Final test' : 'Unit test: ' + UNITS[unit].title,
+        morning: [warm, blk('m2', 'puzzles', 'Unit review', '20 puzzles from ' + what, 40, { n: 20, themes: pool }),
+          blk('m3', 'exam', D.topic === 'final' ? 'Final test' : 'Unit test', 'Solve 6 in a row with no hints and no misses', 30, { n: 6, themes: pool }),
+          game('m4', 'Against the computer or a friend.')],
+        evening: [blk('e1', 'threat', 'Spot the threat', '10 positions', 20, { n: 10 }), blk('e2', 'blunder', 'Blunder check', '10 positions', 15, { n: 10 }),
+          blk('e3', 'puzzles', 'Mixed puzzles', '20 from everything so far', 35, { n: 20, themes: themesThrough(d) }), game('e4', 'A slow, careful game.')],
+      };
+    }
+    return {
+      title: ch.title, ch,
+      morning: [warm,
+        blk('m2', 'step', 'Learn: ' + ch.title, stepLabel(ch, 'learn'), 20, { ch, step: 'learn' }),
+        blk('m3', 'step', 'Practice', stepLabel(ch, 'practice'), 30, { ch, step: 'practice' }),
+        blk('m4', 'step', 'Prove it', stepLabel(ch, 'prove'), 20, { ch, step: 'prove' }),
+        game('m5', 'Look for today’s idea in a real game.')],
+      evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + (NAME[today] || today).toLowerCase() + ' puzzles', 10, { theme: today, n: 1 }),
+        blk('e2', 'puzzles', 'More ' + (NAME[today] || today).toLowerCase(), '15 more puzzles on today’s topic', 30, { n: 15, themes: [today] }),
+        blk('e3', 'puzzles', 'Mixed review', '15 puzzles from earlier days', 25, { n: 15, themes: past.length ? past : [today] }),
+        blk('e4', d % 2 ? 'blunder' : 'threat', d % 2 ? 'Blunder check' : 'Spot the threat', '8 positions', 20, { n: 8 }),
+        game('e5', 'Against the computer or a friend.')],
+    };
+  }
+  function blockDone(b) {
+    const S = cstate(b.id); if (S.done) return true;
+    const ok = b.kind === 'step' ? stepDone(b.ch, b.step)
+      : b.kind === 'game' ? !!S.base && (P.games || []).some((g) => g.at > S.base)
+      : b.kind === 'exam' ? (S.streak || 0) >= b.n : (S.n || 0) >= b.n;
+    if (ok) { S.done = true; save(); }
+    return ok;
+  }
+  const sessionDone = (list) => list.every(blockDone);
+  const dayDone = (d) => { const pl = dayPlan(d); return sessionDone(pl.morning) && sessionDone(pl.evening); };
+  function courseDay() { for (let d = 0; d < DAYS.length; d++) if (!dayDone(d)) return d; return DAYS.length; }
+  const chapterOpen = (ch, cd = courseDay()) => (TOPIC_DAY[ch.id] == null ? cd >= DAYS.length : TOPIC_DAY[ch.id] <= cd);
+  const lessonOpen = (id, cd = courseDay()) => (LESSON_DAY[id] == null ? cd >= DAYS.length : LESSON_DAY[id] <= cd);
+  const challengeOpen = (id, cd = courseDay()) => (CHALLENGE_DAY[id] == null ? cd >= DAYS.length : CHALLENGE_DAY[id] <= cd);
+  const opensOn = (day) => (day == null ? 'Opens after the 30-day course' : 'Opens on day ' + (day + 1) + ' of the course');
+
+  /* the block being worked on: puzzles, drills and speed rounds finished while it's active count toward it */
+  let ACTIVE = null;
+  function courseTick(kind, ok, clean) {
+    const b = ACTIVE; if (!b) return;
+    const S = cstate(b.id); if (S.done) return;
+    if (b.kind === 'exam' && kind === 'puzzle') S.streak = clean ? (S.streak || 0) + 1 : 0;
+    else if (kind === 'puzzle' && (b.kind === 'puzzles' || b.kind === 'review')) { if (!ok) return; S.n = (S.n || 0) + 1; }
+    else if (kind === b.kind && (kind === 'threat' || kind === 'blunder' || kind === 'speed')) S.n = (S.n || 0) + 1;
+    else return;
+    save();
+    if (blockDone(b)) setTimeout(courseBlockFinished, 0);
+  }
+  /* a finished block: put "back to today" first on whatever result panel is showing */
+  function courseBlockFinished() {
+    const row = panel.querySelector('.tr-actions'); if (!row || row.querySelector('.tr-course-back')) return;
+    row.querySelectorAll('.primary').forEach((x) => x.classList.replace('primary', 'quiet'));
+    row.prepend(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'));
+  }
+  function startBlock(b) {
+    ACTIVE = b;
+    const back = withLabel(() => openCourse(), 'Today'), S = cstate(b.id);
+    if (b.kind === 'step') { runStep(b.ch, b.step); RETURN = back; return; }
+    if (b.kind === 'game') { S.base = Date.now(); save(); ACTIVE = null; close(); return; }
+    if (b.kind === 'threat') { PATH = null; RETURN = back; return startThreat(); }
+    if (b.kind === 'blunder') { PATH = null; RETURN = back; return startBlunder(); }
+    if (b.kind === 'speed') { startSpeed(b.theme, NAME[b.theme] || b.theme); RETURN = back; return; }
+    if (b.kind === 'review' && reviewDue().length) { openReview(); ACTIVE = b; RETURN = back; return; }
+    PATH = { course: b.id, themes: b.themes, lo: b.lo, hi: b.hi, step: 'course', exam: b.kind === 'exam', count: b.n, label: b.title };
+    RETURN = back; hub.hidden = true; screen = 'puzzle'; void startPuzzle();
+  }
+  /* course puzzle results: progress toward the block, or the test streak */
+  function coursePuzzleResult(clean, noHints, row) {
+    const S = cstate(PATH.course), n = PATH.count, done = !!S.done;
+    if (done) row.replaceChildren(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'), btn('One more', 'quiet', () => void startPuzzle(), 'retry'));
+    if (PATH.exam) return el('div', 'tr-say' + (done ? ' good' : ''), done ? 'Test passed!' : (clean && noHints ? 'In a row: ' : 'Streak reset — no misses or hints in a test: ') + (S.streak || 0) + '/' + n);
+    return el('div', 'tr-say' + (done ? ' good' : ''), done ? 'Block complete!' : (clean ? 'Today: ' : 'Solve it to count it: ') + Math.min(S.n || 0, n) + '/' + n);
+  }
+
+  function courseCard() {
+    const cd = courseDay();
+    const c = btn('', 'tr-path-card tr-course-card', () => openCourse());
+    c.innerHTML = '<span class="tr-path-top"><span>30-day course</span><em></em></span><b></b><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
+    if (cd >= DAYS.length) {
+      c.querySelector('em').textContent = '30 of 30 days'; c.querySelector('b').textContent = 'Course complete'; c.querySelector('.tr-path-sub').textContent = 'Everything is open. Keep sharp with the drills below.';
+      c.querySelector('.tr-path-bar i').style.width = '100%'; return c;
+    }
+    const pl = dayPlan(cd), morning = !sessionDone(pl.morning), list = morning ? pl.morning : pl.evening, nb = list.find((b) => !blockDone(b));
+    const all = pl.morning.concat(pl.evening), done = all.filter(blockDone).length;
+    c.querySelector('em').textContent = 'Day ' + (cd + 1) + ' of ' + DAYS.length;
+    c.querySelector('b').textContent = (morning ? 'Morning: ' : 'Evening: ') + pl.title;
+    c.querySelector('.tr-path-sub').textContent = 'Next: ' + nb.title + ' · ' + done + ' of ' + all.length + ' done today';
+    c.querySelector('.tr-path-bar i').style.width = Math.round(done / all.length * 100) + '%';
+    return c;
+  }
+  function openCourse(view) {
+    session++; screen = 'course'; PATH = null; ACTIVE = null; RETURN = null; RV = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
+    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    const cd = courseDay(), d = Math.min(view ?? cd, DAYS.length - 1), D = DAYS[d], pl = dayPlan(d);
+    hub.append(subHead('30-day course', openHub, 'Training'));
+    hub.append(el('p', 'tr-note', cd >= DAYS.length ? 'Course complete — every chapter, lesson and challenge is open.' : 'One topic a day: learn it in the morning, make it stick in the evening. Finish a day to open the next one.'));
+    /* today */
+    const hero = el('div', 'tr-course-hero');
+    const daysDone = Math.min(cd, DAYS.length);
+    hero.append(el('span', 'tr-label', 'Day ' + (d + 1) + ' of ' + DAYS.length + ' · Unit ' + (D.unit + 1) + ': ' + UNITS[D.unit].title), el('b', '', pl.title),
+      el('span', 'tr-course-sub', d < cd ? 'Finished ✓' : d === cd ? (pl.test ? 'Show what you learned in this unit.' : pl.ch.blurb) : 'Locked'));
+    const bar = el('span', 'tr-path-bar'); const bi = el('i'); bi.style.width = Math.round(daysDone / DAYS.length * 100) + '%'; bar.append(bi);
+    hero.append(bar, el('span', 'tr-course-sub', daysDone + ' of ' + DAYS.length + ' days finished'));
+    hub.append(hero);
+    let first = null;
+    for (const [label, list, open] of [['Morning · learn it', pl.morning, d <= cd], ['Evening · make it stick', pl.evening, d <= cd && sessionDone(pl.morning)]]) {
+      const sec = el('div', 'tr-course-session');
+      const mins = list.reduce((a, b) => a + b.min, 0);
+      const h = el('div', 'tr-course-sec'); h.append(el('span', '', label), el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 60 * 10) / 10 + ' hours' : '🔒 after the morning'));
+      sec.append(h);
+      let lockRest = !open;
+      list.forEach((b, i) => {
+        const done = blockDone(b), S = cstate(b.id), locked = lockRest && !done, isNext = !done && !locked && !first;
+        if (!done && !locked && !first) first = b;
+        if (!done) lockRest = true;
+        const row = btn('', 'tr-step tr-course-row' + (done ? ' done' : '') + (isNext ? ' next' : '') + (locked ? ' locked' : ''), () => { if (!locked) startBlock(b); });
+        row.innerHTML = '<span class="tr-step-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-course-prog"></span>';
+        row.querySelector('.tr-step-num').textContent = done ? '✓' : locked ? '🔒' : String(i + 1);
+        row.querySelector('b').textContent = b.title;
+        row.querySelector('.tr-card-text span').textContent = b.sub + ' · ~' + b.min + ' min';
+        const prog = b.kind === 'exam' ? (S.streak || 0) + '/' + b.n : (b.kind === 'puzzles' || b.kind === 'review' || b.kind === 'threat' || b.kind === 'blunder') && !done && S.n ? Math.min(S.n, b.n) + '/' + b.n : '';
+        row.querySelector('.tr-course-prog').textContent = prog;
+        if (locked) row.setAttribute('aria-disabled', 'true');
+        sec.append(row);
+      });
+      hub.append(sec);
+    }
+    const act = el('div', 'tr-actions tr-chap-actions');
+    if (first) act.append(btn('Start: ' + first.title, 'primary', () => startBlock(first), 'play'));
+    else if (d < cd && cd < DAYS.length) act.append(btn('Go to day ' + (cd + 1), 'primary', () => openCourse(cd), 'next'));
+    hub.append(act);
+    /* every day, by unit */
+    const map = el('div', 'tr-course-map');
+    UNITS.forEach((u, ui) => {
+      map.append(el('div', 'tr-group', 'Unit ' + (ui + 1) + ' · ' + u.title));
+      const grid = el('div', 'tr-course-days');
+      DAYS.forEach((x, i) => {
+        if (x.unit !== ui) return;
+        const ch = CHAPTERS.find((c) => c.id === x.topic), name = ch ? ch.title : x.topic === 'final' ? 'Final test' : 'Unit test';
+        const st = i < cd ? 'done' : i === cd ? 'now' : 'locked';
+        const b = btn('', 'tr-course-day ' + st + (i === d ? ' on' : ''), () => { if (st !== 'locked') openCourse(i); });
+        b.innerHTML = '<small></small><b></b>';
+        b.querySelector('small').textContent = (st === 'done' ? '✓ ' : st === 'locked' ? '🔒 ' : '') + 'Day ' + (i + 1);
+        b.querySelector('b').textContent = name;
+        if (st === 'locked') b.setAttribute('aria-disabled', 'true');
+        grid.append(b);
+      });
+      map.append(grid);
+    });
+    hub.append(el('div', 'tr-section', 'All 30 days'), map, btn('All chapters ›', 'tr-link', () => openPath()));
+    hub.hidden = false; hub.scrollTop = 0;
+  }
   const fromGames = (ch) => { try { const f = styleFocus(); return !!(f && f.ch === ch); } catch { return false; } };
   function stepLabel(ch, step) {
     const s = ch[step];
@@ -1913,6 +2155,7 @@
   /* after a path puzzle: count it, and offer the next step when this one is done */
   function pathPuzzleResult(clean, noHints, row) {
     if (PATH.daily) return dailyResult(row);
+    if (PATH.course) return coursePuzzleResult(clean, noHints, row);
     if (PATH.review) {
       const ok = clean && noHints && !PZ.retry; if (!PZ.retry) reviewResult(PATH.item, ok);
       row.replaceChildren(btn('Next card', 'primary', reviewNext, 'next'));
@@ -1927,7 +2170,8 @@
     const note = el('div', 'tr-say ' + (done ? 'good' : ''), done ? (PATH.step === 'practice' ? 'Practice complete! ' : 'Proven! ') + (chapterDone(ch) ? 'Chapter finished.' : 'Next step is open.')
       : PATH.step === 'practice' ? (clean ? 'Counts toward the chapter: ' : 'Solve it without a miss to count it: ') + Math.min(st.practice || 0, s.count) + '/' + s.count
       : (clean && noHints ? 'In a row: ' : 'Streak reset — no misses or hints here: ') + (st.streak || 0) + '/' + s.count);
-    if (done) { row.replaceChildren(btn(chapterDone(ch) ? 'Back to the path' : 'Back to chapter', 'primary', chapterDone(ch) ? openPath : () => openChapter(ch), 'next'), btn('One more', 'quiet', () => void startPuzzle(), 'retry')); }
+    if (done && ACTIVE) { row.replaceChildren(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'), btn('One more', 'quiet', () => void startPuzzle(), 'retry')); }
+    else if (done) { row.replaceChildren(btn(chapterDone(ch) ? 'Back to the path' : 'Back to chapter', 'primary', chapterDone(ch) ? openPath : () => openChapter(ch), 'next'), btn('One more', 'quiet', () => void startPuzzle(), 'retry')); }
     return note;
   }
   /* ---- daily puzzle: one a day from the chapter you're on, with a streak ---- */
@@ -1970,7 +2214,7 @@
   }
   /* Your path filter: which kind of chapter each one is */
   let PATH_FILTER = 'all';
-  const CHAPTER_KIND = { c1: 'mates', c4: 'mates', c6: 'mates', c7: 'mates', c8: 'mates', c15: 'mates', c16: 'mates', c11: 'endgames', c12: 'endgames', c14: 'defense' };
+  const CHAPTER_KIND = { c1: 'mates', c4: 'mates', c6: 'mates', c7: 'mates', c8: 'mates', c15: 'mates', c16: 'mates', c11: 'endgames', c12: 'endgames', e1: 'endgames', c14: 'defense', o1: 'openings', o2: 'openings', o3: 'openings' };
   const chapterKind = (ch) => (ch.defend ? 'defense' : CHAPTER_KIND[ch.id] || 'tactics');
   /* chapter page: what you can do once the chapter is finished */
   const CHAPTER_GOAL = {
@@ -1984,6 +2228,9 @@
     c11: 'Use the opposition and the square rule in king and pawn endings.', c12: 'Win king and pawn endings with key squares.',
     c13: 'Lure a defender away, or give material to break through.', c14: 'Hold a worse position with the best defensive move.',
     c15: 'Keep forcing with checks until mate in three or more.', c16: 'Mate with two bishops, and with bishop and knight.',
+    o1: 'Start every game well: center pawn, pieces out, castled by move 10.', o2: 'Use an early attack on f2/f7 — and stop one against you.',
+    o3: 'Spot a piece with no escape squares and win it.', m1: 'Count attackers and defenders, open lines, and break through to the king.',
+    e1: 'Win a rook ending with the bridge, and hold one with the third-rank defense.',
   };
   function pathCard() {
     const rec = recommended(), done = CHAPTERS.filter(chapterDone).length;
@@ -2000,20 +2247,21 @@
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
-    const rec = recommended();
-    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Each chapter: learn the idea, practice it, then prove it. Everything is open — the green one is recommended next' + (rec && fromGames(rec) ? ', picked from what keeps costing you in your games.' : '.') + ' Chapters marked 🛡 train defense: seeing what your opponent is planning.'));
+    const rec = recommended(), cd = courseDay();
+    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Every chapter in course order. Each one: learn the idea, practice it, then prove it. Chapters open as the 30-day course reaches them; 🛡 chapters train defense.'));
     const seg = el('div', 'tr-seg tr-path-seg');
-    for (const [v, label] of [['all', 'All'], ['tactics', 'Tactics'], ['mates', 'Mates'], ['endgames', 'Endgames'], ['defense', 'Defense']])
+    for (const [v, label] of [['all', 'All'], ['openings', 'Openings'], ['tactics', 'Tactics'], ['mates', 'Mates'], ['endgames', 'Endings'], ['defense', 'Defense']])
       seg.append(btn(label, PATH_FILTER === v ? 'on' : '', () => { PATH_FILTER = v; openPath(); }));
     hub.append(seg);
     const list = el('div', 'tr-path-list');
     CHAPTERS.forEach((ch, i) => {
       if (PATH_FILTER !== 'all' && chapterKind(ch) !== PATH_FILTER) return;
-      const b = btn('', 'tr-chap' + (chapterDone(ch) ? ' done' : '') + (ch === rec ? ' next' : ''), () => openChapter(ch));
+      const open = chapterOpen(ch, cd);
+      const b = btn('', 'tr-chap' + (chapterDone(ch) ? ' done' : '') + (ch === rec ? ' next' : '') + (open ? '' : ' locked'), () => (open ? openChapter(ch) : openCourse()));
       b.innerHTML = '<span class="tr-chap-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-dots"><i></i><i></i><i></i></span>';
-      b.querySelector('.tr-chap-num').textContent = chapterDone(ch) ? '✓' : String(i + 1);
+      b.querySelector('.tr-chap-num').textContent = chapterDone(ch) ? '✓' : open ? String(i + 1) : '🔒';
       b.querySelector('b').textContent = (ch.defend ? '🛡 ' : '') + ch.title;
-      b.querySelector('.tr-card-text span').textContent = ch === rec ? (fromGames(ch) ? 'Recommended from your games · ' : 'Recommended next · ') + ch.blurb : ch.blurb;
+      b.querySelector('.tr-card-text span').textContent = !open ? opensOn(TOPIC_DAY[ch.id]) : ch === rec ? (fromGames(ch) ? 'Recommended from your games · ' : 'Recommended next · ') + ch.blurb : ch.blurb;
       b.querySelectorAll('.tr-dots i').forEach((d, k) => d.classList.toggle('on', stepDone(ch, STEPS[k])));
       list.append(b);
     });
@@ -2021,6 +2269,7 @@
     if (PATH_FILTER === 'all') hub.querySelector('.tr-chap.next')?.scrollIntoView({ block: 'center' });
   }
   function openChapter(ch) {
+    if (!chapterOpen(ch)) return openCourse();
     session++; screen = 'chapter'; PATH = null; RETURN = () => openChapter(ch); top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const i = CHAPTERS.indexOf(ch), nx = nextStep(ch);
@@ -2414,6 +2663,7 @@
     const t = TD; TD = null; B().onMove(null); B().busy(true);
     const ST = P.drills.threat;
     ST.a++; if (clean) { ST.s++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0;
+    courseTick('threat', clean);
     if (!clean && !t.review) reviewAdd('threat', t.p);
     save();
     panel.replaceChildren();
@@ -2529,6 +2779,7 @@
     const b = BD; BD = null; B().onTap(null); B().busy(true);
     const ST = P.drills.blunder;
     ST.a++; if (clean) { ST.s++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0;
+    courseTick('blunder', clean);
     if (!clean && !b.review) reviewAdd('blunder', { ...b.p, cand: b.cand, unsafe: b.unsafe });
     save();
     panel.replaceChildren();
@@ -2589,6 +2840,7 @@
     const right = R.filter((x) => x.ok).length, total = R.reduce((a, x) => a + x.t, 0);
     const st = P.speed[th] || (P.speed[th] = { runs: 0, best: 0, last: 0 });
     st.runs++; st.last = Math.round(total);
+    courseTick('speed', true);
     const record = right === SPEED_N && (!st.best || total < st.best);
     if (record) st.best = Math.round(total);
     save(); B().busy(true); mark({});
@@ -2608,7 +2860,8 @@
     if (PATH.step === 'practice') { if (clean) st.practice = (st.practice || 0) + 1; done = st.practice >= s.count; }
     else { if (clean) st.streak = (st.streak || 0) + 1; else st.streak = 0; if (st.streak >= s.count) { st.prove = true; done = true; } }
     save();
-    if (done) row.replaceChildren(btn(chapterDone(ch) ? 'Back to the path' : 'Back to chapter', 'primary', chapterDone(ch) ? openPath : () => openChapter(ch), 'next'), btn('One more', 'quiet', () => (PATH.drill === 'threat' ? startThreat() : startBlunder()), 'retry'));
+    if (done && ACTIVE) row.replaceChildren(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'));
+    else if (done) row.replaceChildren(btn(chapterDone(ch) ? 'Back to the path' : 'Back to chapter', 'primary', chapterDone(ch) ? openPath : () => openChapter(ch), 'next'), btn('One more', 'quiet', () => (PATH.drill === 'threat' ? startThreat() : startBlunder()), 'retry'));
     return el('div', 'tr-say ' + (done ? 'good' : ''), done ? (PATH.step === 'practice' ? 'Practice complete! ' : 'Proven! ') + (chapterDone(ch) ? 'Chapter finished.' : 'Next step is open.')
       : PATH.step === 'practice' ? (clean ? 'Counts: ' : 'Do it without help to count it: ') + Math.min(st.practice || 0, s.count) + '/' + s.count
       : (clean ? 'In a row: ' : 'Streak reset — no help here: ') + (st.streak || 0) + '/' + s.count);
@@ -2972,8 +3225,8 @@
     if (S.N < 3) return null;
     const top = S.costs.find((c) => (c.fix.chapter || c.fix.lesson) && c.n / S.N >= 0.3);
     if (!top) return null;
-    if (top.fix.chapter) { const ch = CHAPTERS.find((c) => c.id === top.fix.chapter); if (!ch || chapterDone(ch)) return null; return { ...top, ch }; }
-    if (P.lessons[top.fix.lesson]?.mastered) return null;
+    if (top.fix.chapter) { const ch = CHAPTERS.find((c) => c.id === top.fix.chapter); if (!ch || chapterDone(ch) || !chapterOpen(ch)) return null; return { ...top, ch }; }
+    if (P.lessons[top.fix.lesson]?.mastered || !lessonOpen(top.fix.lesson)) return null;
     return { ...top, lesson: top.fix.lesson };
   }
   /* what to work on: the recommendation above, else the most frequent finding that has practice behind it */
@@ -3287,5 +3540,5 @@
     void loadProfile().then(() => { if (screen === 'lesson' && LS && LS.l === l && LS.stage === 0) startLesson(l); });
     RETURN = null; startLesson(l);
   }
-  window.familyChessTraining = { open, close, openChapterId, openLessonId, recordGame, openMatches, _test: { reviewDue, reviewAdd, startThreat, startBlunder, startSpeed, openStyle, styleStats, transform, varyLine, LUCENA, PHILIDOR, SERIES, CHAPTERS, defenseOptions, genDefense, genQvP, openReview, openSpeed, startLesson, lessonById, td: () => TD, bd: () => BD, suggest, keepers, probe, genTable, loadTables, genEnding, box, teacherMove, assess, LESSONS, CHALLENGES, nextPuzzle, P: () => P, judge, pz: () => PZ, ls: () => LS } };
+  window.familyChessTraining = { open, close, openChapterId, openLessonId, recordGame, openMatches, _test: { courseSkip: (n) => { for (let d = 0; d < n; d++) { const pl = dayPlan(d); for (const b of pl.morning.concat(pl.evening)) cstate(b.id).done = true; } save(); }, courseDay, dayPlan, openCourse, reviewDue, reviewAdd, startThreat, startBlunder, startSpeed, openStyle, styleStats, transform, varyLine, LUCENA, PHILIDOR, SERIES, CHAPTERS, defenseOptions, genDefense, genQvP, openReview, openSpeed, startLesson, lessonById, td: () => TD, bd: () => BD, suggest, keepers, probe, genTable, loadTables, genEnding, box, teacherMove, assess, LESSONS, CHALLENGES, nextPuzzle, P: () => P, judge, pz: () => PZ, ls: () => LS } };
 })();

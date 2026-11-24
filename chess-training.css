@@ -634,3 +634,22 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-path-seg .tr-btn { flex: 1 1 0; padding: 0 4px; font-size: 12.5px; }
 .tr-chap-goal { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--tr-bg); display: flex; flex-direction: column; gap: 6px; }
 .tr-chap-goal p { margin: 0; font-size: 15px; line-height: 1.45; color: #d1d1d6; }
+/* 30-day course */
+.tr-course-hero { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 14px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(229,48,42,.22), rgba(229,48,42,.06) 60%), var(--tr-bg); border: 1px solid rgba(229,48,42,.25); }
+.tr-course-hero b { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.tr-course-sub { font-size: 13px; color: var(--tr-dim); }
+.tr-course-hero .tr-path-bar { margin-top: 6px; }
+.tr-course-session { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.tr-course-sec { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tr-dim); }
+.tr-course-sec em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.tr-course-row .tr-course-prog { margin-left: auto; font-size: 13px; color: var(--tr-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tr-course-row.locked, .tr-chap.locked, .tr-item.locked { opacity: .45; }
+.tr-course-map { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.tr-course-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.tr-course-day { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px; border: 0; border-radius: 12px; background: var(--tr-bg); color: var(--tr-fg); text-align: left; cursor: pointer; font: inherit; }
+.tr-course-day small { font-size: 11px; color: var(--tr-dim); }
+.tr-course-day b { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.tr-course-day.done small { color: var(--tr-good); }
+.tr-course-day.now { box-shadow: inset 0 0 0 1.5px var(--tr-good); }
+.tr-course-day.on { background: var(--tr-bg2); }
+.tr-course-day.locked { opacity: .4; cursor: default; }
