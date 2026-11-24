@@ -43,10 +43,9 @@ test('Academy starts with fundamentals and every "only move" claim is exact',()=
  assert.match(tr,/a winning move that is much slower than the best is "inefficient", never "wrong"/);
 });
 
-test('Your path: steps count, a kind filter, a goal on each chapter, and it follows your games from 3 games', async () => {
+test('Your path: a kind filter, a goal on each chapter, and it follows your games from 3 games', async () => {
   const { readFileSync } = await import('node:fs');
   const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
-  assert.match(t, /' · ' \+ steps \+ ' of ' \+ all \+ ' steps'/);
   assert.match(t, /\['openings', 'Openings'\], \['tactics', 'Tactics'\], \['mates', 'Mates'\], \['endgames', 'Endings'\], \['defense', 'Defense'\]/);
   assert.match(t, /'After this chapter'/);
   assert.match(t, /if \(S\.N < 3\) return null;/);
@@ -67,4 +66,14 @@ test('30-day course: six units, locked days, morning and evening sessions, ticks
   assert.match(t, /courseTick\('speed', true\);/);
   assert.match(t, /courseCard\(\), dailyCard\(\),/);
   for (const id of ['o1', 'o2', 'o3', 'm1', 'e1']) assert.match(t, new RegExp("\\{ id: '" + id + "', title"));
+});
+
+test('course launch: lesson, challenge and chapter progress reset once; steps started from the course return there', async () => {
+  const { readFileSync } = await import('node:fs');
+  const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
+  assert.match(t, /if \(\(P\.courseV \|\| 0\) < 1\) \{ P\.lessons = \{\}; P\.challenges = \{\}; P\.path = \{\}; P\.course = \{ b: \{\} \}; P\.courseV = 1; \}/);
+  assert.match(t, /courseV: 1, course: \{ b: \{\} \}, lessons: \{\}/);
+  assert.match(t, /if \(b\.kind === 'step'\) return runStep\(b\.ch, b\.step, back\);/);
+  assert.match(t, /const backName = \(\) => \(RETURN && RETURN\.label === 'Today' \? 'Back to today' : 'Back to chapter'\);/);
+  assert.match(t, /g\.at > \(S\.base \|\| cstate\(b\.after\)\.at \|\| Infinity\)/);
 });

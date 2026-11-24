@@ -31,6 +31,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - Five new chapters: Develop and castle (with a model opening on the board), Attacking f2 and f7 (with the four-move mate), Trapped pieces, Attack the king, and Rook endgames.
 - Your path filter gains Openings.
 
+**Changed**
+- Everyone starts the course at day 1: Academy lessons, endgame challenges and chapter progress reset once when the update loads. Puzzle rating, review cards, drill and speed records, and your game history (Your style) are kept.
+- Your path numbers each chapter by its course day, and chapter pages say which day they belong to.
+- Your style never sends you into a locked chapter: locked fixes show the day they open, and Focus next offers Spot the threat until then.
+- A course game counts as soon as the block before it is done, so there's no need to tap Start first; review cards of any kind count toward the warm-up; every session adds up to about 2 hours.
+
 ## 2026-11-19 — Your path: filter, steps, goals (deployed 11:15 PM)
 
 **Improved**

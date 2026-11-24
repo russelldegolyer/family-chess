@@ -46,7 +46,7 @@
     v: 1, updated: 0,
     puzzle: { rating: 1200, peak: 1200, attempted: 0, solved: 0, clean: 0, failed: 0, streak: 0, best: 0, hints: 0, cats: {}, history: [] },
     settings: { level: 'adaptive', cat: 'mixed', mode: 'practice' },
-    lessons: {}, challenges: {}, path: {}, daily: { day: '', done: false, streak: 0, best: 0, last: '' },
+    courseV: 1, course: { b: {} }, lessons: {}, challenges: {}, path: {}, daily: { day: '', done: false, streak: 0, best: 0, last: '' },
     /* review: misses that come back (1, 3, 7 days); drills: threat + blunder counters; speed: best rounds;
        games: compact plan reads of your recent games (style profile); seen: puzzle ids used by drills */
     review: [], drills: { threat: { a: 0, s: 0, streak: 0, best: 0 }, blunder: { a: 0, s: 0, streak: 0, best: 0 } }, speed: {}, games: [], seen: [],
@@ -54,7 +54,11 @@
   let P = fresh();
   const key = () => 'chess.training.' + uid;
   /* chapter progress used to be saved as "practise"; carry it over to "practice" */
-  function migrate() { for (const st of Object.values(P.path || {})) if (st && st.practise != null) { st.practice = Math.max(st.practice || 0, st.practise); delete st.practise; } if (P.settings?.mode === 'practise') P.settings.mode = 'practice'; }
+  function migrate() {
+    /* the 30-day course starts everyone at day 1: lesson, challenge and chapter progress resets once (D-43). Not saved
+       here — a newer profile from the server (already on the course) must still win when it loads. */
+    if ((P.courseV || 0) < 1) { P.lessons = {}; P.challenges = {}; P.path = {}; P.course = { b: {} }; P.courseV = 1; }
+    for (const st of Object.values(P.path || {})) if (st && st.practise != null) { st.practice = Math.max(st.practice || 0, st.practise); delete st.practise; } if (P.settings?.mode === 'practise') P.settings.mode = 'practice'; }
   function loadLocal() { try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); if (v && v.v === 1) P = { ...fresh(), ...v, puzzle: { ...fresh().puzzle, ...v.puzzle }, settings: { ...fresh().settings, ...v.settings } }; else P = fresh(); } catch { P = fresh(); } migrate(); }
   let saveTimer = 0, remoteOk = true;
   function save() {
@@ -1521,7 +1525,7 @@
       const mastered = (res) => {
         if (res.win) { const st = P.lessons[l.id] || (P.lessons[l.id] = {}); st.mastered = true; st.stage = 5; save(); }
         B().onMove(null); B().busy(true);
-        const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? 'Back to chapter' : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
+        const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? backName() : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
         msg.classList.add(res.win ? 'good' : 'bad');
       };
       if (m.survive) return void playSurvive(m.survive, m.task, mastered);
@@ -1534,7 +1538,7 @@
       const fen = masteryFen(m);
       return void playEnding({ fen, goal: m.goal, kind: m.kind, task: m.task, mode: 'practice', side: m.side || 'w', intro: m.intro, noBox: l.noBox, onDone: (res) => {
         if (res.win) { const st = P.lessons[l.id] || (P.lessons[l.id] = {}); st.mastered = true; st.stage = 5; save(); }
-        const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? 'Back to chapter' : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
+        const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? backName() : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
         msg.classList.add(res.win ? 'good' : 'bad');
       } });
     }
@@ -1800,8 +1804,8 @@
         res.stats.log.forEach((m, i) => { const tag = { mate: 'mate', good: '✓', ok: '·', inefficient: 'slow', lost: '✗ lost win', stalemate: '✗ stalemate', draw: '✗ draw' }[m.kind] || m.kind; rev.append(el('span', 'tr-rev ' + m.kind, (i + 1) + '. ' + m.uci + ' ' + tag)); });
         panel.append(rev);
       }
-      const row = el('div', 'tr-actions'); if (RETURN && res.win) row.append(btn('Back to chapter', 'primary', RETURN, 'next'), btn('New position', 'quiet', () => startChallenge(ch, forced)));
-      else row.append(btn(RETURN ? 'Try again' : 'New position', 'primary', () => startChallenge(ch, forced), 'next'), btn(RETURN ? 'Back to chapter' : 'All challenges', 'quiet', RETURN || openChallenges));
+      const row = el('div', 'tr-actions'); if (RETURN && res.win) row.append(btn(backName(), 'primary', RETURN, 'next'), btn('New position', 'quiet', () => startChallenge(ch, forced)));
+      else row.append(btn(RETURN ? 'Try again' : 'New position', 'primary', () => startChallenge(ch, forced), 'next'), btn(RETURN ? backName() : 'All challenges', 'quiet', RETURN || openChallenges));
       panel.append(row);
     } });
   }
@@ -1888,8 +1892,8 @@
           { moves: ['e2e4', 'e7e5'], say: 'Both sides start by taking the center with a pawn.', rings: ['e4', 'e5'] },
           { moves: ['g1f3', 'b8c6'], say: 'A knight comes out with a threat (the e5 pawn), and Black defends with a knight of their own.', rings: ['f3', 'c6'] },
           { moves: ['f1c4', 'f8c5'], say: 'Bishops out to active squares, aiming at the center and the opponent’s king side.', rings: ['c4', 'c5'] },
-          { moves: ['e1g1', 'g8f6'], say: 'White castles: the king is safe and the rook joins the game. Four moves, three pieces out.', rings: ['g1', 'f1'] },
-          { moves: ['d2d3', 'e8g8'], say: 'Black castles too. Both sides are developed — this is what a good opening looks like.', rings: ['g8', 'f8'] }] },
+          { moves: ['e1g1', 'g8f6'], say: 'White castles: the king is safe and the rook comes toward the center. Four moves: a center pawn, two pieces out, king tucked away.', rings: ['g1', 'f1'] },
+          { moves: ['d2d3', 'e8g8'], say: 'Black castles too. Both kings are safe and the pieces are coming out — this is what a good opening looks like.', rings: ['g8', 'f8'] }] },
       ]),
       practice: { theme: 'opening', lo: 500, hi: 1300, count: 6 }, prove: { theme: 'opening', lo: 900, hi: 1600, count: 3 } },
     { id: 'o2', title: 'Attacking f2 and f7', blurb: 'The weakest square at the start of the game, and how to use or guard it.',
@@ -1899,7 +1903,7 @@
         { title: 'The four-move mate', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', steps: [
           { moves: ['e2e4', 'e7e5', 'f1c4', 'b8c6'], say: 'White’s bishop on c4 already looks at f7.', rings: ['c4', 'f7'] },
           { moves: ['d1h5', 'g8f6'], say: 'The queen joins in: two pieces now aim at f7. Nf6 attacks the queen but does not defend f7…', rings: ['h5', 'c4', 'f7'] },
-          { moves: ['h5f7'], say: 'Qxf7 is checkmate. The defense was g6 or Qe7, which guard f7 — always ask what the queen threatens.', rings: ['f7'] }] },
+          { moves: ['h5f7'], say: 'Qxf7 is checkmate. The defense was …Qe7, which guards f7, or …g6, which chases the queen away — always ask what the queen threatens.', rings: ['f7'] }] },
       ]),
       practice: { theme: 'attackingF2F7', lo: 500, hi: 1400, count: 6 }, prove: { theme: 'attackingF2F7', lo: 900, hi: 1800, count: 3 } },
     { id: 'o3', title: 'Trapped pieces', blurb: 'Win a piece that has nowhere to go.',
@@ -1966,10 +1970,10 @@
   /* what each session holds: [{ id, kind, title, sub, min, ... }] */
   function dayPlan(d) {
     const D = DAYS[d], ch = CHAPTERS.find((c) => c.id === D.topic), unit = D.unit;
-    const lo = 600 + unit * 100, hi = 1300 + unit * 100, today = TOPIC_THEME[D.topic], past = themesThrough(d - 1);
+    const lo = 600 + unit * 100, hi = 1300 + unit * 100, today = TOPIC_THEME[D.topic], past = themesThrough(d - 1), topicName = (NAME[today] || today || '').toLowerCase();
     const blk = (id, kind, title, sub, min, x = {}) => ({ id: 'd' + (d + 1) + id, kind, title, sub, min, lo, hi, ...x });
     const warm = blk('m1', 'review', 'Warm-up', d ? 'Your review cards, or 10 puzzles from earlier days' : '10 easy mate-in-one puzzles', 15, { n: 10, themes: d ? past : ['mateIn1'], lo: 400, hi: 1100 });
-    const game = (id, sub) => blk(id, 'game', 'Play a full game', sub + ' It’s checked off when the game ends.', 35);
+    const game = (id, after, sub) => blk(id, 'game', 'Play a full game', sub + ' It’s checked off when the game ends.', 35, { after: 'd' + (d + 1) + after });
     if (!ch) {
       const pool = D.topic === 'final' ? themesThrough(d) : [...new Set(UNITS[unit].days.map((t) => TOPIC_THEME[t]).filter(Boolean))];
       const what = D.topic === 'final' ? 'everything in the course' : 'this unit';
@@ -1977,9 +1981,9 @@
         test: true, title: D.topic === 'final' ? 'Final test' : 'Unit test: ' + UNITS[unit].title,
         morning: [warm, blk('m2', 'puzzles', 'Unit review', '20 puzzles from ' + what, 40, { n: 20, themes: pool }),
           blk('m3', 'exam', D.topic === 'final' ? 'Final test' : 'Unit test', 'Solve 6 in a row with no hints and no misses', 30, { n: 6, themes: pool }),
-          game('m4', 'Against the computer or a friend.')],
-        evening: [blk('e1', 'threat', 'Spot the threat', '10 positions', 20, { n: 10 }), blk('e2', 'blunder', 'Blunder check', '10 positions', 15, { n: 10 }),
-          blk('e3', 'puzzles', 'Mixed puzzles', '20 from everything so far', 35, { n: 20, themes: themesThrough(d) }), game('e4', 'A slow, careful game.')],
+          game('m4', 'm3', 'Against the computer or a friend.')],
+        evening: [blk('e1', 'threat', 'Spot the threat', '10 positions', 20, { n: 10 }), blk('e2', 'blunder', 'Blunder check', '10 positions', 20, { n: 10 }),
+          blk('e3', 'puzzles', 'Mixed puzzles', '25 from everything so far', 45, { n: 25, themes: themesThrough(d) }), game('e4', 'e3', 'A slow, careful game.')],
       };
     }
     return {
@@ -1988,20 +1992,20 @@
         blk('m2', 'step', 'Learn: ' + ch.title, stepLabel(ch, 'learn'), 20, { ch, step: 'learn' }),
         blk('m3', 'step', 'Practice', stepLabel(ch, 'practice'), 30, { ch, step: 'practice' }),
         blk('m4', 'step', 'Prove it', stepLabel(ch, 'prove'), 20, { ch, step: 'prove' }),
-        game('m5', 'Look for today’s idea in a real game.')],
-      evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + (NAME[today] || today).toLowerCase() + ' puzzles', 10, { theme: today, n: 1 }),
-        blk('e2', 'puzzles', 'More ' + (NAME[today] || today).toLowerCase(), '15 more puzzles on today’s topic', 30, { n: 15, themes: [today] }),
+        game('m5', 'm4', 'Look for today’s idea in a real game.')],
+      evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + topicName + ' puzzles', 10, { theme: today, n: 1 }),
+        blk('e2', 'puzzles', 'More of today’s topic', '15 more ' + topicName + ' puzzles', 30, { n: 15, themes: [today] }),
         blk('e3', 'puzzles', 'Mixed review', '15 puzzles from earlier days', 25, { n: 15, themes: past.length ? past : [today] }),
         blk('e4', d % 2 ? 'blunder' : 'threat', d % 2 ? 'Blunder check' : 'Spot the threat', '8 positions', 20, { n: 8 }),
-        game('e5', 'Against the computer or a friend.')],
+        game('e5', 'e4', 'Against the computer or a friend.')],
     };
   }
   function blockDone(b) {
     const S = cstate(b.id); if (S.done) return true;
     const ok = b.kind === 'step' ? stepDone(b.ch, b.step)
-      : b.kind === 'game' ? !!S.base && (P.games || []).some((g) => g.at > S.base)
+      : b.kind === 'game' ? (P.games || []).some((g) => g.at > (S.base || cstate(b.after).at || Infinity))
       : b.kind === 'exam' ? (S.streak || 0) >= b.n : (S.n || 0) >= b.n;
-    if (ok) { S.done = true; save(); }
+    if (ok) { S.done = true; S.at = Date.now(); save(); }
     return ok;
   }
   const sessionDone = (list) => list.every(blockDone);
@@ -2018,7 +2022,7 @@
     const b = ACTIVE; if (!b) return;
     const S = cstate(b.id); if (S.done) return;
     if (b.kind === 'exam' && kind === 'puzzle') S.streak = clean ? (S.streak || 0) + 1 : 0;
-    else if (kind === 'puzzle' && (b.kind === 'puzzles' || b.kind === 'review')) { if (!ok) return; S.n = (S.n || 0) + 1; }
+    else if ((kind === 'puzzle' && (b.kind === 'puzzles' || b.kind === 'review')) || (b.kind === 'review' && (kind === 'threat' || kind === 'blunder'))) { if (!ok) return; S.n = (S.n || 0) + 1; }
     else if (kind === b.kind && (kind === 'threat' || kind === 'blunder' || kind === 'speed')) S.n = (S.n || 0) + 1;
     else return;
     save();
@@ -2033,7 +2037,7 @@
   function startBlock(b) {
     ACTIVE = b;
     const back = withLabel(() => openCourse(), 'Today'), S = cstate(b.id);
-    if (b.kind === 'step') { runStep(b.ch, b.step); RETURN = back; return; }
+    if (b.kind === 'step') return runStep(b.ch, b.step, back);
     if (b.kind === 'game') { S.base = Date.now(); save(); ACTIVE = null; close(); return; }
     if (b.kind === 'threat') { PATH = null; RETURN = back; return startThreat(); }
     if (b.kind === 'blunder') { PATH = null; RETURN = back; return startBlunder(); }
@@ -2084,7 +2088,7 @@
     for (const [label, list, open] of [['Morning · learn it', pl.morning, d <= cd], ['Evening · make it stick', pl.evening, d <= cd && sessionDone(pl.morning)]]) {
       const sec = el('div', 'tr-course-session');
       const mins = list.reduce((a, b) => a + b.min, 0);
-      const h = el('div', 'tr-course-sec'); h.append(el('span', '', label), el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 60 * 10) / 10 + ' hours' : '🔒 after the morning'));
+      const h = el('div', 'tr-course-sec'); h.append(el('span', '', label), el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 30) / 2 + ' hours' : '🔒 after the morning'));
       sec.append(h);
       let lockRest = !open;
       list.forEach((b, i) => {
@@ -2232,18 +2236,6 @@
     o3: 'Spot a piece with no escape squares and win it.', m1: 'Count attackers and defenders, open lines, and break through to the king.',
     e1: 'Win a rook ending with the bridge, and hold one with the third-rank defense.',
   };
-  function pathCard() {
-    const rec = recommended(), done = CHAPTERS.filter(chapterDone).length;
-    const steps = CHAPTERS.reduce((n, ch) => n + STEPS.filter((k) => stepDone(ch, k)).length, 0), all = CHAPTERS.length * 3;
-    const c = btn('', 'tr-path-card', () => openPath());
-    c.innerHTML = '<span class="tr-path-top"><span>Your path</span><em></em></span><b></b><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
-    /* mastered Academy lessons already count as steps, so show steps as well as whole chapters */
-    c.querySelector('em').textContent = done + ' of ' + CHAPTERS.length + ' chapters' + (steps > done * 3 ? ' · ' + steps + ' of ' + all + ' steps' : '');
-    c.querySelector('b').textContent = rec ? 'Next: ' + rec.title : 'Every chapter finished';
-    c.querySelector('.tr-path-sub').textContent = rec ? stepLabel(rec, nextStep(rec)) : 'Keep sharp with puzzles and challenges below.';
-    c.querySelector('.tr-path-bar i').style.width = Math.round(steps / all * 100) + '%';
-    return c;
-  }
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
@@ -2259,7 +2251,7 @@
       const open = chapterOpen(ch, cd);
       const b = btn('', 'tr-chap' + (chapterDone(ch) ? ' done' : '') + (ch === rec ? ' next' : '') + (open ? '' : ' locked'), () => (open ? openChapter(ch) : openCourse()));
       b.innerHTML = '<span class="tr-chap-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-dots"><i></i><i></i><i></i></span>';
-      b.querySelector('.tr-chap-num').textContent = chapterDone(ch) ? '✓' : open ? String(i + 1) : '🔒';
+      b.querySelector('.tr-chap-num').textContent = chapterDone(ch) ? '✓' : !open ? '🔒' : TOPIC_DAY[ch.id] != null ? String(TOPIC_DAY[ch.id] + 1) : '+';
       b.querySelector('b').textContent = (ch.defend ? '🛡 ' : '') + ch.title;
       b.querySelector('.tr-card-text span').textContent = !open ? opensOn(TOPIC_DAY[ch.id]) : ch === rec ? (fromGames(ch) ? 'Recommended from your games · ' : 'Recommended next · ') + ch.blurb : ch.blurb;
       b.querySelectorAll('.tr-dots i').forEach((d, k) => d.classList.toggle('on', stepDone(ch, STEPS[k])));
@@ -2273,7 +2265,7 @@
     session++; screen = 'chapter'; PATH = null; RETURN = () => openChapter(ch); top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const i = CHAPTERS.indexOf(ch), nx = nextStep(ch);
-    hub.append(subHead(ch.title, openPath, 'Path'), el('p', 'tr-note', 'Chapter ' + (i + 1) + ' · ' + ch.blurb));
+    hub.append(subHead(ch.title, openPath, 'Path'), el('p', 'tr-note', (TOPIC_DAY[ch.id] != null ? 'Day ' + (TOPIC_DAY[ch.id] + 1) + ' of the course' : 'After the course') + ' · ' + ch.blurb));
     const list = el('div', 'tr-steps');
     STEPS.forEach((k, j) => {
       const b = btn('', 'tr-step' + (stepDone(ch, k) ? ' done' : '') + (k === nx ? ' next' : ''), () => runStep(ch, k));
@@ -2292,12 +2284,13 @@
     else { const nc = recommended(); row.append(btn(nc ? 'Next chapter: ' + nc.title : 'Back to the path', 'primary', () => (nc ? openChapter(nc) : openPath()), 'next')); }
     hub.append(row); hub.hidden = false; hub.scrollTop = 0;
   }
-  function runStep(ch, step) {
+  let LEARN_BACK = null;
+  function runStep(ch, step, ret = null) {
     const s = ch[step];
-    RETURN = () => openChapter(ch);
+    RETURN = ret || (() => openChapter(ch));
     if (s.lesson) { const l = lessonById(s.lesson); if (l) { PATH = null; return startLesson(l); } }
     if (s.challenge) { const c = challengeById(s.challenge); if (c) { PATH = null; return void startChallenge(c, P.settings.mode === 'guided' ? 'practice' : undefined); } }
-    if (step === 'learn') return openLearn(ch);
+    if (step === 'learn') { LEARN_BACK = RETURN; return openLearn(ch); }
     if (step === 'prove') pathState(ch).streak = 0;
     if (s.drill) { PATH = { ch, step, drill: s.drill, theme: s.theme, count: s.count }; hub.hidden = true; return void (s.drill === 'threat' ? startThreat() : startBlunder()); }
     PATH = { ch, step, theme: s.theme, lo: s.lo, hi: s.hi, count: s.count };
@@ -2306,14 +2299,15 @@
   function openLearn(ch) {
     session++; screen = 'learn'; top.hidden = true; panel.hidden = true; B().onMove(null);
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
-    hub.append(subHead('The idea', () => openChapter(ch), ch.title));
+    const back = LEARN_BACK || (() => openChapter(ch));
+    hub.append(subHead('The idea', back, back.label || ch.title));
     const card = el('div', 'tr-learn');
     card.append(el('h3', '', ch.title));
     for (const t of ch.learn.text) card.append(el('p', '', t));
     if (ch.learn.look) { card.append(el('span', 'tr-label', 'Look for')); const ul = el('ul'); for (const t of ch.learn.look) ul.append(el('li', '', t)); card.append(ul); }
     hub.append(card);
     const row = el('div', 'tr-actions tr-chap-actions');
-    const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice'); };
+    const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice', LEARN_BACK && LEARN_BACK.label === 'Today' ? LEARN_BACK : null); };
     if (ch.learn.demo) { row.classList.add('tr-stack'); row.append(btn('See it on the board', 'primary', () => openLearnDemo(ch), 'play'), btn('Got it — practice', 'quiet', go, 'next')); }
     else row.append(btn('Got it — practice', 'primary', go, 'play'));
     hub.append(row); hub.hidden = false; hub.scrollTop = 0;
@@ -2325,7 +2319,7 @@
     screen = 'learn'; hub.hidden = true; B().onMove(null); B().onTap(null);
     RETURN = withLabel(() => openLearn(ch), 'The idea');
     setTop(ch.title, el('span', 'tr-chip dim', 'Example ' + (ex + 1) + '/' + demo.length));
-    const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice'); };
+    const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice', LEARN_BACK && LEARN_BACK.label === 'Today' ? LEARN_BACK : null); };
     const next = () => (st + 1 < D.steps.length ? openLearnDemo(ch, ex, st + 1) : openLearnDemo(ch, ex + 1, 0));
     const buttons = last ? [btn('Got it — practice', 'primary', go, 'play'), btn('Watch again', 'quiet', () => openLearnDemo(ch), 'retry')] : [btn('Next', 'primary', next, 'next')];
     const msg = lessonPanel(D.title, buttons, '');
@@ -2352,6 +2346,7 @@
   const secs = (ms) => (ms / 1000).toFixed(1) + ' s';
   const backHead = (title, fn, label) => subHead(title, fn, label);
   const withLabel = (fn, label) => { fn.label = label; return fn; };
+  const backName = () => (RETURN && RETURN.label === 'Today' ? 'Back to today' : 'Back to chapter');
   function choice(label, cls, fn) { const b = btn(label, 'tr-choice ' + (cls || ''), fn); return b; }
 
   /* ---------------- mistakes come back: 1 day, then 3, then 7; right three times = learned ---------------- */
@@ -2424,7 +2419,7 @@
   function reviewDone() {
     const r = RV; RV = null; PATH = null; RETURN = null; B().busy(true);
     setTop('Review', el('span', 'tr-chip dim', 'Done'));
-    const msg = lessonPanel('Review done', [btn('Back to Training', 'primary', openHub, 'next'), btn('Review page', 'quiet', openReview)]);
+    const msg = lessonPanel('Review done', ACTIVE ? [btn('Back to today', 'primary', () => openCourse(), 'next')] : [btn('Back to Training', 'primary', openHub, 'next'), btn('Review page', 'quiet', openReview)]);
     say(msg, r.ok + ' right, ' + r.miss + ' to see again.' + (reviewDue().length ? ' ' + reviewDue().length + ' more are due.' : ' Come back tomorrow for the next ones.'), r.miss ? '' : 'good');
   }
 
@@ -3365,7 +3360,9 @@
     const F = focusPick(S);
     if (F) {
       const f = el('div', 'tr-focus'); f.append(el('span', 'tr-label', 'Focus next'), el('b', '', F.fix.what), el('p', '', 'Showed up in ' + F.n + ' of your last ' + S.N + ' games. ' + (F.ch ? 'The "' + F.ch.title + '" chapter drills exactly this' + (F.strict ? ', so it is now your recommended next step.' : '.') : 'The "' + F.fix.title + '" lesson in the Academy covers it.')));
-      f.append(btn('Practice: ' + (F.ch ? F.ch.title : F.fix.title), 'primary', () => (F.ch ? openChapter(F.ch) : (() => { const l = lessonById(F.lesson); if (l) startLesson(l); })()), 'play'));
+      const shut = F.ch ? !chapterOpen(F.ch) : F.lesson ? !lessonOpen(F.lesson) : false;
+      if (shut) f.append(el('p', 'tr-muted', opensOn(F.ch ? TOPIC_DAY[F.ch.id] : LESSON_DAY[F.lesson]) + ' — until then, Spot the threat trains the same habit.'), btn('Spot the threat', 'primary', () => { PATH = null; RETURN = withLabel(() => openStyle(), 'Your style'); startThreat(); }, 'play'));
+      else f.append(btn('Practice: ' + (F.ch ? F.ch.title : F.fix.title), 'primary', () => (F.ch ? openChapter(F.ch) : (() => { const l = lessonById(F.lesson); if (l) startLesson(l); })()), 'play'));
       hub.append(f);
     }
 
@@ -3406,7 +3403,9 @@
       const r = bar(c.fix.what, c.n, S.N, c.n + ' of ' + S.N + ' games', 'warn');
       if (c.trend === 'down') r.querySelector('.tr-bar-meta').append(el('span', 'tr-pill-good', 'Improving'));
       else if (c.trend === 'up') r.querySelector('.tr-bar-meta').append(el('span', 'tr-pill-bad', 'More often lately'));
-      if (c.fix.chapter || c.fix.lesson) r.querySelector('.tr-bar-top').append(btn('Practice ›', 'tr-chip tr-mini-link', practiceFor(c)));
+      const day = c.fix.chapter ? TOPIC_DAY[c.fix.chapter] : LESSON_DAY[c.fix.lesson];
+      if (c.fix.chapter ? chapterOpen(CHAPTERS.find((x) => x.id === c.fix.chapter) || {}) : c.fix.lesson && lessonOpen(c.fix.lesson)) r.querySelector('.tr-bar-top').append(btn('Practice ›', 'tr-chip tr-mini-link', practiceFor(c)));
+      else if (c.fix.chapter || c.fix.lesson) r.querySelector('.tr-bar-top').append(el('span', 'tr-chip dim', day != null ? '🔒 Day ' + (day + 1) : '🔒 After the course'));
       expandable(r, (m) => {
         const ex = styleExample(c);
         m.append(el('span', 'tr-row-sub', 'Latest' + (c.last?.at ? ' · ' + shortDate(c.last.at) : '') + (c.last ? ' · ' + (c.last.mode === 'cpu' ? 'vs computer' : 'online') + ', ' + (c.last.res === 'win' ? 'won' : c.last.res === 'loss' ? 'lost' : 'drawn') : '')));

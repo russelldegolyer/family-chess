@@ -110,4 +110,5 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 - Learning chess is the point, so training is one locked course: 30 days in six units, each day one topic with a ~2-hour morning session (learn) and a ~2-hour evening session (reinforce). A day opens when the previous day is finished; tests close each unit.
 - Chapters, Academy lessons and endgame challenges open on the day the course reaches them (all of them after day 30). Free practice (puzzles, drills, speed rounds, games) stays open. Supersedes "everything is open" on Your path.
 - Same course for every account; progress lives in the training profile (`P.course`).
+- At launch every profile resets lesson, challenge and chapter progress once (`courseV`), so everyone starts at day 1; puzzle rating, review deck, drills, speed records and game history are kept.
 
