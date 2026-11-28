@@ -133,7 +133,7 @@
     .cgNameTop .cgInput{border:0;background:none;min-height:46px;padding:0 14px;font-weight:600;outline:none}
     .cgNameTop .cgSave{min-height:38px;padding:0 16px;border:0;border-radius:12px;background:rgba(var(--accent-rgb),.16);color:var(--accent-hi);font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .15s,background .15s}
     .cgNameTop .cgSave:disabled{background:transparent;color:#636366;opacity:1}
-    .cgColorWheel{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-left:4px;border:0;border-radius:12px;background:rgba(255,255,255,.07);cursor:pointer}
+    .cgColorWheel{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-left:10px;border:0;border-radius:12px;background:rgba(255,255,255,.07);cursor:pointer}
     .cgColorWheel span{position:relative;width:26px;height:26px;border-radius:50%;background:conic-gradient(#ff3b3b,#ffb21e,#f4ef3a,#3fd16a,#2fc6e8,#3a66ff,#a64dff,#ff3fb4,#ff3b3b)}
     .cgColorWheel span::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #232326}
     .cgColorWheel:active{transform:scale(.94)}

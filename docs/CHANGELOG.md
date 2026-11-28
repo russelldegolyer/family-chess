@@ -28,6 +28,8 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 ## Unreleased
+### Improved
+- Play online: the color wheel button sits a little further in from the left edge of the name field.
 ### Removed
 - Play online no longer shows the leftover "Live match connected · N half-moves saved" line under the invite link.
 
