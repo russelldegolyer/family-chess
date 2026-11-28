@@ -66,7 +66,7 @@ test('21-day course: five units, locked days, morning and evening sessions, tick
   assert.match(t, /courseTick\('blunder', clean\);/);
   assert.match(t, /courseTick\('speed', true\);/);
   assert.match(t, /courseCard\(\), dailyCard\(\),/);
-  for (const id of ['o1', 'o2', 'o3', 'm1', 'e1']) assert.match(t, new RegExp("\\{ id: '" + id + "', title"));
+  for (const id of ['o1', 'o2', 'o3', 'o4', 'm1', 'e1', 'e2', 'e3']) assert.match(t, new RegExp("\\{ id: '" + id + "', title"));
 });
 
 test('course launch: lesson, challenge and chapter progress reset once; steps started from the course return there', async () => {

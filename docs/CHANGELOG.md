@@ -25,12 +25,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 **Changed**
 - The course is now 21 days instead of 30, still with a morning and an evening session of about 2 hours each. Topics that belong together share a day: the morning teaches the attack, the evening how to stop it (or the second half of the skill).
-- New order, each day resting on the ones before it. Wherever a defense chapter exists, it shares a day with the attack it stops: the morning teaches the attack, the evening ("How to stop it") the defense, with Spot the threat to finish.
-  - Foundations: Checkmate basics · Free pieces + Guard your pieces · Develop and castle + Attacking f2 and f7 · Unit test
+- New order, each day resting on the ones before it. Every attack the course teaches now has a defense day partner where one fits: the morning teaches the attack, the evening ("How to stop it") the defense, finishing with Spot the threat.
+  - Foundations: Checkmate basics + Develop and castle · Free pieces + Guard your pieces · Attacking f2 and f7 + Stopping early attacks · Unit test
   - First tactics: Forks · Pins · Skewers + Forks and pins coming · Discovered attacks · Trapped pieces · Unit test
-  - Checkmates and attack: Back-rank mates + Back-rank danger · King and queen mate + Rook mates · Mate in two · Attack the king + Escaping mate threats · Unit test
-  - Combinations: Deflection and sacrifice + Defending · Longer mates
-  - Endgames: King and pawn basics · Winning pawn endings · Rook endgames · Final test
+  - Checkmates and attack: Back-rank mates + Back-rank danger · King and queen mate + Rook mates · Mate in two + Longer mates · Attack the king + Escaping mate threats · Unit test
+  - Combinations: Deflection and sacrifice + Defending · Unit test
+  - Endgames: King and pawn basics + Stopping a pawn · Winning pawn endings · Winning rook endings + Holding rook endings · Final test
+- Three new defense chapters: Stopping early attacks (with the …g6 / …Nf6 defense shown on the board), Stopping a pawn, and Holding rook endings (Philidor). Rook endgames split into Winning rook endings (Lucena) and Holding rook endings.
 - Course days restart at day 1 with the new plan; chapters, lessons and challenges you already finished carry over and tick their blocks off automatically.
 
 ## 2026-11-24 — 30-day course (deployed 3:43 PM)

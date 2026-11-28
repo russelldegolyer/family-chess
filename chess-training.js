@@ -1898,7 +1898,7 @@
           { moves: ['d2d3', 'e8g8'], say: 'Black castles too. Both kings are safe and the pieces are coming out — this is what a good opening looks like.', rings: ['g8', 'f8'] }] },
       ]),
       practice: { theme: 'opening', lo: 500, hi: 1300, count: 6 }, prove: { theme: 'opening', lo: 900, hi: 1600, count: 3 } },
-    { id: 'o2', title: 'Attacking f2 and f7', blurb: 'The weakest square at the start of the game, and how to use or guard it.',
+    { id: 'o2', title: 'Attacking f2 and f7', blurb: 'The weakest square at the start of the game, and how to aim at it.',
       learn: learn(['At the start, f7 (f2 for White) is guarded only by the king. That makes it the favorite target of early attacks — a bishop on c4 and a queen on h5 or f3 can mate there.',
         'When you attack it, bring two pieces at it. When you defend, a knight on f6, the queen on e7, or castling early takes the danger away.'],
       ['A bishop on c4 (or c5) aimed at f7 (f2)', 'Queen and bishop on the same target', 'Knight on f6 / f3 as the guard'], [
@@ -1918,8 +1918,22 @@
         'Open lines toward the king with pawn pushes or sacrifices, bring the queen and rooks over, and look for checks that drag the king out into the open.'],
       ['More attackers than defenders', 'Open files and diagonals toward the king', 'Checks that pull the king forward']),
       practice: { theme: 'kingsideAttack', lo: 700, hi: 1500, count: 6 }, prove: { theme: 'kingsideAttack', lo: 1100, hi: 1900, count: 3 } },
-    { id: 'e1', title: 'Rook endgames', blurb: 'The most common endgame: build a bridge to win, hold the third rank to draw.',
-      learn: { lesson: 'r1' }, practice: { lesson: 'r2' }, prove: { theme: 'rookEndgame', lo: 900, hi: 1700, count: 3 } },
+    { id: 'e1', title: 'Winning rook endings', blurb: 'The most common endgame: build a bridge and promote.',
+      learn: { lesson: 'r1' }, practice: { theme: 'rookEndgame', lo: 800, hi: 1600, count: 6 }, prove: { theme: 'rookEndgame', lo: 1000, hi: 1800, count: 3 } },
+    { id: 'e2', title: 'Holding rook endings', blurb: 'Down a pawn with rooks on? Hold the third rank and draw.', defend: true,
+      learn: { lesson: 'r2' }, practice: { drill: 'threat', theme: ['rookEndgame'], count: 5 }, prove: { drill: 'blunder', theme: ['rookEndgame'], count: 3 } },
+    { id: 'o4', title: 'Stopping early attacks', blurb: 'Guard f7, chase the queen, and never fall for the four-move mate.', defend: true,
+      learn: learn(['Early attacks almost always aim at f7 (f2 for White) with a queen and a bishop. Before every move in the opening, look at what the enemy queen and bishops point at.',
+        'Three answers: guard the square (…Qe7, …Nf6 when it also blocks), chase the queen with a developing move or a pawn (…g6, …Nf6), or block the bishop’s line. Then keep developing — a queen out early is a target, not a threat, once f7 is safe.'],
+      ['The enemy queen and bishop both aiming at f7', 'A developing move that also attacks the queen', 'Castling to take the king off the target'], [
+        { title: 'Beating the four-move mate', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', steps: [
+          { moves: ['e2e4', 'e7e5', 'f1c4', 'b8c6', 'd1h5'], say: 'The queen and bishop both hit f7 — Qxf7 would be mate. Black has to deal with it now.', rings: ['h5', 'c4', 'f7'] },
+          { moves: ['g7g6'], say: '…g6 attacks the queen and stops Qxf7. She has to move again.', rings: ['g6', 'h5'] },
+          { moves: ['h5f3', 'g8f6'], say: 'Qf3 aims at f7 again — and …Nf6 blocks the line and develops. f7 is safe, and Black is ahead in development.', rings: ['f3', 'f6', 'f7'] }] },
+      ]),
+      practice: { drill: 'threat', theme: ['attackingF2F7', 'opening'], count: 5 }, prove: { drill: 'blunder', theme: ['attackingF2F7', 'opening'], count: 3 } },
+    { id: 'e3', title: 'Stopping a pawn', blurb: 'Catch a runaway pawn with your king, or block it in time.', defend: true,
+      learn: { lesson: 'p2' }, practice: { drill: 'threat', theme: ['advancedPawn', 'promotion'], count: 5 }, prove: { drill: 'blunder', theme: ['pawnEndgame', 'advancedPawn'], count: 3 } },
   ];
   const pathState = (ch) => P.path[ch.id] || (P.path[ch.id] = { learn: false, practice: 0, prove: false, streak: 0 });
   const lessonById = (id) => LESSONS.find((l) => l.id === id);
@@ -1950,21 +1964,21 @@
      teaches the first (usually the attack), the evening the second (usually how to stop it). */
   const UNITS = [
     /* what a beginner needs before anything else: mate, safe pieces, a sound opening and the early f7 danger */
-    { title: 'Foundations', days: ['c1', 'c2+d1', 'o1+o2', 'test'] },
+    { title: 'Foundations', days: ['c1+o1', 'c2+d1', 'o2+o4', 'test'] },
     /* the basic tactics, simplest first; once all three line tactics are known, spot them coming at you */
     { title: 'First tactics', days: ['c3', 'c5', 'c9+d3', 'c10', 'o3', 'test'] },
     /* the most common mate first, then mating technique, then two-move mates and full king attacks */
-    { title: 'Checkmates and attack', days: ['c6+d2', 'c4+c7', 'c8', 'm1+d4', 'test'] },
+    { title: 'Checkmates and attack', days: ['c6+d2', 'c4+c7', 'c8+c15', 'm1+d4', 'test'] },
     /* combining ideas: sacrifice to break through, then hold on when it's done to you; longer forcing lines */
-    { title: 'Combinations', days: ['c13+c14', 'c15'] },
+    { title: 'Combinations', days: ['c13+c14', 'test'] },
     /* endings, from king and pawn up to rook endgames, then the final test */
-    { title: 'Endgames', days: ['c11', 'c12', 'e1', 'final'] },
+    { title: 'Endgames', days: ['c11+e3', 'c12', 'e1+e2', 'final'] },
   ];
   const DAYS = []; UNITS.forEach((u, unit) => u.days.forEach((t) => DAYS.push({ unit, topic: t.split('+')[0], topics: t.split('+') })));
   const COURSE_LEN = DAYS.length;
   const TOPIC_THEME = { c1: 'mateIn1', c2: 'hangingPiece', d1: 'hangingPiece', o1: 'opening', c3: 'fork', c5: 'pin', c9: 'skewer', d3: 'fork', c4: 'mateIn1', c7: 'mateIn2',
     c6: 'backRankMate', d2: 'backRankMate', c8: 'mateIn2', o2: 'attackingF2F7', o3: 'trappedPiece', m1: 'kingsideAttack', d4: 'defensiveMove', c10: 'discoveredAttack',
-    c13: 'deflection', c15: 'mateIn3', c11: 'pawnEndgame', c12: 'pawnEndgame', e1: 'rookEndgame', c14: 'defensiveMove' };
+    c13: 'deflection', c15: 'mateIn3', c11: 'pawnEndgame', c12: 'pawnEndgame', e1: 'rookEndgame', c14: 'defensiveMove', e2: 'rookEndgame', o4: 'attackingF2F7', e3: 'advancedPawn' };
   const TOPIC_DAY = {}, TOPIC_ORDER = {}; DAYS.forEach((D, i) => D.topics.forEach((t, k) => { if (!(t in TOPIC_DAY)) { TOPIC_DAY[t] = i; TOPIC_ORDER[t] = i + k / 10; } }));
   /* chapters in course order (chapters outside the course go last) */
   CHAPTERS.sort((a, b) => (TOPIC_ORDER[a.id] ?? 99) - (TOPIC_ORDER[b.id] ?? 99));
@@ -2242,7 +2256,7 @@
   }
   /* Your path filter: which kind of chapter each one is */
   let PATH_FILTER = 'all';
-  const CHAPTER_KIND = { c1: 'mates', c4: 'mates', c6: 'mates', c7: 'mates', c8: 'mates', c15: 'mates', c16: 'mates', c11: 'endgames', c12: 'endgames', e1: 'endgames', c14: 'defense', o1: 'openings', o2: 'openings', o3: 'openings' };
+  const CHAPTER_KIND = { c1: 'mates', c4: 'mates', c6: 'mates', c7: 'mates', c8: 'mates', c15: 'mates', c16: 'mates', c11: 'endgames', c12: 'endgames', e1: 'endgames', c14: 'defense', o4: 'defense', o1: 'openings', o2: 'openings', o3: 'openings' };
   const chapterKind = (ch) => (ch.defend ? 'defense' : CHAPTER_KIND[ch.id] || 'tactics');
   /* chapter page: what you can do once the chapter is finished */
   const CHAPTER_GOAL = {
@@ -2258,7 +2272,8 @@
     c15: 'Keep forcing with checks until mate in three or more.', c16: 'Mate with two bishops, and with bishop and knight.',
     o1: 'Start every game well: center pawn, pieces out, castled by move 10.', o2: 'Use an early attack on f2/f7 — and stop one against you.',
     o3: 'Spot a piece with no escape squares and win it.', m1: 'Count attackers and defenders, open lines, and break through to the king.',
-    e1: 'Win a rook ending with the bridge, and hold one with the third-rank defense.',
+    e1: 'Win a rook ending by building a bridge for your king.', e2: 'Hold a rook ending a pawn down with the third-rank defense.',
+    o4: 'Shut down an early attack on f7 and come out ahead in development.', e3: 'Stop a passed pawn with your king or by blocking it.',
   };
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
