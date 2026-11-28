@@ -1912,7 +1912,7 @@
       learn: learn(['A piece is trapped when every square it can reach is attacked. Then you do not need to capture it right away — just attack it, and it is lost.',
         'Bishops that grab a pawn on a7 or h7, knights on the edge and queens that wander deep into the enemy camp get trapped most often. Count a piece’s escape squares before you send it in.'],
       ['A piece on the edge or in the corner', 'A greedy capture deep in enemy territory', 'Pawns that take away escape squares']),
-      practice: { theme: 'trappedPiece', lo: 600, hi: 1600, count: 6 }, prove: { theme: 'trappedPiece', lo: 1000, hi: 1900, count: 3 } },
+      practice: { theme: 'trappedPiece', lo: 800, hi: 1600, count: 6 }, prove: { theme: 'trappedPiece', lo: 1000, hi: 1900, count: 3 } },
     { id: 'm1', title: 'Attack the king', blurb: 'Bring more attackers than defenders, then break through.',
       learn: learn(['An attack on the king works when you have more pieces near it than your opponent has defending it. Count them before you start.',
         'Open lines toward the king with pawn pushes or sacrifices, bring the queen and rooks over, and look for checks that drag the king out into the open.'],
@@ -1946,13 +1946,19 @@
      One locked course for every account. Each day teaches one topic: a morning session to learn it (about 2 hours)
      and an evening session to make it stick (about 2 hours). A day opens when the day before is finished; chapters,
      Academy lessons and endgame challenges open on the day the course reaches them, and everything else once it's done. */
-  /* 21 days. 'a+b' days pair two chapters that belong together: the morning teaches the first, the evening the second */
+  /* 21 days, each skill resting on the ones before it. 'a+b' days pair two chapters that belong together: the morning
+     teaches the first (usually the attack), the evening the second (usually how to stop it). */
   const UNITS = [
-    { title: 'Foundations', days: ['c1', 'c2+d1', 'o1', 'test'] },
-    { title: 'First tactics', days: ['c3', 'c5+d3', 'c9', 'c10', 'test'] },
-    { title: 'Checkmates', days: ['c4+c7', 'c6+d2', 'c8', 'test'] },
-    { title: 'Attack and combinations', days: ['o2+o3', 'm1+d4', 'c13', 'c15'] },
-    { title: 'Endgames', days: ['c11+c12', 'e1', 'c14', 'final'] },
+    /* what a beginner needs before anything else: mate, safe pieces, a sound opening and the early f7 danger */
+    { title: 'Foundations', days: ['c1', 'c2+d1', 'o1+o2', 'test'] },
+    /* the basic tactics, simplest first; line tactics together; then spotting them coming at you */
+    { title: 'First tactics', days: ['c3', 'c5+c9', 'c10', 'o3+d3', 'test'] },
+    /* the most common mate first, then mating technique, then two-move mates and full king attacks */
+    { title: 'Checkmates and attack', days: ['c6+d2', 'c4+c7', 'c8', 'm1+d4', 'test'] },
+    /* combining ideas: sacrifices, longer forcing lines, and holding on when you're worse */
+    { title: 'Combinations', days: ['c13', 'c15', 'c14'] },
+    /* endings, from king and pawn up to rook endgames, then the final test */
+    { title: 'Endgames', days: ['c11', 'c12', 'e1', 'final'] },
   ];
   const DAYS = []; UNITS.forEach((u, unit) => u.days.forEach((t) => DAYS.push({ unit, topic: t.split('+')[0], topics: t.split('+') })));
   const COURSE_LEN = DAYS.length;

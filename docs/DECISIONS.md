@@ -113,6 +113,7 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 - At launch every profile resets lesson, challenge and chapter progress once (`courseV`), so everyone starts at day 1; puzzle rating, review deck, drills, speed records and game history are kept.
 
 ## D-44 The course is 21 days (2026-11-27)
-- Supersedes D-43's 30 days: 21 days in five units, still a ~2-hour morning and evening session per day. Related chapters share a day (`'a+b'` in `UNITS`): the morning teaches the first chapter, the evening the second plus mixed review and a drill. Unit tests close units 1–3; day 21 is the final test.
+- Supersedes D-43's 30 days: 21 days in five units (Foundations, First tactics, Checkmates and attack, Combinations, Endgames), still a ~2-hour morning and evening session per day. Related chapters share a day (`'a+b'` in `UNITS`): the morning teaches the first (usually the attack), the evening the second (usually the defense) plus mixed review and a drill. Unit tests close units 1–3; day 21 is the final test.
+- Order rule: opening safety (f2/f7) comes with the first opening day; line tactics (pins, skewers) share a day; the common back-rank mate comes before mating technique; endgames finish the course.
 - Moving to 21 days restarts the day-by-day ticks once (`courseV` 2); finished chapters, lessons and challenges carry over.
 

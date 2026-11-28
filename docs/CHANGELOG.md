@@ -24,8 +24,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ## Unreleased
 
 **Changed**
-- The course is now 21 days instead of 30, still with a morning and an evening session of about 2 hours each. Topics that belong together share a day — the morning teaches one, the evening the other: Free pieces + Guard your pieces, Pins + Forks and pins coming, King and queen mate + Rook mates, Back-rank mates + Back-rank danger, Attacking f2 and f7 + Trapped pieces, Attack the king + Escaping mate threats, and the two pawn-ending chapters.
-- Five units: Foundations, First tactics, Checkmates, Attack and combinations, Endgames, with unit tests after the first three and a final test on day 21.
+- The course is now 21 days instead of 30, still with a morning and an evening session of about 2 hours each. Topics that belong together share a day: the morning teaches the attack, the evening how to stop it (or the second half of the skill).
+- New order, each day resting on the ones before it:
+  - Foundations: Checkmate basics · Free pieces + Guard your pieces · Develop and castle + Attacking f2 and f7 · Unit test
+  - First tactics: Forks · Pins + Skewers · Discovered attacks · Trapped pieces + Forks and pins coming · Unit test
+  - Checkmates and attack: Back-rank mates + Back-rank danger · King and queen mate + Rook mates · Mate in two · Attack the king + Escaping mate threats · Unit test
+  - Combinations: Deflection and sacrifice · Longer mates · Defending
+  - Endgames: King and pawn basics · Winning pawn endings · Rook endgames · Final test
 - Course days restart at day 1 with the new plan; chapters, lessons and challenges you already finished carry over and tick their blocks off automatically.
 
 ## 2026-11-24 — 30-day course (deployed 3:43 PM)
