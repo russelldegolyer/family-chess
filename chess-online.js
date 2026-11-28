@@ -408,9 +408,16 @@
     pendingRead = true;
     const id=matchId, uid=player.id, epoch=syncToken;
     try {
-      const {data:g,error:gameError}=await api.from('chess_games')
-        .select('id,white_player_id,black_player_id,status,current_fen,result,end_reason,created_at,updated_at,clock_mode,clock_expiry,clock_white_ms,clock_black_ms,clock_turn_started_at,clock_state,clock_penalty_side,clock_paused_by,resumed_plies,start_fen,draw_offer_by,takeback_by')
-        .eq('id',id).maybeSingle();
+      /* game, moves and clock actions are read together: one round trip instead of three, and a smaller
+         window for a move to land between the reads (the board checks they agree) */
+      const [{data:g,error:gameError},{data:moves,error:movesError},{data:actions,error:actionsError}]=await Promise.all([
+        api.from('chess_games')
+          .select('id,white_player_id,black_player_id,status,current_fen,result,end_reason,created_at,updated_at,clock_mode,clock_expiry,clock_white_ms,clock_black_ms,clock_turn_started_at,clock_state,clock_penalty_side,clock_paused_by,resumed_plies,start_fen,draw_offer_by,takeback_by')
+          .eq('id',id).maybeSingle(),
+        api.from('chess_moves').select('ply,move_uci').eq('game_id',id).order('ply',{ascending:true}).limit(1001),
+        api.from('chess_clock_actions').select('id,after_ply,kind,square,fen_after,actor_id')
+          .eq('game_id',id).order('id',{ascending:true}).limit(200)
+      ]);
       if (gameError) throw gameError;
       if (!g) {
         if (shownMatch===id) { stopMatch(); window.familyChessNative?.leaveToPractice(); root.hidden=true; status('That match was closed.'); return false; }
@@ -422,14 +429,8 @@
         if(g.status!=='active'&&g.status!=='finished')throw new Error('This game isn’t available to watch.');
         if(!g.black_player_id)throw new Error('The second player hasn’t joined yet.');
       }else if(!isPlayer)throw new Error('You’re not a player in this match. Use Watch live to spectate.');
-      const {data:moves,error:movesError}=await api.from('chess_moves')
-        .select('ply,move_uci').eq('game_id',id).order('ply',{ascending:true}).limit(1001);
       if (movesError) throw movesError;
       if (!moves || moves.length > 1000 || moves.some((m,i)=>m.ply!==i+1)) throw new Error('The move history doesn’t match. Refresh the match.');
-      if (epoch !== syncToken || matchId !== id || player?.id !== uid) return;
-      const {data:actions,error:actionsError}=await api.from('chess_clock_actions')
-        .select('id,after_ply,kind,square,fen_after,actor_id')
-        .eq('game_id',id).order('id',{ascending:true}).limit(200);
       if(actionsError)throw actionsError;
       if(epoch!==syncToken||matchId!==id||player?.id!==uid)return;
       const ids=[g.white_player_id,g.black_player_id].filter(Boolean);

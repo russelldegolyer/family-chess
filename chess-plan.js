@@ -256,11 +256,13 @@
 
   /* ---- the sheet ---- */
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  let closeOpen = null;   /* the sheet on screen, if any: reopening closes it properly (and drops its Escape listener) */
   function open(R, { onPly, onPractice, title } = {}) {
     if (!R) return;
-    document.querySelector('.pl-ov')?.remove();
+    closeOpen?.(); document.querySelector('.pl-ov')?.remove();
     const ov = el('div', 'pl-ov'), sh = el('section', 'pl-sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Your game, read');
-    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); if (closeOpen === close) closeOpen = null; };
+    closeOpen = close;
     const esc = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     ov.addEventListener('pointerdown', (e) => { if (e.target === ov) close(); });

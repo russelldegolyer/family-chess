@@ -41,6 +41,7 @@
  let user=null,presence=null,challengeChannel=null,poll=null,ticker=null;
  let profiles=[],activeGames=[],challenges=[],onlineIds=new Set(),openAlertId=null;
  let friendships=[],friendIds=new Set(),myCode='',editFriends=false;
+ let playersKey='';   /* what the friends list shows; it's rebuilt only when that changes, not on every 3 s refresh */
  let openedGameIds=new Set(),requesting=false,loading=false;
  /* Last online: the server heartbeat (chess_profiles.last_seen_at) plus the last time this device saw them online */
  let hasLastSeen=true,heartbeat=null,touchOk=true;const seenOnline={};
@@ -103,22 +104,34 @@
  }
  function renderPlayers(){
   const list=$('cgPlayerList');if(!user)return;
-  list.replaceChildren();
   const others=profiles.filter(p=>p.id!==user.id&&friendIds.has(p.id));
   others.sort((a,b)=>Number(online(b.id))-Number(online(a.id))||a.display_name.localeCompare(b.display_name));
   const on=others.filter(p=>online(p.id)).length;
   $('cgOnlineCount').textContent=on?on+' online':'';
   document.body.classList.toggle('friends-online',on>0);   /* Online button outline: green when a friend is online, red when none */
-  if(!others.length){empty(list,'No friends yet. Share your friend code below, or add someone else’s.');return;}
-  for(const p of others){
+  const rows=others.map(p=>{
    const game=activeGames.find(g=>g.white_player_id===p.id||g.black_player_id===p.id);
+   // The badge follows the real invitation: it clears the moment it is accepted, declined or expires.
+   const last=challenges.find(c=>c.challenger_id===user.id&&c.target_id===p.id);
+   if(last&&last.status!=='pending'&&sentUntil[p.id]&&Date.parse(last.created_at)>=(sentUntil[p.id]-75000))delete sentUntil[p.id];
+   const pend=last&&last.status==='pending'&&visible(last)>0?last:null;
+   const until=pend?Date.parse(pend.expires_at)-(pend.kind==='saved'?0:10000):(sentUntil[p.id]||0),live=until>Date.now();
+   const label=live?'Invited '+Math.min(pend?.kind==='saved'?9999:60,Math.ceil((until-Date.now())/1000))+'s':'Invite';
+   return {p,game,live,label,seen:online(p.id)?'Online':lastOnline(p)};
+  });
+  const key=JSON.stringify([user.id,editFriends,rows.map(r=>[r.p.id,r.p.display_name,r.seen,r.game?.id||'',r.live,r.label])]);
+  if(key===playersKey)return;
+  playersKey=key;
+  list.replaceChildren();
+  if(!others.length){empty(list,'No friends yet. Share your friend code below, or add someone else’s.');return;}
+  for(const {p,game,live,label,seen} of rows){
    const row=node('div','cgSocialRow');
    const av=node('span','cgSocialAvatar',avatar(p.display_name));av.style.setProperty('--av-h',String(AV_HUES[[...p.id+p.display_name].reduce((h,ch)=>Math.imul(h^ch.charCodeAt(0),16777619)>>>0,2166136261)%AV_HUES.length]));
    row.append(av);
    const identity=node('div','cgSocialIdentity'),n=node('span','cgSocialName',p.display_name);
    const status=node('span','cgSocialMeta'),dot=node('i','cgSocialDot'+(online(p.id)?' online':''));
    dot.setAttribute('aria-hidden','true');
-   status.append(dot,document.createTextNode(online(p.id)?'Online':lastOnline(p)));
+   status.append(dot,document.createTextNode(seen));
    if(game){status.append(document.createTextNode(' · '));status.append(node('b','cgInGame','In game'));}
    identity.append(n,status);row.append(identity);
    /* someone mid-game can still be challenged; Watch sits beside it as a smaller eye button */
@@ -129,12 +142,7 @@
      watchBtn.addEventListener('click',()=>{void watch(game.id);});
      row.append(watchBtn);
    }
-   // The badge follows the real invitation: it clears the moment it is accepted, declined or expires.
-   const last=challenges.find(c=>c.challenger_id===user.id&&c.target_id===p.id);
-   if(last&&last.status!=='pending'&&sentUntil[p.id]&&Date.parse(last.created_at)>=(sentUntil[p.id]-75000))delete sentUntil[p.id];
-   const pend=last&&last.status==='pending'&&visible(last)>0?last:null;
-   const until=pend?Date.parse(pend.expires_at)-(pend.kind==='saved'?0:10000):(sentUntil[p.id]||0),live=until>Date.now();
-   const challengeBtn=node('button','cgSocialAction'+(live?' sent':''),live?'Invited '+Math.min(pend?.kind==='saved'?9999:60,Math.ceil((until-Date.now())/1000))+'s':'Invite');
+   const challengeBtn=node('button','cgSocialAction'+(live?' sent':''),label);
    challengeBtn.type='button';challengeBtn.disabled=live;
    challengeBtn.addEventListener('click',()=>{void sendChallenge(p.id);});
    if(editFriends){const rm=node('button','cgSocialAction cgRemove','Remove');rm.type='button';
@@ -368,7 +376,7 @@
       ()=>{void refreshData()})
     .on('postgres_changes',{event:'*',schema:'public',table:'chess_challenges',filter:'challenger_id=eq.'+user.id},
       ()=>{void refreshData()}).subscribe();
-  poll=setInterval(()=>{void refreshData()},3000);
+  poll=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshData()},3000);   /* coming back refreshes at once (syncVisibility) */
   ticker=setInterval(tick,1000);
   clearInterval(heartbeat);heartbeat=setInterval(touchLastSeen,60000);touchLastSeen();
   await refreshData({offerLobby:true});
