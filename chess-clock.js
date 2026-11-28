@@ -48,8 +48,6 @@
     #chessClockHud[hidden]{display:none!important}
     #chessClockHud{gap:8px;color:#f4f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     #chessClockHud .chess-clock{backdrop-filter:blur(10px)}
-    #chessClockHud .chess-clock-label{font-size:11px;font-weight:650;}
-    #chessClockHud .chess-clock-time{font-size:21px;font-weight:750;line-height:1.1}
     #chessClockHud .chess-clock.active .chess-clock-time{color:#fff}
     #chessClockHud .chess-clock.expired .chess-clock-time{color:#fa707d}
     body.clock-timed #status{display:none!important}

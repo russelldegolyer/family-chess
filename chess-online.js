@@ -71,7 +71,7 @@
     .cgAcc{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:4px}
     .cgAcc b{font:700 16px/1 inherit;color:#f2f2f7;font-variant-numeric:tabular-nums}
     .cgAcc small{font-size:10px;color:#8e8e93;letter-spacing:.02em}
-    #cgMessage{font-size:12px;line-height:1.5;margin-top:12px}
+    #cgMessage{font-size:12px;line-height:1.5;}
     #cgMessage.error{color:#ffa7a7}
     .cgLiveCount{color:#b2f1c2;font-size:12px;font-weight:600;white-space:nowrap}
     .cgLiveList{display:flex;flex-direction:column;}
@@ -86,7 +86,7 @@
     .cgWatch{width:100%;background:#e9f2eb;color:#101811;border:0;font-weight:700}
     /* #cgSpectatorBar is never shown: index.html's watch bar reads its name and uses its Exit */
     .cgCols{display:contents}@media(min-width:900px){.cgPanel{width:min(920px,calc(100% - 48px))!important}.cgCols{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}.cgColL,.cgColR{min-width:0}}
-@media(max-width:600px){.cgPanel{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:calc(100dvh - 15px);padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){.cgPanel{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:calc(100dvh - 15px);}}
     /* ---- simplified lobby: one sheet, players first, everything else quiet ---- */
     .cgPanel{background:#1c1c1e;border:0;border-radius:22px;padding:8px 16px 18px}
     @media(max-width:600px){.cgPanel{border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}}
@@ -118,7 +118,7 @@
     .cgSettings>summary::-webkit-details-marker{display:none}
     .cgSettings>summary::after{content:"›";color:#636366;font-size:20px;transition:transform .2s}
     .cgSettings[open]>summary::after{transform:rotate(90deg)}
-    .cgNameTop{margin:2px 0 12px}.cgNameTop .cgLabel{display:block;margin-bottom:6px}.cgMatchesLink{font-size:13px}
+    .cgNameTop{margin:2px 0 12px}.cgNameTop .cgLabel{display:block;}
     .cgSettingsName{margin-left:auto;color:#8e8e93;font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .cgSettingsBody{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;border-top:.5px solid #3a3a3c}
     .cgSettingsBody .cgLabel{margin:12px 0 7px;color:#8e8e93;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
