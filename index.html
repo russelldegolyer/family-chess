@@ -57,12 +57,12 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=10">
 <script defer src="./chess-social.js?v=31"></script>
-<link rel="stylesheet" href="./chess-training.css?v=56">
+<link rel="stylesheet" href="./chess-training.css?v=57">
 <link rel="stylesheet" href="./chess-plan.css?v=5">
 <link rel="stylesheet" href="./chess-stats.css?v=7">
 <script defer src="./chess-stats.js?v=8"></script>
 <script defer src="./chess-plan.js?v=5"></script>
-<script defer src="./chess-training.js?v=61"></script>
+<script defer src="./chess-training.js?v=62"></script>
 <title>Chess</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -545,7 +545,7 @@ body.compact .bottom-bar { right: calc(var(--gr) + 56px); }
   *, *::before, *::after { transition: none !important; }
 }
 :root { color-scheme: dark; --silver: #cfd3d9; --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --gt: max(16px, env(safe-area-inset-top, 0px)); --gb: max(16px, env(safe-area-inset-bottom, 0px)); --panel-w: clamp(366px, 28vw, 420px); --area-r: 0px; --bg: #000; --ink: #fff; --ink-2: rgba(235, 235, 245, 0.64); --ink-3: rgba(235, 235, 245, 0.38); --acc: var(--accent); --acc-tint: rgba(var(--accent-rgb),0.18); --gold: var(--accent-lt); --gold-hi: #fff; --line: rgba(84, 84, 88, 0.42); --line-2: rgba(84, 84, 88, 0.6); --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.16); --mat: rgba(30, 30, 32, 0.72); --mat-thick: rgba(28, 28, 30, 0.9); --glass: var(--mat); --glass-2: var(--mat-thick); --gold-bubble: var(--accent-lt); --gold-line: transparent; --grey-bubble: #3a3a3c; --grey-line: transparent; --live: #30d158; --warn: #ff453a; --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --blur: saturate(180%) blur(28px); --surface: #161618; --surface-2: #1f1f22; --hair: rgba(255,255,255,.08); --tint: rgba(var(--accent-rgb),.16); --label: #8e8e93; }
-body { font: 400 17px/1.35 var(--body); letter-spacing: -0.01em; }
+body { font: 400 17px/1.35 var(--body); letter-spacing: -0.01em; accent-color: var(--accent); }   /* native sliders and checkboxes in your color, not system blue */
 button { -webkit-tap-highlight-color: transparent; }
 #ui button { transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease; }
 #ui button:active:not(:disabled) { transform: scale(0.96); }

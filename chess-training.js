@@ -324,6 +324,9 @@
     style: ICO('<circle cx="12" cy="8.2" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
     more: ICO('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
     about: ICO('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>'),
+    puzzle: ICO('<path d="M10 5.2a2 2 0 1 1 4 0V6.5h3.2c.4 0 .8.4.8.8v3.2h-1.3a2 2 0 1 0 0 4H18v3.2c0 .4-.4.8-.8.8H14v-1.3a2 2 0 1 0-4 0v1.3H6.8a.8.8 0 0 1-.8-.8v-3.2h1.3a2 2 0 1 0 0-4H6V7.3c0-.4.4-.8.8-.8H10V5.2Z"/>'),
+    academy: ICO('<path d="M12 6.5C10.3 5.2 7.8 4.7 4 5v13c3.8-.3 6.3.2 8 1.5 1.7-1.3 4.2-1.8 8-1.5V5c-3.8-.3-6.3.2-8 1.5Z"/><path d="M12 6.5v13"/>'),
+    flag: ICO('<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>'),
     plus: ICO('<path d="M12 5.5v13"/><path d="M5.5 12h13"/>'),
   };
   const LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
@@ -361,9 +364,9 @@
     scard('Spot the threat', 'Find their threat, then stop it', IC.threat, D.threat?.streak ? '🔥 ' + D.threat.streak : '', () => { PATH = null; RETURN = null; startThreat(); });
     scard('Blunder check', 'Safe move or blunder? Decide first', IC.blunder, D.blunder?.streak ? '🔥 ' + D.blunder.streak : '', () => { PATH = null; RETURN = null; startBlunder(); });
     scard('Speed rounds', 'Five quick puzzles on one pattern', IC.speed, '', () => openSpeed());
-    card('Unlimited Puzzles', 'Tactics by rating, with hints', '♞', pz.solved ? pz.solved + ' solved' : '', () => openPuzzles());
-    card('Endgame Academy', 'From the basics to checkmate', '♚', lessonsDone + '/' + LESSONS.length, () => openAcademy());
-    card('Endgame Challenges', 'Win against a defending computer', '♜', chDone ? chDone + ' won' : '', () => openChallenges());
+    card('Unlimited Puzzles', 'Tactics by rating, with hints', IC.puzzle, pz.solved ? pz.solved + ' solved' : '', () => openPuzzles());
+    card('Endgame Academy', 'From the basics to checkmate', IC.academy, lessonsDone + '/' + LESSONS.length, () => openAcademy());
+    card('Endgame Challenges', 'Win against a defending computer', IC.flag, chDone ? chDone + ' won' : '', () => openChallenges());
     card('Saved games', 'Pick up a game where you left off', IC.saved, savedCount ? String(savedCount) : '', () => openSaved());
     card('Matches', 'Your record vs humans and the computer', IC.record, '', () => void openMatchesPage());
     const you = el('div', 'tr-cards');
@@ -2282,17 +2285,6 @@
     const rec = recommended() || CHAPTERS[CHAPTERS.length - 1];
     const s = rec.practice.theme && !rec.practice.drill ? rec.practice : rec.prove.theme && !rec.prove.drill ? rec.prove : rec.practice.drill ? { theme: [].concat(rec.practice.theme)[0], lo: 600, hi: 1400 } : null;
     return s ? { theme: s.theme, lo: s.lo, hi: s.hi, label: rec.title } : { theme: 'mateIn2', lo: 900, hi: 1600, label: rec.title };
-  }
-  function dailyCard() {
-    const D = dailyState(), t = dailyTheme();
-    const c = btn('', 'tr-daily' + (D.done ? ' done' : ''), () => (D.done ? null : startDaily()));
-    c.innerHTML = '<span class="tr-daily-flame"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-daily-go"></span>';
-    c.querySelector('.tr-daily-flame').textContent = D.streak ? '🔥' : '✦';
-    c.querySelector('b').textContent = D.done ? 'Daily puzzle done' : 'Daily puzzle';
-    c.querySelector('.tr-card-text span').textContent = D.done ? (D.streak > 1 ? D.streak + ' days in a row — back tomorrow' : 'Back tomorrow to start a streak')
-      : (D.streak ? D.streak + '-day streak · keep it alive' : 'Today: ' + t.label) + (D.streak ? ' · ' + t.label : '');
-    c.querySelector('.tr-daily-go').textContent = D.done ? '✓' : 'Play';
-    return c;
   }
   /* today's puzzle lives in the rating card: one tap on Play */
   function dailyPlay() {

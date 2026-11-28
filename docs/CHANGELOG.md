@@ -26,6 +26,14 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## Unreleased
+### Improved
+- The last three Training icons (Unlimited Puzzles, Endgame Academy, Endgame Challenges) are line icons like the rest.
+- Sliders like Brightness in the color picker use your color instead of system blue.
+### Removed
+- The old Daily puzzle card code (its Play button lives in the rating card now).
+
 ## 2026-11-28 — Flat visual pass (deployed 1:48 PM)
 ### Improved
 - Blunder check: the Blunder button no longer gets squeezed to "Blund...".

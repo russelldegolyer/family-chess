@@ -118,3 +118,9 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 - Moving to 21 days restarts the day-by-day ticks once (`courseV` 2); finished chapters, lessons and challenges carry over.
 - A chapter's lesson and challenge must match its day's topic, because a lesson or challenge opens on the first day that uses it (2026-11-28): day 16's Defending teaches stopping combinations (its own lesson, proved with defensive puzzles); the king-and-pawn defense lesson and "King and pawn: hold it" belong to day 18's Stopping a pawn, next to the opposition and the square rule.
 
+
+## D-45 Flat look, your color as the only accent (2026-11-28)
+- Surfaces are flat: dark cards with a 1px hairline, no gradients, gloss or colored glows.
+- Labels are sentence case; big numbers use weight 600.
+- The player's piece color is the app's only accent: one solid-accent primary action per screen; repeated row actions, selected chips and badges are tinted (rgba(accent,.16) with --accent-hi text). Green/red stay only for meaning (online, win/loss, success/error, move grades); name plates keep each player's own color.
+- Icons are line icons (no emoji that render in color on iPhone).

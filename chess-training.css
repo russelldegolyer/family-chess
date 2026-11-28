@@ -465,15 +465,6 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-learn ul { margin: 6px 0 0; padding-left: 20px; color: #e5e5ea; font-size: 14.5px; line-height: 1.6; }
 .tr-learn .tr-label { display: block; margin-top: 4px; }
 .tr-chap-done { margin-top: 12px; padding: 12px 14px; border-radius: 16px; text-align: center; font-weight: 600; color: var(--accent-hi); background: rgba(var(--accent-rgb),.12); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.3); }
-.tr-daily { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 18px; text-align: left; color: var(--tr-fg); font: inherit; cursor: pointer;
-  background: #221c14; box-shadow: inset 0 0 0 1px rgba(255,179,64,.35); }
-.tr-daily.done { background: #1c1c1f; box-shadow: inset 0 0 0 1px rgba(48,209,88,.3); cursor: default; }
-.tr-daily-flame { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: rgba(255,179,64,.16); }
-.tr-daily.done .tr-daily-flame { background: rgba(48,209,88,.14); }
-.tr-daily .tr-card-text span { font-size: 12.5px; color: #c7b896; }
-.tr-daily.done .tr-card-text span { color: #8e8e93; }
-.tr-daily-go { flex: none; padding: 8px 14px; border-radius: 999px; background: #ffb340; color: #2a1a00; font-weight: 700; font-size: 14px; }
-.tr-daily.done .tr-daily-go { background: none; color: #7ee99a; font-size: 18px; padding: 0 4px; }
 
 /* ---- Sharpen: review, drills, speed rounds; Your style ---- */
 .tr-lg.arrow.grey i { background: #a1a1aa; } .tr-lg.arrow.grey i::after { border-left-color: #a1a1aa; }
@@ -731,7 +722,7 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-chap:not(.next), .tr-step:not(.next), .tr-course-day:not(.now) { background-image: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 .tr-chap.next, .tr-step.next { background: color-mix(in srgb, var(--accent) 7%, #1c1c1f); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.6); }
 /* icon tiles: one dark tile everywhere, the line icon in your color */
-.tr-sheet .tr-card-ico, .tr-sheet .tr-card-ico.grey, .tr-daily-flame, .tr-create-ico { width: 40px; height: 40px; border-radius: 12px; background: #252528; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); color: var(--accent-hi); font: 400 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-style: normal; letter-spacing: 0; }
+.tr-sheet .tr-card-ico, .tr-sheet .tr-card-ico.grey, .tr-create-ico { width: 40px; height: 40px; border-radius: 12px; background: #252528; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); color: var(--accent-hi); font: 400 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-style: normal; letter-spacing: 0; }
 .tr-sheet .tr-card-ico svg, .tr-create-ico svg { display: block; }
 .tr-btn.primary, .tr-actions .tr-btn.primary { background: var(--accent); box-shadow: none; }
 .tr-section { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #8e8e93; }
@@ -758,20 +749,13 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-sheet:has(> .tr-hero) > .tr-mini b { font-size: 18px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card { margin-top: var(--gap); padding: 14px 16px 13px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card > .tr-path-bar { margin-top: 8px; }
-.tr-sheet:has(> .tr-hero) > .tr-daily { margin-top: var(--gap); padding: 10px 12px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards, .tr-sheet:has(> .tr-hero) > .tr-more { margin-top: var(--gap); }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card, .tr-sheet:has(> .tr-hero) .tr-more-btn { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card-ico, .tr-sheet:has(> .tr-hero) .tr-more-btn .tr-card-ico { width: 40px; height: 40px; border-radius: 11px; font-size: 22px; }
 .tr-sheet:has(> .tr-hero) > .tr-link { margin-top: 8px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card > b { font-size: 18.5px; }
-.tr-sheet:has(> .tr-hero) > .tr-daily .tr-card-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Training home icons: one quiet dark tile for every row, same size, same light glyph */
-.tr-sheet:has(> .tr-hero) .tr-card-ico, .tr-sheet:has(> .tr-hero) .tr-daily-flame { width: 40px; height: 40px; border-radius: 12px; background: #252528 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; color: var(--accent-hi) !important; font: 400 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; font-style: normal !important; letter-spacing: 0 !important; }
-.tr-sheet:has(> .tr-hero) > .tr-daily, .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card, .tr-sheet:has(> .tr-hero) .tr-more-btn { padding-left: 14px; gap: 12px; }
-/* Daily puzzle: same dark card as the rows below it; Play in your color */
-.tr-sheet .tr-daily:not(.done) { background: #1c1c1f !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05) !important; filter: none !important; }
-.tr-sheet .tr-daily:not(.done) .tr-card-text span { color: #8e8e93; }
-.tr-sheet .tr-daily:not(.done) .tr-daily-go { background: var(--accent); color: #fff; box-shadow: none; }
+.tr-sheet:has(> .tr-hero) .tr-card-ico { width: 40px; height: 40px; border-radius: 12px; background: #252528 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; color: var(--accent-hi) !important; font: 400 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; font-style: normal !important; letter-spacing: 0 !important; }
 /* Daily puzzle Play button inside the rating card */
 .tr-hero-daily { flex: none; display: flex; align-self: center; }
 .tr-hero-play { min-width: 74px; padding: 9px 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; box-shadow: none; cursor: pointer; transition: transform .12s ease; }
