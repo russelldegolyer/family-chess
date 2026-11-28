@@ -59,7 +59,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | Live clock change | `ChessClock.changeLocalMode` (practice), `applyClockChange` in `index.html`, `familyChessChangeClock` → RPC `chess_change_clock` (online) | total→total shifts both clocks by the difference |
 | Last online | `chess-social.js` (`lastOnline`, `touchLastSeen` heartbeat → RPC `chess_touch_last_seen`) | falls back to "Offline" if the column is missing |
 | Stats (record cards on Play online → vs Players / vs Computer) | `chess-stats.js` / `.css`; computer games logged per level in `recordCpuResult` (`chess.cpuRecord`, `chess.cpuGames`, last 80, this device) | online stats read `chess_games` + `chess_moves.fen_after`; move quality graded by the engine on the device, cached per game |
-| Tests | `tests/*.test.mjs` (source checks + VM tests); `tests/e2e/*.e2e.mjs` (Playwright, real app with `tests/e2e/mock-supabase.js`; CI job `browser`) | |
+| Tests | `tests/*.test.mjs` (source checks + VM tests); `tests/e2e/*.e2e.mjs` (Playwright, real app with `tests/e2e/mock-supabase.js`; CI job `browser`); test copy for Russell: `tools/test-copy/build.sh OUT` (same mock + `seed.html` family data, published as a private artifact) | |
 
 ## Feature Registry
 **Implemented and verified** (checked in a browser or by tests during 2026-11 sessions)
