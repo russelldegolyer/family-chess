@@ -455,7 +455,7 @@
       }
       if(isWatcher)status(`${g.status==='finished'?'Final':'Live'} · Watching ${labels[g.white_player_id]||'White'} vs ${labels[g.black_player_id]||'Black'} · read-only`);
       else if (g.status==='waiting') status('Waiting for your opponent to join. Share the invite link.');
-      else status('Live match connected · '+moves.length+' half-moves saved.');
+      else status('');   /* the board shows the game; this line is only for waiting, watching and problems */
       return true;
     } catch(e) {
       if (epoch === syncToken) status('Couldn’t sync board: '+(e?.message||'Unknown error'),true);
