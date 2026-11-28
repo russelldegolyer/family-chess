@@ -1,7 +1,7 @@
 /* Blacked-out iOS: the original look (system font, blue iOS buttons, iOS section headers), on near-black
    backgrounds with dark-grey grouped cards. Loaded last; only colours of surfaces change here, plus two
    layout fixes. Buttons, links, fonts and switches keep their own iOS styles. */
-:root { --ios-black: #050506; --ios-sheet: #0c0c0e; --ios-card: #1c1c1e; --ios-card-2: #2c2c2e; }
+:root { --ios-sheet: #0c0c0e; --ios-card: #1c1c1e; --ios-card-2: #2c2c2e; }
 
 /* sheets and panels: near black */
 html body .tr-root .tr-sheet, html body .tr-root .tr-pop, html body .tr-root .tr-panel,

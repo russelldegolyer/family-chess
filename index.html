@@ -57,12 +57,12 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=10">
 <script defer src="./chess-social.js?v=31"></script>
-<link rel="stylesheet" href="./chess-training.css?v=58">
+<link rel="stylesheet" href="./chess-training.css?v=59">
 <link rel="stylesheet" href="./chess-plan.css?v=5">
 <link rel="stylesheet" href="./chess-stats.css?v=7">
 <script defer src="./chess-stats.js?v=8"></script>
 <script defer src="./chess-plan.js?v=5"></script>
-<script defer src="./chess-training.js?v=63"></script>
+<script defer src="./chess-training.js?v=64"></script>
 <title>Chess</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -166,9 +166,9 @@ body.player-colors.player-colors .orb:not(.white) { background: radial-gradient(
 
 .bottom-bar { position: absolute; left: var(--gl); right: calc(var(--area-r) + var(--gr)); bottom: var(--gb); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .mine { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.icon-btn.round { width: 44px; height: 44px; -webkit-backdrop-filter: blur(10px); }
+.icon-btn.round { width: 44px; height: 44px; }
 .controls { display: flex; align-items: center; gap: 8px; }
-.ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 15px; -webkit-backdrop-filter: blur(10px); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 15px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
 .ctl:hover:not(:disabled) { border-color: var(--gold); }
 .ctl:disabled { opacity: 0.4; cursor: default; }
 .ctl.icon-only { padding: 0; width: 44px; }
@@ -464,7 +464,7 @@ body.tight:not(.compact) #btnView2d span { display: inline; }
 body.tight:not(.compact) .chip-text { display: none; }
 body.tight:not(.compact) .board-chip { padding: 3px; }
 /* HUD groups: each cluster sits in one quiet glass bar; buttons inside are borderless */
-body:not(.compact) .bottom-bar .controls, body:not(.compact) .bottom-bar .mine { padding: 5px; border-radius: 15px; -webkit-backdrop-filter: blur(14px); }
+body:not(.compact) .bottom-bar .controls, body:not(.compact) .bottom-bar .mine { padding: 5px; border-radius: 15px; }
 body:not(.compact) .bottom-bar .ctl, body:not(.compact) .bottom-bar .icon-btn.round, body:not(.compact) .bottom-bar .board-chip, body:not(.compact) #plateBottom { border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 10px; transition: background 0.15s; }
 body:not(.compact) .bottom-bar .ctl:hover:not(:disabled), body:not(.compact) .bottom-bar .icon-btn.round:hover, body:not(.compact) .bottom-bar .board-chip:hover { background: rgba(255,255,255,0.07); }
 body:not(.compact) .bottom-bar .mine > * + * { position: relative; }
@@ -549,7 +549,7 @@ body.compact .bottom-bar { right: calc(var(--gr) + 56px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
-:root { color-scheme: dark; --silver: #cfd3d9; --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --gt: max(16px, env(safe-area-inset-top, 0px)); --gb: max(16px, env(safe-area-inset-bottom, 0px)); --panel-w: clamp(366px, 28vw, 420px); --area-r: 0px; --bg: #000; --ink: #fff; --ink-2: rgba(235, 235, 245, 0.64); --ink-3: rgba(235, 235, 245, 0.38); --acc: var(--accent); --acc-tint: rgba(var(--accent-rgb),0.18); --gold: var(--accent-lt); --gold-hi: #fff; --line: rgba(84, 84, 88, 0.42); --line-2: rgba(84, 84, 88, 0.6); --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.16); --mat: rgba(30, 30, 32, 0.72); --mat-thick: rgba(28, 28, 30, 0.9); --glass: var(--mat); --glass-2: var(--mat-thick); --gold-bubble: var(--accent-lt); --gold-line: transparent; --grey-bubble: #3a3a3c; --grey-line: transparent; --live: #30d158; --warn: #ff453a; --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --blur: saturate(180%) blur(28px); --surface: #161618; --surface-2: #1f1f22; --hair: rgba(255,255,255,.08); --tint: rgba(var(--accent-rgb),.16); --label: #8e8e93; }
+:root { color-scheme: dark; --silver: #cfd3d9; --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --gt: max(16px, env(safe-area-inset-top, 0px)); --gb: max(16px, env(safe-area-inset-bottom, 0px)); --panel-w: clamp(366px, 28vw, 420px); --area-r: 0px; --bg: #000; --ink: #fff; --ink-2: rgba(235, 235, 245, 0.64); --ink-3: rgba(235, 235, 245, 0.38); --acc: var(--accent); --acc-tint: rgba(var(--accent-rgb),0.18); --gold: var(--accent-lt); --gold-hi: #fff; --line: rgba(84, 84, 88, 0.42); --line-2: rgba(84, 84, 88, 0.6); --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.16); --mat: rgba(30, 30, 32, 0.72); --mat-thick: rgba(28, 28, 30, 0.9); --glass: var(--mat); --glass-2: var(--mat-thick); --live: #30d158; --warn: #ff453a; --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --blur: saturate(180%) blur(28px); --surface: #161618; --hair: rgba(255,255,255,.08); --tint: rgba(var(--accent-rgb),.16); --label: #8e8e93; }
 body { font: 400 17px/1.35 var(--body); letter-spacing: -0.01em; accent-color: var(--accent); }   /* native sliders and checkboxes in your color, not system blue */
 button { -webkit-tap-highlight-color: transparent; }
 #ui button { transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease; }
@@ -1431,7 +1431,7 @@ body.clock-in-chat #plateTop .chess-clock, body.clock-in-plate #plateTop .chess-
 body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 </style>
 
-<link rel="stylesheet" href="./chess-skin.css?v=12">
+<link rel="stylesheet" href="./chess-skin.css?v=13">
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Three-dimensional chess board"></canvas>
@@ -4654,6 +4654,16 @@ function draw2D(full) {
   }
   markers2D();
 }
+/* a 2D arrow above the pieces: dark outline, bright body, big head (body widths vary by use) */
+function arrow2D(from, to, color, outline, body) {
+  const [c1, r1] = sqCR(from), [c2, r2] = sqCR(to), dx = c2 - c1, dy = r2 - r1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const x0 = c1 + 0.5 + ux * 0.22, y0 = r1 + 0.5 + uy * 0.22, x2 = c2 + 0.5 - ux * 0.38, y2 = r2 + 0.5 - uy * 0.38;
+  const head = [[x2 + ux * 0.4, y2 + uy * 0.4], [x2 - uy * 0.3, y2 + ux * 0.3], [x2 + uy * 0.3, y2 - ux * 0.3]].map((p) => p.join(',')).join(' ');
+  sv('line', { x1: x0, y1: y0, x2, y2, stroke: 'rgba(0,0,0,.55)', 'stroke-width': outline, 'stroke-linecap': 'round' }, b2.top);
+  sv('polygon', { points: head, fill: 'rgba(0,0,0,.55)', stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.1, 'stroke-linejoin': 'round' }, b2.top);
+  sv('line', { x1: x0, y1: y0, x2, y2, stroke: color, 'stroke-width': body, 'stroke-linecap': 'round' }, b2.top);
+  sv('polygon', { points: head, fill: color }, b2.top);
+}
 function markers2D() {
   if (!b2.svg) return;
   const g = b2.marks; g.replaceChildren(); b2.top?.replaceChildren();
@@ -4700,27 +4710,12 @@ function markers2D() {
     if (T.lift && !T.sel) { const [c, r] = sqCR(T.lift); cell(T.lift, { fill: 'rgba(255,214,10,.3)' }); sv('rect', { x: c + 0.04, y: r + 0.04, width: 0.92, height: 0.92, rx: 0.06, fill: 'none', stroke: '#ffd60a', 'stroke-width': 0.08 }, g); }
     if (T.sel) { cell(T.sel, { fill: 'rgba(255,214,10,.42)' }); const [c, r] = sqCR(T.sel); sv('rect', { x: c + 0.04, y: r + 0.04, width: 0.92, height: 0.92, rx: 0.06, fill: 'none', stroke: '#ffd60a', 'stroke-width': 0.08 }, g); }
     for (const sq of T.rings || []) { const [c, r] = sqCR(sq); sv('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.42, fill: 'none', stroke: T.ringColor || '#ff3b30', 'stroke-width': 0.11 }, g); }
-    // Arrows sit above the pieces: dark outline, bright body, big head.
-    for (const [a, z, col] of T.arrows || []) {
-      const [c1, r1] = sqCR(a), [c2, r2] = sqCR(z), dx = c2 - c1, dy = r2 - r1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-      const x0 = c1 + 0.5 + ux * 0.22, y0 = r1 + 0.5 + uy * 0.22, x2 = c2 + 0.5 - ux * 0.38, y2 = r2 + 0.5 - uy * 0.38, color = col || '#ff9f0a';
-      const head = [[x2 + ux * 0.4, y2 + uy * 0.4], [x2 - uy * 0.3, y2 + ux * 0.3], [x2 + uy * 0.3, y2 - ux * 0.3]].map((p) => p.join(',')).join(' ');
-      sv('line', { x1: x0, y1: y0, x2, y2, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.28, 'stroke-linecap': 'round' }, b2.top);
-      sv('polygon', { points: head, fill: 'rgba(0,0,0,.55)', stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.1, 'stroke-linejoin': 'round' }, b2.top);
-      sv('line', { x1: x0, y1: y0, x2, y2, stroke: color, 'stroke-width': 0.17, 'stroke-linecap': 'round' }, b2.top);
-      sv('polygon', { points: head, fill: color }, b2.top);
-    }
+    for (const [a, z, col] of T.arrows || []) arrow2D(a, z, col || '#ff9f0a', 0.28, 0.17);
   }
   { const rm = resumeMoves(); if (rm) for (const m of rm) {
       const color = RESUME_COL[m.color];
       cell(m.from, { fill: color, opacity: 0.22 }); cell(m.to, { fill: color, opacity: 0.38 });
-      const [c1, r1] = sqCR(m.from), [c2, r2] = sqCR(m.to), dx = c2 - c1, dy = r2 - r1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-      const x0 = c1 + 0.5 + ux * 0.22, y0 = r1 + 0.5 + uy * 0.22, x2 = c2 + 0.5 - ux * 0.38, y2 = r2 + 0.5 - uy * 0.38;
-      const head = [[x2 + ux * 0.4, y2 + uy * 0.4], [x2 - uy * 0.3, y2 + ux * 0.3], [x2 + uy * 0.3, y2 - ux * 0.3]].map((p) => p.join(',')).join(' ');
-      sv('line', { x1: x0, y1: y0, x2, y2, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.26, 'stroke-linecap': 'round' }, b2.top);
-      sv('polygon', { points: head, fill: 'rgba(0,0,0,.55)', stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.1, 'stroke-linejoin': 'round' }, b2.top);
-      sv('line', { x1: x0, y1: y0, x2, y2, stroke: color, 'stroke-width': 0.15, 'stroke-linecap': 'round' }, b2.top);
-      sv('polygon', { points: head, fill: color }, b2.top);
+      arrow2D(m.from, m.to, color, 0.26, 0.15);
     } }
   if (pawnPick) for (const sq of pawnPick.squares) { const [c, r] = sqCR(sq); sv('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.45, fill: 'none', stroke: '#ff453a', 'stroke-width': 0.08 }, g); }
 }

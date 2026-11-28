@@ -255,12 +255,14 @@
   document.addEventListener('DOMContentLoaded', () => document.body.append(root));
   if (document.body) document.body.append(root);
 
+  /* the small back chevron + "Training" used by the play screens and the Academy / Challenges lists */
+  const BACK_TRAINING = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Training</span>';
   let screen = null; /* 'hub' | 'puzzle' | 'lesson' | 'challenge' */
   let session = 0; /* bumps on every screen change so stale async work stops */
   function setTop(title, right) {
     top.replaceChildren();
     const back = btn('', 'tr-back', () => (RETURN ? RETURN() : openHub()));
-    back.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Training</span>';
+    back.innerHTML = BACK_TRAINING;
     if (RETURN) { const sp = back.querySelector('span'); if (sp) sp.textContent = RETURN.label || 'Chapter'; }
     back.setAttribute('aria-label', RETURN ? 'Back to ' + (RETURN.label || 'the chapter').toLowerCase() : 'Back to Training');
     const t = el('div', 'tr-title', title);
@@ -1518,7 +1520,7 @@
     session++; screen = 'academy'; top.hidden = true; panel.hidden = true; B().onMove(null);
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const head = el('div', 'tr-head'); const back = btn('', 'tr-back', () => openHub());
-    back.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Training</span>';
+    back.innerHTML = BACK_TRAINING;
     head.append(back, el('h2', '', 'Endgame Academy'));
     const list = el('div', 'tr-list');
     let n = 0; const cd = courseDay();
@@ -1575,9 +1577,10 @@
     if (LS.stage === 4) {
       await loadTables(); if (my !== session) return;
       const m = l.mastery;
-      const mastered = (res) => {
+      /* the mastery result panel; the board is released first unless the ending already did */
+      const mastered = (res, lock = true) => {
         if (res.win) { const st = P.lessons[l.id] || (P.lessons[l.id] = {}); st.mastered = true; st.stage = 5; save(); }
-        B().onMove(null); B().busy(true);
+        if (lock) { B().onMove(null); B().busy(true); }
         const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? backName() : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
         msg.classList.add(res.win ? 'good' : 'bad');
       };
@@ -1589,11 +1592,7 @@
         return void runLine(L, my, () => mastered({ win: true, summary: 'Played without a mistake.' }), true, () => mastered({ win: false, summary: 'One wrong move ends a mastery attempt. Try a fresh one.' }));
       }
       const fen = masteryFen(m);
-      return void playEnding({ fen, goal: m.goal, kind: m.kind, task: m.task, mode: 'practice', side: m.side || 'w', intro: m.intro, noBox: l.noBox, onDone: (res) => {
-        if (res.win) { const st = P.lessons[l.id] || (P.lessons[l.id] = {}); st.mastered = true; st.stage = 5; save(); }
-        const msg = lessonPanel(res.win ? 'Lesson mastered! ' + res.summary : res.summary, [btn(res.win ? (RETURN ? backName() : 'Back to lessons') : 'Try again', 'primary', res.win ? (RETURN || openAcademy) : () => runStage()), btn('New position', 'quiet', () => runStage())]);
-        msg.classList.add(res.win ? 'good' : 'bad');
-      } });
+      return void playEnding({ fen, goal: m.goal, kind: m.kind, task: m.task, mode: 'practice', side: m.side || 'w', intro: m.intro, noBox: l.noBox, onDone: (res) => mastered(res, false) });
     }
   }
   const isPawnLesson = (l) => /^(f3|f4|f5|l8|p2)$/.test(l.id);
@@ -1823,7 +1822,7 @@
     session++; screen = 'challenges'; top.hidden = true; panel.hidden = true; B().onMove(null);
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const head = el('div', 'tr-head'); const back = btn('', 'tr-back', () => openHub());
-    back.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Training</span>';
+    back.innerHTML = BACK_TRAINING;
     head.append(back, el('h2', '', 'Endgame Challenges'));
     const modes = el('div', 'tr-seg');
     for (const [v, label] of [['guided', 'Guided'], ['practice', 'Practice'], ['challenge', 'Challenge']]) modes.append(btn(label, P.settings.mode === v ? 'on' : '', () => { P.settings.mode = v; save(); openChallenges(); }));
@@ -2784,16 +2783,19 @@
     B().takeBack(1); mark({ arrows: [[TD.threat.slice(0, 2), TD.threat.slice(2, 4), 'rgba(255,69,58,.9)']], legend: [['arrow red', 'Red arrow: the threat']] }); B().busy(false);
     if (TD.tries >= 2) threatHint();
   }
+  /* drill score: attempts, solved, the current streak and the best one */
+  const tally = (ST, clean) => { ST.a++; if (clean) { ST.s++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0; };
+  const streakPills = (ST) => { const meta = el('div', 'tr-meta'); meta.append(el('span', 'tr-pill', 'Streak ' + ST.streak), el('span', 'tr-pill', 'Best ' + ST.best)); return meta; };
   function threatDone(clean, better) {
     const t = TD; TD = null; B().onMove(null); B().busy(true);
     const ST = P.drills.threat;
-    ST.a++; if (clean) { ST.s++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0;
+    tally(ST, clean);
     courseTick('threat', clean);
     if (!clean && !t.review) reviewAdd('threat', t.p);
     save();
     panel.replaceChildren();
     panel.append(el('div', 'tr-result ' + (clean ? 'good' : 'bad'), clean ? 'Threat stopped!' : 'Stopped — with help'));
-    const meta = el('div', 'tr-meta'); meta.append(el('span', 'tr-pill', 'Streak ' + ST.streak), el('span', 'tr-pill', 'Best ' + ST.best)); panel.append(meta);
+    panel.append(streakPills(ST));
     panel.append(el('div', 'tr-say', 'The threat was ' + sanOf(t.before, t.threat) + ' — ' + t.idea + (better ? ' (' + better + ' was even stronger.)' : '') + (clean ? '' : ' It will come back for review.')));
     const row = el('div', 'tr-actions');
     let note = null;
@@ -2905,13 +2907,13 @@
   function blunderDone(clean, text) {
     const b = BD; BD = null; B().onTap(null); B().busy(true);
     const ST = P.drills.blunder;
-    ST.a++; if (clean) { ST.s++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); } else ST.streak = 0;
+    tally(ST, clean);
     courseTick('blunder', clean);
     if (!clean && !b.review) reviewAdd('blunder', { ...b.p, cand: b.cand, unsafe: b.unsafe });
     save();
     panel.replaceChildren();
     panel.append(el('div', 'tr-result ' + (clean ? 'good' : 'bad'), clean ? 'Well spotted!' : 'Not this time'));
-    const meta = el('div', 'tr-meta'); meta.append(el('span', 'tr-pill', 'Streak ' + ST.streak), el('span', 'tr-pill', 'Best ' + ST.best)); panel.append(meta);
+    panel.append(streakPills(ST));
     panel.append(el('div', 'tr-say', text));
     const row = el('div', 'tr-actions'); let note = null;
     if (b.review) { reviewResult(b.review, clean); note = el('div', 'tr-say ' + (clean ? 'good' : ''), clean ? reviewNote(b.review) : 'Comes back tomorrow.'); row.append(btn('Next card', 'primary', reviewNext, 'next')); }
