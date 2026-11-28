@@ -29,10 +29,10 @@
   const style = document.createElement('style');
   style.textContent = `
     #cgCreatedLink[hidden] {display:none!important}
-    .cgCreatedLink {border:1px solid #55585d;background:#202024;border-radius:12px;padding:12px;
-      display:flex;flex-direction:column;gap:11px;margin:0 0 16px}
+    .cgCreatedLink {
+      display:flex;flex-direction:column;}
     .cgCreatedLink strong {font-size:14px}
-    .cgCreatedLink a {font-size:12px;color:#e9e9ff;overflow-wrap:anywhere;text-decoration:underline}
+    .cgCreatedLink a {overflow-wrap:anywhere;}
     .cgCreatedLink .cgButton {flex:1}
     #cgAccountEmail{color:#a1a1a9;font-size:12px;overflow-wrap:anywhere;line-height:1.5}
     #cgSignOutSlot{width:100%}
@@ -49,7 +49,7 @@
     #cgLobby[hidden]{display:none!important}
     #cgLobby{position:fixed;inset:0;z-index:180;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f5f5}
     .cgShade{position:absolute;inset:0;background:#000c}
-    .cgPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#111;border:1px solid #383838;border-radius:16px;padding:22px;box-shadow:0 20px 60px #000c}
+    .cgPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000c}
     .cgRow{display:flex;gap:9px;align-items:center}
     .cgMuted{color:#aaa;font-size:12px;line-height:1.6}
     .cgLabel{display:block;color:#ccc;font-size:12px;font-weight:650;margin:17px 0 7px}
@@ -57,26 +57,24 @@
     .cgButton{min-height:43px;border:1px solid #555;border-radius:9px;background:#242424;color:#fff;font:600 13px inherit;padding:9px 12px;cursor:pointer}
     .cgButton.primary{background:#eee;color:#111;border-color:#eee;width:100%;font-weight:700}
     .cgButton:disabled{opacity:.5;cursor:default}
-    #cgGames{margin-top:6px;border-radius:12px;overflow:hidden;background:#1a1a1c}
+    #cgGames{margin-top:6px;overflow:hidden;}
     .cgGame{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
-    .cgGame+.cgGame{box-shadow:inset 0 .5px 0 #3a3a3c}
-    .cgGame:active{background:#232326}
-    .cgBadge{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font:800 14px/1 inherit;letter-spacing:-.02em}
+    .cgBadge{flex:none;display:grid;place-items:center;font:800 14px/1 inherit;}
     .cgBadge.win{background:#1f6f3a;color:#c9f7d6}.cgBadge.loss{background:#7a2323;color:#ffd0d0}
-    .cgBadge.draw{background:#3a3a3e;color:#e5e5ea}.cgBadge.live{background:#0a5fc2;color:#fff;font-size:9px}
-    .cgBadge.wait{background:#5b4513;color:#ffe2a3;font-size:9px}.cgBadge.void{background:#262628;color:#8e8e93}
+    .cgBadge.draw{background:#3a3a3e;color:#e5e5ea}.cgBadge.live{font-size:9px}
+    .cgBadge.wait{font-size:9px}.cgBadge.void{background:#262628;color:#8e8e93}
     .cgGameText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-    .cgGameText b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .cgGameText span{font-size:12px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .cgGameCopy{flex:none;min-height:30px;padding:0 10px;border:0;border-radius:999px;background:#2c2c2e;color:#0a84ff;font:600 12px inherit;cursor:pointer}
+    .cgGameText b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cgGameText span{color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cgGameCopy{flex:none;min-height:30px;padding:0 10px;border:0;border-radius:999px;color:#0a84ff;font:600 12px inherit;cursor:pointer}
     .cgChevron{flex:none;color:#636366;font-size:18px}
     .cgAcc{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:4px}
     .cgAcc b{font:700 16px/1 inherit;color:#f2f2f7;font-variant-numeric:tabular-nums}
     .cgAcc small{font-size:10px;color:#8e8e93;letter-spacing:.02em}
-    #cgMessage{min-height:20px;color:#ccc;font-size:12px;line-height:1.5;margin-top:12px}
+    #cgMessage{font-size:12px;line-height:1.5;margin-top:12px}
     #cgMessage.error{color:#ffa7a7}
     .cgLiveCount{color:#b2f1c2;font-size:12px;font-weight:600;white-space:nowrap}
-    .cgLiveList{display:flex;flex-direction:column;gap:9px}
+    .cgLiveList{display:flex;flex-direction:column;}
     .cgLiveList{gap:0!important;border-radius:14px;overflow:hidden;background:#2c2c2e}
     .cgLiveCard{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:56px}
     .cgLiveCard+.cgLiveCard{box-shadow:inset 0 .5px 0 #3a3a3c}
@@ -88,7 +86,7 @@
     .cgWatch{width:100%;background:#e9f2eb;color:#101811;border:0;font-weight:700}
     /* #cgSpectatorBar is never shown: index.html's watch bar reads its name and uses its Exit */
     .cgCols{display:contents}@media(min-width:900px){.cgPanel{width:min(920px,calc(100% - 48px))!important}.cgCols{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}.cgColL,.cgColR{min-width:0}}
-@media(max-width:600px){.cgPanel{top:auto;bottom:0;left:0;transform:none;width:100%;border-radius:16px 16px 0 0;max-height:calc(100dvh - 15px);padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){.cgPanel{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:calc(100dvh - 15px);padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}}
     /* ---- simplified lobby: one sheet, players first, everything else quiet ---- */
     .cgPanel{background:#1c1c1e;border:0;border-radius:22px;padding:8px 16px 18px}
     @media(max-width:600px){.cgPanel{border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}}
@@ -104,7 +102,7 @@
     .cgQuick button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:14px;background:#2c2c2e;color:#f2f2f7;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
     .cgCancelInvite{align-self:center;color:#ff6961;font-size:15px}
     .cgGameCopy.cgGameCancel{color:#ff6961}
-    .cgQuick button.cgSmallLink:not([hidden]){min-height:30px;background:none;color:#0a84ff;font-size:13px;font-weight:500}
+    .cgQuick button.cgSmallLink:not([hidden]){background:none;color:#0a84ff;font-weight:500}
     .cgMore{display:block;width:100%;padding:9px;border:0;background:none;color:#0a84ff;font:500 13px/1 -apple-system,sans-serif;cursor:pointer}
     .cgCreatedLink{margin:10px 0 0;padding:14px;border:0;border-radius:16px;background:#2c2c2e;gap:10px}
     .cgCreatedHead{display:flex;flex-direction:column;gap:3px}
@@ -120,7 +118,7 @@
     .cgSettings>summary::-webkit-details-marker{display:none}
     .cgSettings>summary::after{content:"›";color:#636366;font-size:20px;transition:transform .2s}
     .cgSettings[open]>summary::after{transform:rotate(90deg)}
-    .cgNameTop{margin:2px 0 12px}.cgNameTop .cgLabel{display:block;margin-bottom:6px}.cgMatchesLink{display:block;margin:8px auto 0;font-size:13px}
+    .cgNameTop{margin:2px 0 12px}.cgNameTop .cgLabel{display:block;margin-bottom:6px}.cgMatchesLink{font-size:13px}
     .cgSettingsName{margin-left:auto;color:#8e8e93;font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .cgSettingsBody{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px;border-top:.5px solid #3a3a3c}
     .cgSettingsBody .cgLabel{margin:12px 0 7px;color:#8e8e93;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11px}

@@ -46,32 +46,15 @@
   const style = document.createElement('style');
   style.textContent = `
     #chessClockHud[hidden]{display:none!important}
-    #chessClockHud{position:absolute;left:var(--gl,16px);top:calc(var(--gt,16px) + 88px);
-      z-index:2;display:flex;gap:8px;max-width:calc(100vw - var(--area-r,0px) - 32px);
-      pointer-events:none;color:#f4f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    #chessClockHud .chess-clock{display:flex;align-items:center;gap:9px;min-width:108px;
-      padding:8px 11px;background:rgba(18,18,21,.90);border:1px solid rgba(255,255,255,.20);
-      border-radius:11px;box-shadow:0 6px 18px #0007;backdrop-filter:blur(10px)}
-    #chessClockHud .chess-clock-label{font-size:11px;font-weight:650;color:#bcbcc4}
-    #chessClockHud .chess-clock-time{font-size:21px;font-weight:750;letter-spacing:.015em;
-      line-height:1.1;font-variant-numeric:tabular-nums}
-    #chessClockHud .chess-clock.active{border-color:rgba(255,255,255,.75);
-      background:rgba(39,39,43,.97);box-shadow:0 0 0 1px #ffffff15,0 8px 22px #000a}
+    #chessClockHud{gap:8px;color:#f4f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #chessClockHud .chess-clock{backdrop-filter:blur(10px)}
+    #chessClockHud .chess-clock-label{font-size:11px;font-weight:650;}
+    #chessClockHud .chess-clock-time{font-size:21px;font-weight:750;line-height:1.1}
     #chessClockHud .chess-clock.active .chess-clock-time{color:#fff}
-    #chessClockHud .chess-clock.low{border-color:#d64a58;background:rgba(65,18,23,.97)}
-    #chessClockHud .chess-clock.low .chess-clock-time{color:#ff9ca4}
     #chessClockHud .chess-clock.expired .chess-clock-time{color:#fa707d}
     body.clock-timed #status{display:none!important}
     @media(max-width:899px){
-      #chessClockHud{top:max(58px,calc(var(--gt,16px) + 43px));left:8px;gap:5px;
-        max-width:calc(100vw - 16px)}
-      #chessClockHud .chess-clock{min-width:0;gap:6px;padding:5px 8px;border-radius:9px}
-      #chessClockHud .chess-clock-label{font-size:10px}
-      #chessClockHud .chess-clock-time{font-size:16px}
-    }
-    @media(max-width:360px){
-      #chessClockHud .chess-clock-time{font-size:14px}
-      #chessClockHud .chess-clock{padding:5px 6px}
+      #chessClockHud{gap:5px}
     }`;
   document.head.append(style);
   const styleV2=document.createElement('style');

@@ -2,7 +2,7 @@
 .st-wdl { display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: #2c2c30; gap: 1px; min-width: 0; }
 .st-wdl i { display: block; flex-basis: 0; } .st-wdl .w { background: #30d158; } .st-wdl .d { background: #636366; } .st-wdl .l { background: #ff453a; }
 
-.st-sheet { position: fixed; inset: 0; z-index: 200; background: #0f0f11; color: #f2f2f7; font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.st-sheet { position: fixed; inset: 0; z-index: 200; color: #f2f2f7; font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .st-sheet[hidden] { display: none; }
 .st-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -57,7 +57,7 @@
 .st-qtrack { height: 6px; border-radius: 3px; background: #2c2c30; overflow: hidden; } .st-qtrack i { display: block; height: 100%; border-radius: 3px; }
 .st-qrow.best i { background: #30d158; } .st-qrow.good i { background: #64d2ff; } .st-qrow.inaccuracy i { background: #ffd60a; } .st-qrow.mistake i { background: #ff9f0a; } .st-qrow.blunder i { background: #ff453a; }
 .st-worst { width: 100%; font-size: 13px; color: #ff9f0a; }
-.st-level { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px; padding: 7px 4px; border: 0; border-radius: 10px; background: none; color: #f2f2f7; font: inherit; cursor: pointer; }
+.st-level { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: none; color: #f2f2f7; font: inherit; cursor: pointer; }
 .st-level.on { background: rgba(10,132,255,.14); }
 .st-lvnum { width: 26px; height: 26px; border-radius: 8px; background: #2a2a2e; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .st-level b { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }

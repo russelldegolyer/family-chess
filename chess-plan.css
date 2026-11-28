@@ -1,10 +1,10 @@
 /* Your plan sheet (chess-plan.js): bottom sheet on phones, centred panel on desktop */
 .pl-ov { position: fixed; inset: 0; z-index: 140; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: pl-fade .18s ease-out; }
-.pl-sheet { width: 100%; max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; background: #1c1c1e; color: #f2f2f7; border-radius: 22px 22px 0 0; padding: 6px 16px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0,0,0,.5); animation: pl-up .24s cubic-bezier(.2,.8,.2,1); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+.pl-sheet { width: 100%; max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; color: #f2f2f7; border-radius: 22px 22px 0 0; padding: 6px 16px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0,0,0,.5); animation: pl-up .24s cubic-bezier(.2,.8,.2,1); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
 @media (min-width: 700px) { .pl-ov { align-items: center; } .pl-sheet { width: min(560px, calc(100% - 48px)); border-radius: 22px; max-height: calc(100dvh - 48px); padding-bottom: 20px; } .pl-grab { display: none; } }
 @keyframes pl-fade { from { opacity: 0; } }
 @keyframes pl-up { from { transform: translateY(24px); opacity: .6; } }
-.pl-head { position: sticky; top: -6px; z-index: 1; display: flex; align-items: flex-start; gap: 10px; padding: 18px 0 12px; background: #1c1c1e; }
+.pl-head { position: sticky; top: -6px; z-index: 1; display: flex; align-items: flex-start; gap: 10px; padding: 18px 0 12px; }
 .pl-grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(255,255,255,.22); }
 .pl-title { flex: 1; min-width: 0; }
 .pl-title h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
