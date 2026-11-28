@@ -23,6 +23,19 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+**Improved**
+- Swipe to remove (Review and Saved games) works like iPhone Mail: the row slides as a solid card, a short swipe leaves a Remove button to tap, a quick flick removes, and swiping right on Review does nothing.
+- Course order: day 16's "Defending" now teaches defending against combinations (forcing moves first, overloaded pieces, declining sacrifices) and proves it with defensive puzzles. The king-and-pawn defense lesson and the "hold it" challenge moved to day 18's "Stopping a pawn", the same day as the opposition and the square rule.
+- About Training explains the 21-day course and that chapters, lessons and challenges open with it.
+- Spot the threat and Blunder check fade the board while a position loads, so it no longer looks like a new game.
+- Your path badges read "Day 1"; shorter subtitles in More practice; saved games show opponents by their current name.
+
+**Fixed**
+- By phase: a tie now says so ("Opening and middlegame tie at 75%, but the opening cost you more accuracy") instead of the broken sentence.
+- The Training home course card names the current session's chapter ("Morning: Checkmate basics"), not the whole day.
+
 ## 2026-11-28 — Review swipe, simpler Training home, course path lines (deployed 11:39 AM)
 
 **Added**

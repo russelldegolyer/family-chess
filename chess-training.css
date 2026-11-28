@@ -707,3 +707,10 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-more-body { display: none; }
 .tr-more.open .tr-more-body { display: block; }
 .tr-more-btn:active { background: #1c1c1f; }
+/* Review rows slide as a solid card (the sheet's list rule had made them see-through) */
+.tr-sheet .tr-list .tr-item.tr-rv-go { min-height: 72px; background: #151517; }
+.tr-saved-row.open .tr-swipe-del { cursor: pointer; padding: 18px 0 18px 14px; }
+body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opacity .2s; }
+/* Your path: an open chapter's badge reads "Day 1", so two chapters on the same day don't look like a numbering slip */
+.tr-chap-num.day { display: flex; flex-direction: column; line-height: 1; gap: 1px; }
+.tr-chap-num.day small { font-size: 8px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
