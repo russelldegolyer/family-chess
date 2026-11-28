@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 2 |
+| 2026-11-28 | 7 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -23,7 +23,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-28 — Your color everywhere, Training and Friends, walkthrough fixes (deployed 12:25 PM)
 
 **Improved**
 - Swipe to remove (Review and Saved games) works like iPhone Mail: the row slides as a solid card, a short swipe leaves a Remove button to tap, a quick flick removes, and swiping right on Review does nothing.
