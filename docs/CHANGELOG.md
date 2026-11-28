@@ -22,6 +22,14 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+**Added**
+- Review: swipe a row (Spot the threat, Blunder checks, From your games, Puzzles) left to remove those cards from your review, with a few seconds to undo.
+
+**Improved**
+- Review page spacing: more room between the summary, the rows and the Start button, and taller rows.
+
 ## 2026-11-27 — Cleanup and performance audit (deployed 10:53 PM)
 
 **Improved**

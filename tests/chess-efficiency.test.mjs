@@ -30,3 +30,9 @@ test('opening or closing the phone chat re-checks the side picker (it hides whil
   assert.match(html, /document\.body\.classList\.toggle\('chat2d', open && compact\);\n  renderSidePick\(\);/);
   assert.match(html, /!review && !document\.body\.classList\.contains\('chat2d'\);/);
 });
+
+test('Review rows swipe left to remove their cards, with Undo', () => {
+  const t = read('chess-training.js');
+  assert.match(t, /swipeRow\(row, r, \{ canSend: false, onDelete: \(\) => reviewRemove\(row, k, label, tot\) \}\);/);
+  assert.match(t, /P\.review = \(P\.review \|\| \[\]\)\.filter\(\(x\) => x\.kind !== kind\); save\(\);/);
+});

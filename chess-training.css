@@ -662,3 +662,13 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-th-line { color: #c7c7cc; font-size: 15px; line-height: 1.4; }
 .tr-th-ask { display: block; margin: 8px 0 2px; color: #fff; font-size: 16px; }
 .tr-panel .tr-th-steps, .tr-panel .tr-say.idea, .tr-panel .tr-th-ask { flex: none; }
+
+/* Review page: more room between the summary, the deck rows and the button; rows swipe left to remove */
+.tr-rv-mini { margin-top: 20px; }
+.tr-sheet .tr-list.tr-rv-list { margin-top: 16px; }
+.tr-rv-list .tr-rv-row + .tr-rv-row::before { left: 0; }
+.tr-rv-list .tr-rv-go { position: relative; min-height: 72px; padding: 14px 18px; background: #151517; }
+.tr-rv-list .tr-rv-go .tr-card-text span { margin-top: 3px; }
+.tr-rv-list .tr-swipe-undo { min-height: 72px; }
+.tr-rv-foot { margin: 10px 4px 0; }
+.tr-rv-foot + .tr-actions { margin-top: 22px; }

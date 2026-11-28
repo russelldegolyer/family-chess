@@ -2422,19 +2422,36 @@
     m(due.length, 'Due now'); m(soon, 'Tomorrow'); m(all.length, 'In the deck'); m(P.learned || 0, 'Learned');
     hub.append(mini);
     const kinds = { puzzle: 'Puzzles', threat: 'Spot the threat', blunder: 'Blunder checks', game: 'From your games' };
-    const list = el('div', 'tr-list');
+    mini.classList.add('tr-rv-mini');
+    const list = el('div', 'tr-list tr-rv-list');
     for (const [k, label] of Object.entries(kinds)) {
       const n = due.filter((x) => x.kind === k).length, tot = all.filter((x) => x.kind === k).length;
       if (!tot) continue;
-      const r = el('div', 'tr-item static'); r.innerHTML = '<span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
+      const row = el('div', 'tr-saved-row tr-rv-row');
+      const r = el('div', 'tr-item static tr-rv-go'); r.innerHTML = '<span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
       r.querySelector('b').textContent = label; r.querySelector('.tr-card-text span').textContent = tot + ' in the deck'; r.querySelector('.tr-badge').textContent = n ? n + ' due' : '';
-      list.append(r);
+      const under = el('div', 'tr-swipe-under'); under.append(el('span', 'tr-swipe-send', ''), el('span', 'tr-swipe-del', 'Remove 🗑'));
+      row.append(under, r); list.append(row);
+      swipeRow(row, r, { canSend: false, onDelete: () => reviewRemove(row, k, label, tot) });
     }
-    if (list.childNodes.length) hub.append(list);
+    if (list.childNodes.length) hub.append(list, el('p', 'tr-about-foot tr-rv-foot', 'Swipe a row left to remove those cards from your review.'));
     else hub.append(el('div', 'tr-empty', 'Nothing here yet. Puzzles, drills and game moves you miss will land here automatically.'));
     const row = el('div', 'tr-actions tr-chap-actions');
     const go = btn(due.length ? 'Start review · ' + Math.min(due.length, 15) : 'Nothing due today', 'primary', () => startReview(), 'play'); go.disabled = !due.length;
     row.append(go); hub.append(row); hub.hidden = false; hub.scrollTop = 0;
+  }
+  /* swipe-left on a Review row: those cards leave the deck (with a few seconds to undo) */
+  function reviewRemove(row, kind, label, tot) {
+    row.dataset.busy = '1'; row.replaceChildren();
+    const bar = el('div', 'tr-swipe-undo'); bar.append(el('span', '', 'Removed ' + label + ' · ' + tot + ' card' + (tot === 1 ? '' : 's')));
+    let undone = false;
+    bar.append(btn('Undo', 'tr-chip', () => { undone = true; openReview(); }));
+    row.append(bar);
+    setTimeout(() => {
+      if (undone) return;
+      P.review = (P.review || []).filter((x) => x.kind !== kind); save();
+      if (screen === 'review' && hub.contains(row)) openReview();
+    }, 3500);
   }
   function startReview() {
     const due = reviewDue().sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (b.miss || 0) - (a.miss || 0))).slice(0, 15);
