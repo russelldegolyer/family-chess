@@ -39,6 +39,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - Matches page: the All / Humans / Computer filter is one even control; the record card is flatter (win rate, counts with colored dots, a segmented bar) with Average accuracy and the full stats as rows; Accuracy is labelled once over its column, and each game's line shows your side, how it ended and the date.
 - 3D pieces load faster: they are carved once per device and kept, so later visits skip the carving; the board also draws about a fifth fewer triangles and uses much less memory.
 ### Removed
+- Leftover styling that never showed and a few duplicated bits of code (nothing looks or works differently).
 - The old Daily puzzle card code (its Play button lives in the rating card now).
 
 ## 2026-11-28 — Flat visual pass (deployed 1:48 PM)
