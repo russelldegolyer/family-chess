@@ -2127,14 +2127,14 @@
   function courseCard() {
     const cd = courseDay();
     const c = btn('', 'tr-path-card tr-course-card', () => openCourse());
-    c.innerHTML = '<span class="tr-path-top"><span>' + COURSE_LEN + '-day course</span><em></em></span><b></b><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
+    c.innerHTML = '<b></b><em class="tr-cc-day"></em><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
     if (cd >= DAYS.length) {
       c.querySelector('em').textContent = COURSE_LEN + ' of ' + COURSE_LEN + ' days'; c.querySelector('b').textContent = 'Course complete'; c.querySelector('.tr-path-sub').textContent = 'Everything is open. Keep sharp with the drills below.';
       c.querySelector('.tr-path-bar i').style.width = '100%'; return c;
     }
     const pl = dayPlan(cd), morning = !sessionDone(pl.morning), list = morning ? pl.morning : pl.evening, nb = list.find((b) => !blockDone(b));
     const all = pl.morning.concat(pl.evening), done = all.filter(blockDone).length;
-    c.querySelector('em').textContent = 'Day ' + (cd + 1) + ' of ' + DAYS.length;
+    const em = c.querySelector('em'); em.append(el('b', '', 'Day ' + (cd + 1)), el('small', '', 'of ' + DAYS.length));
     const two = !pl.test && pl.title.includes(' + ') ? pl.title.split(' + ') : null;
     c.querySelector('b').textContent = (morning ? 'Morning: ' : 'Evening: ') + (two ? two[morning ? 0 : 1] : pl.title);
     c.querySelector('.tr-path-sub').textContent = 'Next: ' + nb.title + ' · ' + done + ' of ' + all.length + ' done today';

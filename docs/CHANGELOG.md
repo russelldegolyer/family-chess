@@ -26,6 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Course card on Training: dropped the "21-day course" label; the day now sits centered on the right, with cleaner spacing.
 - Blue buttons, links and highlights across the app now use your piece color; the Play online sheet got a polish pass (matching card surfaces, glossy buttons, neutral Waiting badge, "In Training → Matches").
 - Friend avatars now show each friend's chosen piece color (light gray if they haven't picked one).
 
