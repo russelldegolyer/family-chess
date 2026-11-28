@@ -352,7 +352,21 @@
     const you = el('div', 'tr-cards');
     const ng = (P.games || []).length;
     card('Your style', styleLine(), '◎', ng ? String(Math.min(ng, 20)) + (ng === 1 ? ' game' : ' games') : '', () => openStyle()); you.append(cards.lastChild);
-    hub.append(head, hero, mini, courseCard(), dailyCard(), el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards, el('div', 'tr-section', 'You'), you);
+    /* the course and today's puzzle lead; everything else waits under More practice (Review joins the top when cards are due) */
+    const top3 = el('div', 'tr-cards tr-hub-due');
+    if (due) top3.append(sharp.firstChild);
+    let moreOpen = false; try { moreOpen = localStorage.getItem('chess.trainMore') === '1'; } catch { }
+    const more = el('div', 'tr-more' + (moreOpen ? ' open' : ''));
+    const mb = btn('', 'tr-more-btn', () => { const o = !more.classList.contains('open'); more.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); try { localStorage.setItem('chess.trainMore', o ? '1' : '0'); } catch { } });
+    mb.setAttribute('aria-expanded', String(moreOpen));
+    mb.innerHTML = '<span class="tr-card-text"><b>More practice</b><span></span></span><span class="tr-more-chev" aria-hidden="true">›</span>';
+    mb.querySelector('.tr-card-text span').textContent = 'Drills, puzzles, endgames, saved games and matches';
+    const body = el('div', 'tr-more-body');
+    body.append(el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
+    more.append(mb, body);
+    hub.append(head, hero, mini, courseCard(), dailyCard());
+    if (top3.childNodes.length) hub.append(top3);
+    hub.append(more, el('div', 'tr-section', 'You'), you);
     const info = el('div', 'tr-cards tr-about-row');
     const ab = btn('', 'tr-card', () => openAbout());
     ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">i</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
@@ -2166,6 +2180,8 @@
       });
       map.append(grid);
     });
+    /* each unit's strip starts on today's day (or the one shown) */
+    requestAnimationFrame(() => { for (const g of map.querySelectorAll('.tr-course-days')) { const c = g.querySelector('.on') || g.querySelector('.now'); if (c) g.scrollLeft = Math.max(0, c.offsetLeft - g.offsetLeft - 8); } });
     hub.append(el('div', 'tr-section', 'All ' + COURSE_LEN + ' days'), map, btn('All chapters ›', 'tr-link', () => openPath()));
     hub.hidden = false; hub.scrollTop = 0;
   }

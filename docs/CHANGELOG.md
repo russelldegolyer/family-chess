@@ -29,6 +29,8 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 **Improved**
 - Review page spacing: more room between the summary, the rows and the Start button, and taller rows.
+- Training home is simpler: the course and the daily puzzle lead, Review shows up top when cards are due, and the drills and tools fold under **More practice** (it remembers if you leave it open).
+- The course reads as a path: a line joins each session's steps (green as you finish them), every unit's days run in one sideways strip joined by a line with the next day peeking in, and Spot the threat's two steps are joined too.
 
 ## 2026-11-27 — Cleanup and performance audit (deployed 10:53 PM)
 
