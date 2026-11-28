@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 18 |
+| 2026-11-28 | 22 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -26,8 +26,9 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-28 — Flat visual pass (deployed 1:48 PM)
 ### Improved
+- Blunder check: the Blunder button no longer gets squeezed to "Blund...".
 - Flat visual pass across the whole app: no gloss, glows or gradients; quiet cards with hairline edges; sentence-case labels; lighter number weights; row actions and selections tinted in your color; line icons in Training; green, blue and gold leftovers (switches, running clock, chat bubble, side picker, end card) now use your color.
 - Your path and the course day page: your color instead of green, cleaner Day badges, neutral lock icons, scrolling filter pills, shorter intro.
 

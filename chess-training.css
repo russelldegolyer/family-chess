@@ -509,7 +509,7 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-focus b { font-size: 18px; }
 .tr-focus p { margin: 0 0 4px; font-size: 14px; color: #d1d1d6; }
 .tr-focus .tr-btn { align-self: flex-start; flex: none; padding: 0 16px; display: inline-flex; align-items: center; gap: 7px; }
-.tr-actions .tr-choice ~ .tr-btn { flex: 0 0 76px; min-width: 76px; }
+.tr-actions .tr-choice ~ .tr-btn:not(.tr-choice) { flex: 0 0 76px; min-width: 76px; }   /* Skip stays small; both answers share the rest */
 
 /* saved games: swipe left to delete (red), right to send back (green) */
 .tr-saved-row { overflow: hidden; touch-action: pan-y; }
