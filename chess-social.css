@@ -66,7 +66,7 @@
 .cgAddForm input::placeholder { font-family: -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0; text-transform: none; color: #6e6e73; font-weight: 500; }
 .cgAddForm button { flex: none; border: 0; background: #0a84ff; color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
 /* polish pass: tinted avatars, matching surfaces for the friend-code row */
-.cgSocialAvatar{background:hsl(var(--av-h,220) 32% 30%);color:hsl(var(--av-h,220) 85% 86%);font-weight:700}
+.cgSocialAvatar{background:#8e8e93;color:#fff;font-weight:700}
 .cgInGame{font-weight:600;color:#30d158}
 .cgFriendAdd{gap:10px;margin-top:10px}
 .cgMyCode,.cgAddForm{min-height:58px;background:#2c2c2e;box-shadow:none}

@@ -58,3 +58,10 @@ test('walkthrough fixes: swipe opens on a short drag, day 16/18 lessons, By phas
   assert.match(t, /sec\(COURSE_LEN \+ '-day course', \[/);
   assert.doesNotMatch(t, /Every chapter is open/);
 });
+
+test('friend avatars wear the color the friend picked, light gray when none', () => {
+  const s = read('chess-social.js'), css = read('chess-social.css');
+  assert.match(s, /function paintAv\(el,p\)/);
+  assert.match(s, /paintAv\(node\('span','cgSocialAvatar',avatar\(p\.display_name\)\),p\)/);
+  assert.match(css, /\.cgSocialAvatar\{background:#8e8e93;color:#fff;font-weight:700\}/);
+});

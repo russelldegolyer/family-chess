@@ -18,7 +18,7 @@ test('family spectator feature remains intact while adding direct challenges',()
  assert.match(page,/chess-social\.js\?v=\d+/);
 });
 test('online availability and user names are based on authenticated profiles and presence',()=>{
- assert.match(social,/api\.from\('chess_profiles'\)\.select\(hasLastSeen\?'id,display_name,last_seen_at':'id,display_name'\)/);
+ assert.match(social,/api\.from\('chess_profiles'\)\.select\(hasLastSeen\?'id,display_name,piece_color,last_seen_at':'id,display_name,piece_color'\)/);
  assert.match(social,/Last online/);
  assert.match(social,/chess_touch_last_seen/);
  assert.match(social,/api\.channel\('chess-family-presence-v1'/);

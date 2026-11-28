@@ -86,7 +86,13 @@
   history.replaceState(null,'',url.pathname+url.search+url.hash);
  };
  const currentMatch=()=>window.familyChessCurrentMatch?.()||null;
- const AV_HUES=[212,262,330,18,38,148,186,290];   /* one calm tint per friend, picked from their id */
+ /* A friend's avatar wears the piece color they picked; no color yet = a light gray. */
+function paintAv(el,p){
+ const c=/^#[0-9a-f]{6}$/i.test(p?.piece_color||'')?p.piece_color:'';
+ if(!c)return el;
+ const n=parseInt(c.slice(1),16),l=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}),lum=.2126*l[0]+.7152*l[1]+.0722*l[2];
+ el.style.background=c;el.style.color=lum>.35?'#1c1c1e':'#fff';return el;
+}
  const avatar=(name)=>name.trim().split(/\s+/).map(n=>n[0]||'').slice(0,2).join('').toUpperCase();
  const node=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
  const empty=(parent,msg)=>{parent.replaceChildren(node('div','cgSocialEmpty',msg));};
@@ -119,14 +125,14 @@
    const label=live?'Invited '+Math.min(pend?.kind==='saved'?9999:60,Math.ceil((until-Date.now())/1000))+'s':'Invite';
    return {p,game,live,label,seen:online(p.id)?'Online':lastOnline(p)};
   });
-  const key=JSON.stringify([user.id,editFriends,rows.map(r=>[r.p.id,r.p.display_name,r.seen,r.game?.id||'',r.live,r.label])]);
+  const key=JSON.stringify([user.id,editFriends,rows.map(r=>[r.p.id,r.p.display_name,r.p.piece_color||'',r.seen,r.game?.id||'',r.live,r.label])]);
   if(key===playersKey)return;
   playersKey=key;
   list.replaceChildren();
   if(!others.length){empty(list,'No friends yet. Share your friend code below, or add someone else’s.');return;}
   for(const {p,game,live,label,seen} of rows){
    const row=node('div','cgSocialRow');
-   const av=node('span','cgSocialAvatar',avatar(p.display_name));av.style.setProperty('--av-h',String(AV_HUES[[...p.id+p.display_name].reduce((h,ch)=>Math.imul(h^ch.charCodeAt(0),16777619)>>>0,2166136261)%AV_HUES.length]));
+   const av=paintAv(node('span','cgSocialAvatar',avatar(p.display_name)),p);
    row.append(av);
    const identity=node('div','cgSocialIdentity'),n=node('span','cgSocialName',p.display_name);
    const status=node('span','cgSocialMeta'),dot=node('i','cgSocialDot'+(online(p.id)?' online':''));
@@ -161,7 +167,7 @@
    const other=f.user_a===user.id?f.user_b:f.user_a,incomingReq=f.requested_by!==user.id;
    const nm=profiles.find(p=>p.id===other)?.display_name||'A player';
    const row=node('div','cgSocialRow cgReqRow');
-   row.append(node('span','cgSocialAvatar',avatar(nm)));
+   row.append(paintAv(node('span','cgSocialAvatar',avatar(nm)),profiles.find(p=>p.id===other)));
    const id=node('div','cgSocialIdentity');id.append(node('span','cgSocialName',nm),node('span','cgSocialMeta',incomingReq?'Wants to be friends':'Friend request sent'));row.append(id);
    if(incomingReq){
     const no=node('button','cgSocialAction alt','Decline');no.type='button';no.addEventListener('click',()=>void friendAct('chess_friend_respond',{p_id:f.id,p_accept:false},'Request declined.'));
@@ -297,7 +303,7 @@
   loading=true;const uid=user.id;
   try{
    const [pr,gm,ch,fr]=await Promise.all([
-    api.from('chess_profiles').select(hasLastSeen?'id,display_name,last_seen_at':'id,display_name').order('display_name'),
+    api.from('chess_profiles').select(hasLastSeen?'id,display_name,piece_color,last_seen_at':'id,display_name,piece_color').order('display_name'),
     api.from('chess_games').select('id,white_player_id,black_player_id,updated_at,status,clock_state')
       .eq('status','active').not('black_player_id','is',null).order('updated_at',{ascending:false}).limit(30),
     api.from('chess_challenges')

@@ -23,6 +23,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+
+## Unreleased
+### Improved
+- Friend avatars now show each friend's chosen piece color (light gray if they haven't picked one).
+
 ## 2026-11-28 — Your color everywhere, Training and Friends, walkthrough fixes (deployed 12:25 PM)
 
 **Improved**
