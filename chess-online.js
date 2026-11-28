@@ -133,8 +133,9 @@
     .cgNameTop .cgInput{border:0;background:none;min-height:46px;padding:0 14px;font-weight:600;outline:none}
     .cgNameTop .cgSave{min-height:38px;padding:0 16px;border:0;border-radius:12px;background:rgba(var(--accent-rgb),.16);color:var(--accent-hi);font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .15s,background .15s}
     .cgNameTop .cgSave:disabled{background:transparent;color:#636366;opacity:1}
-    .cgColorWheel{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:4px;border:0;border-radius:12px;background:rgba(255,255,255,.07);cursor:pointer}
-    .cgColorWheel span{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff3b3b,#ffb21e,#f4ef3a,#3fd16a,#2fc6e8,#3a66ff,#a64dff,#ff3fb4,#ff3b3b);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+    .cgColorWheel{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-left:4px;border:0;border-radius:12px;background:rgba(255,255,255,.07);cursor:pointer}
+    .cgColorWheel span{position:relative;width:26px;height:26px;border-radius:50%;background:conic-gradient(#ff3b3b,#ffb21e,#f4ef3a,#3fd16a,#2fc6e8,#3a66ff,#a64dff,#ff3fb4,#ff3b3b)}
+    .cgColorWheel span::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #232326}
     .cgColorWheel:active{transform:scale(.94)}
     .cgSection .cgLink{font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;text-transform:none;letter-spacing:0}
     #cgGames{background:#2c2c2e;border-radius:14px}
@@ -181,9 +182,8 @@
       <div class="cgTop"><h2>Play online</h2>
         <button class="cgX" id="cgClose" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
       <form id="cgProfileForm" class="cgNameTop"><label class="cgLabel" for="cgDisplayName">Your name</label>
-        <div class="cgRow"><input id="cgDisplayName" class="cgInput" type="text" autocomplete="nickname"
+        <div class="cgRow"><button class="cgColorWheel" type="button" aria-label="Your piece color" title="Your piece color"><span aria-hidden="true"></span></button><input id="cgDisplayName" class="cgInput" type="text" autocomplete="nickname"
           autocapitalize="words" required minlength="2" maxlength="40" placeholder="What friends see">
-        <button class="cgColorWheel" type="button" aria-label="Your piece color" title="Your piece color"><span aria-hidden="true"></span></button>
         <button class="cgButton cgSave" type="submit" disabled>Save</button></div></form>
       <div id="cgSocialMount"></div>
       <div id="cgLobbyActions" class="cgQuick" aria-label="More ways to play">

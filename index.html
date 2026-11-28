@@ -50,7 +50,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=18"></script>
-<script defer src="./chess-online.js?v=38"></script>
+<script defer src="./chess-online.js?v=39"></script>
 <script defer src="./chess-chat.js?v=12"></script>
 <script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
@@ -1041,6 +1041,8 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
     height: 74px; padding: 0 13px; border: 0; border-radius: 22px; color: #fff; font: 600 17px/1.1 var(--body); letter-spacing: -.01em; white-space: nowrap;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect x='.5' y='.5' width='39' height='39' rx='12' fill='%2326262a' stroke='%23ffffff' stroke-opacity='.09'/%3E%3C/svg%3E") 13px 50% / 40px 40px no-repeat, rgba(24,24,27,.9);
     box-shadow: inset 0 0 0 1px var(--hair), 0 10px 28px rgba(0,0,0,.4); }
+  /* after a tap the Friends button keeps focus; keep its edge so both buttons match */
+  body.pregame .train-top:focus, body.pregame .auth-account-toggle:focus { outline: none; box-shadow: inset 0 0 0 1px var(--hair), 0 10px 28px rgba(0,0,0,.4); }
   body.pregame .train-top::before, body.pregame .auth-account-toggle::before { content: ''; grid-row: 1 / span 2; align-self: center; width: 40px; height: 40px; border-radius: 0;
     background: var(--accent-hi); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Ccircle cx='12' cy='12' r='.9' fill='white'/%3E%3C/svg%3E") center / 22px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Ccircle cx='12' cy='12' r='.9' fill='white'/%3E%3C/svg%3E") center / 22px no-repeat; box-shadow: none; }
   body.pregame .auth-account-toggle::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8.5' r='3.2'/%3E%3Cpath d='M3 19.5v-1a6 6 0 0 1 12 0v1'/%3E%3Cpath d='M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.2a6 6 0 0 1 3 4.3v1'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8.5' r='3.2'/%3E%3Cpath d='M3 19.5v-1a6 6 0 0 1 12 0v1'/%3E%3Cpath d='M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.2a6 6 0 0 1 3 4.3v1'/%3E%3C/svg%3E"); }
