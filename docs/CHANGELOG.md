@@ -6,7 +6,8 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-27 | 18 |
+| 2026-11-28 | 2 |
+| 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
 | 2026-11-18 | 4 |
@@ -22,7 +23,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-28 — Review swipe, simpler Training home, course path lines (deployed 11:39 AM)
 
 **Added**
 - Review: swipe a row (Spot the threat, Blunder checks, From your games, Puzzles) left to remove those cards from your review, with a few seconds to undo.
