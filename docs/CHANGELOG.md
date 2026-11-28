@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-11-27 | 6 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
 | 2026-11-18 | 4 |
@@ -21,7 +22,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-27 — 21-day course, defense days (deployed 9:04 PM)
 
 **Changed**
 - The course is now 21 days instead of 30, still with a morning and an evening session of about 2 hours each. Topics that belong together share a day: the morning teaches the attack, the evening how to stop it (or the second half of the skill).
