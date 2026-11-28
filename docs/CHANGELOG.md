@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 15 |
+| 2026-11-28 | 18 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -25,7 +25,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-28 — Daily puzzle Play in the rating card (deployed 1:00 PM)
 ### Improved
 - Daily puzzle row removed from Training; its Play button now sits at the right edge of the puzzle rating card.
 
