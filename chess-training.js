@@ -1951,12 +1951,12 @@
   const UNITS = [
     /* what a beginner needs before anything else: mate, safe pieces, a sound opening and the early f7 danger */
     { title: 'Foundations', days: ['c1', 'c2+d1', 'o1+o2', 'test'] },
-    /* the basic tactics, simplest first; line tactics together; then spotting them coming at you */
-    { title: 'First tactics', days: ['c3', 'c5+c9', 'c10', 'o3+d3', 'test'] },
+    /* the basic tactics, simplest first; once all three line tactics are known, spot them coming at you */
+    { title: 'First tactics', days: ['c3', 'c5', 'c9+d3', 'c10', 'o3', 'test'] },
     /* the most common mate first, then mating technique, then two-move mates and full king attacks */
     { title: 'Checkmates and attack', days: ['c6+d2', 'c4+c7', 'c8', 'm1+d4', 'test'] },
-    /* combining ideas: sacrifices, longer forcing lines, and holding on when you're worse */
-    { title: 'Combinations', days: ['c13', 'c15', 'c14'] },
+    /* combining ideas: sacrifice to break through, then hold on when it's done to you; longer forcing lines */
+    { title: 'Combinations', days: ['c13+c14', 'c15'] },
     /* endings, from king and pawn up to rook endgames, then the final test */
     { title: 'Endgames', days: ['c11', 'c12', 'e1', 'final'] },
   ];
@@ -1999,13 +1999,14 @@
       blk(p + 'p', 'step', 'Practice: ' + c.title, stepLabel(c, 'practice'), mins[1], { ch: c, step: 'practice' }),
       blk(p + 'v', 'step', 'Prove it: ' + c.title, stepLabel(c, 'prove'), mins[2], { ch: c, step: 'prove' })];
     if (ch2) {   /* a paired day: one chapter each session */
+      const stop = chapterKind(ch2) === 'defense';
       return {
-        title: ch.title + ' + ' + ch2.title, ch, blurb: ch.blurb + ' Then: ' + ch2.blurb.charAt(0).toLowerCase() + ch2.blurb.slice(1),
+        stop, title: ch.title + ' + ' + ch2.title, ch, blurb: ch.blurb + ' Then: ' + ch2.blurb.charAt(0).toLowerCase() + ch2.blurb.slice(1),
         morning: [warm, ...steps(ch, 'm', [20, 30, 20]), game('m5', 'mv', 'Look for today’s idea in a real game.')],
-        evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + topicName + ' puzzles from this morning', 10, { theme: today, n: 1 }),
+        evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + topicName + ' puzzles' + (stop ? ' — this morning’s attack' : ' from this morning'), 10, { theme: today, n: 1 }),
           ...steps(ch2, 'e', [20, 30, 20]),
           blk('e5', 'puzzles', 'Mixed review', '12 puzzles from today and earlier days', 25, { n: 12, themes: [...new Set([today, TOPIC_THEME[ch2.id], ...past].filter(Boolean))] }),
-          blk('e6', d % 2 ? 'blunder' : 'threat', d % 2 ? 'Blunder check' : 'Spot the threat', '6 positions', 15, { n: 6 })],
+          stop ? blk('e6', 'threat', 'Spot the threat', '6 positions — see the attack coming', 15, { n: 6 }) : blk('e6', d % 2 ? 'blunder' : 'threat', d % 2 ? 'Blunder check' : 'Spot the threat', '6 positions', 15, { n: 6 })],
       };
     }
     return {
@@ -2107,7 +2108,8 @@
     hero.append(bar, el('span', 'tr-course-sub', daysDone + ' of ' + DAYS.length + ' days finished'));
     hub.append(hero);
     let first = null;
-    for (const [label, list, open] of [['Morning · learn it', pl.morning, d <= cd], ['Evening · make it stick', pl.evening, d <= cd && sessionDone(pl.morning)]]) {
+    const names = pl.stop ? ['Morning · the attack', 'Evening · how to stop it'] : pl.ch && pl.title.includes(' + ') ? ['Morning · ' + pl.ch.title, 'Evening · ' + pl.title.split(' + ')[1]] : ['Morning · learn it', 'Evening · make it stick'];
+    for (const [label, list, open] of [[names[0], pl.morning, d <= cd], [names[1], pl.evening, d <= cd && sessionDone(pl.morning)]]) {
       const sec = el('div', 'tr-course-session');
       const mins = list.reduce((a, b) => a + b.min, 0);
       const h = el('div', 'tr-course-sec'); h.append(el('span', '', label), el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 30) / 2 + ' hours' : '🔒 after the morning'));

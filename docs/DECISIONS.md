@@ -114,6 +114,6 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 
 ## D-44 The course is 21 days (2026-11-27)
 - Supersedes D-43's 30 days: 21 days in five units (Foundations, First tactics, Checkmates and attack, Combinations, Endgames), still a ~2-hour morning and evening session per day. Related chapters share a day (`'a+b'` in `UNITS`): the morning teaches the first (usually the attack), the evening the second (usually the defense) plus mixed review and a drill. Unit tests close units 1–3; day 21 is the final test.
-- Order rule: opening safety (f2/f7) comes with the first opening day; line tactics (pins, skewers) share a day; the common back-rank mate comes before mating technique; endgames finish the course.
+- Order rule: every defense chapter shares a day with the attack it stops (morning attack, evening "how to stop it" ending with Spot the threat): Free pieces/Guard, Skewers/Forks and pins coming (after all line tactics), Back-rank mates/danger, Attack the king/Escaping mate threats, Deflection and sacrifice/Defending. Opening safety (f2/f7) comes with the first opening day; the common back-rank mate comes before mating technique; endgames finish the course.
 - Moving to 21 days restarts the day-by-day ticks once (`courseV` 2); finished chapters, lessons and challenges carry over.
 

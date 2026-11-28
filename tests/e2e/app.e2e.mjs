@@ -99,7 +99,7 @@ test('Skewers chapter: two worked examples, then a skewer puzzle with a ringed h
   const tap = (txt) => page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((e) => e.offsetParent && !e.disabled && e.textContent.includes(t)); if (!b) throw new Error('no button ' + t); b.click(); }, txt);
   const ready = (txt) => page.waitForFunction((t) => [...document.querySelectorAll('button')].some((b) => b.offsetParent && !b.disabled && b.textContent.includes(t)), txt, { timeout: 15000, polling: 100 });
   await page.evaluate(() => familyChessTraining.open());
-  await page.evaluate(() => familyChessTraining._test.courseSkip(6));   /* Skewers is day 6 of the course */
+  await page.evaluate(() => familyChessTraining._test.courseSkip(7));   /* Skewers is day 7 of the course */
   await page.evaluate(() => familyChessTraining.openChapterId('c9'));
   await page.evaluate(() => [...document.querySelectorAll('.tr-step')][0].click());
   await tap('See it on the board');
@@ -142,7 +142,7 @@ test('21-day course: day 1 opens, later chapters are locked, a puzzle block coun
   const { page, ctx, errors } = await open({ width: 390, height: 844, store: { 'chess.trainView': '2d' } });
   await page.evaluate(() => familyChessTraining.open());
   assert.match(await page.evaluate(() => document.querySelector('.tr-course-card')?.textContent || ''), /Day 1 of 21/);
-  /* locked: Skewers (day 6) sends you to the course instead */
+  /* locked: Skewers (day 7) sends you to the course instead */
   await page.evaluate(() => familyChessTraining.openChapterId('c9'));
   assert.ok(await page.evaluate(() => !!document.querySelector('.tr-course-hero')));
   assert.equal(await page.evaluate(() => document.querySelectorAll('.tr-course-day.locked').length), 20);
