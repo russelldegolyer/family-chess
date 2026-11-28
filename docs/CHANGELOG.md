@@ -27,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Removed
+- Play online no longer shows the leftover "Live match connected · N half-moves saved" line under the invite link.
+
 ## 2026-11-28 — Polished 3D pieces, Matches page, color picker, cleanup (deployed 5:38 PM)
 ### Improved
 - Color picker: tap the hex code to type any 6-digit color and save exactly that; cleaner flat layout (color dot + code field, brightness row, even Cancel/Save buttons).
