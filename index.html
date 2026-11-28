@@ -50,7 +50,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=18"></script>
-<script defer src="./chess-online.js?v=37"></script>
+<script defer src="./chess-online.js?v=38"></script>
 <script defer src="./chess-chat.js?v=12"></script>
 <script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
@@ -3642,7 +3642,10 @@ function updateBanner() {
     acts.append(button(G.status === 'over' ? 'Exit review' : 'Back to game', 'gold small', endReview));
   } else if (G.status === 'over' && G.moves.length && $('endCard')?.hidden !== false && !PG.on && G.mode !== 'train') {
     msg = 'Game over';
-    acts.append(button('Full review', 'gold small', () => { endDismissed = endKey(); beginGameReview(); }), button('Result', 'small', showEndCard));
+    /* step back through the game right here (3D too), without opening the full review */
+    const back = iconBtn('prev', 'Previous move', () => { endDismissed = endKey(); startReview({ moves: G.moves.slice(), ply: G.moves.length - 1, title: G.mode === 'cpu' ? 'Versus computer' : 'Game ' + G.n, live: true }); });
+    const fwd = iconBtn('next', 'Next move', () => {}); fwd.disabled = true;
+    acts.append(back, fwd, button('Full review', 'gold small', () => { endDismissed = endKey(); beginGameReview(); }), button('Result', 'small', showEndCard));
   } else if (G.onlineProvider==='supabase' && !mySeat && bothSeated()) {
     msg=`Spectating ${seatName('w')} vs ${seatName('b')} · read-only`;
   } else if (G.mode === 'live' && mySeat && !bothSeated() && G.status !== 'over') {
@@ -6218,6 +6221,7 @@ $('btnChatClear').addEventListener('click', () => {
   toast('Open an online match to clear chat.');
 });
 /* the colour wheel and the name plates: your colour paints the White pieces; Black is always black */
+window.familyChessOpenColors = () => { openQuickColors(); const o = [...document.querySelectorAll('#ui > .overlay.top')].pop(); if (o) { o.style.zIndex = '200'; document.body.append(o); } };   /* Play online's color wheel: above the sheet (z 180) */
 function openQuickColors() {
   openColorPicker('White piece color', myColor(), (hx) => { setMyColor(hx); updatePlates(); }, BLACK_PIECES);
   toast(THEME !== 'unnamed' ? 'Piece colors show on the Default board.' : 'Your color paints the White pieces. Black stays black.', 2600);

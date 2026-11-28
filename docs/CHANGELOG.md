@@ -29,6 +29,8 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Game over bar has back/forward arrows, so you can step through the finished game right on the board (3D too) without opening the full review.
+- Play online has a color wheel next to your name to change your piece color.
 - The last three Training icons (Unlimited Puzzles, Endgame Academy, Endgame Challenges) are line icons like the rest.
 - Sliders like Brightness in the color picker use your color instead of system blue.
 ### Removed
