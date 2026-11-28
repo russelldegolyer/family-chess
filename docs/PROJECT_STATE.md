@@ -29,7 +29,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | --- | --- | --- |
 | Game state, moves, undo | `index.html` (`G`, `applyMove`, `playMove`, `undo`, `resetLocalGame`) | practice + online share one board |
 | Computer opponent (5 levels) | `index.html` `#engineSrc` (worker), `requestComputer`, `cpu` | transposition table (Zobrist, cleared per move); UI shows numbers only; engine branches on `level === 4/5` for the two extreme styles; each has its own opening book (`BOOK`: 4 = Gukesh repertoire, 5 = Magnus repertoire) and both avoid draws |
-| 3D board/pieces/themes | `index.html` `THEMES`, `#masterSrc` (`sdfMesh` surface nets + vertex snapping; knight/bishop/queen heads are SDF), `applyTheme`, `fitCamera` | themes: unnamed (Default), cats (Wooden); retired ids alias to Default |
+| 3D board/pieces/themes | `index.html` `THEMES`, `#masterSrc` (`sdfMesh` surface nets + vertex snapping + `simplify` edge collapses; knight/bishop/queen heads are SDF; `creased` normals for extruded parts; indexed geometry; built in two workers, knight alone, then kept in Cache Storage `chess-pieces` keyed by a hash of `#masterSrc`), `applyTheme`, `fitCamera` | themes: unnamed (Default), cats (Wooden); retired ids alias to Default |
 | 2D board | `index.html` `draw2D`, `applyView`, `PREF2D` | |
 | Side chooser (start screen) | `index.html` `PG`, `openPregame`, `closePregame`, `pgStep`, `goHome`, `newGame` | swipe or tap White/Black + difficulty slider |
 | Piece colours | `index.html` `myColor`, `setMyColor`, `sideColors` (`BLACK_PIECES`), `openQuickColors`; sync in `chess-online.js` (`piece_color`) | one colour per account, paints White only |

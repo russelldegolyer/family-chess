@@ -2104,9 +2104,130 @@ const SDF = {
     return (Math.sqrt(x2 * a2 * il2) + yy * rr) * il2 - r1;
   },
 };
+/* Edge-collapse simplification for the carved parts: quadric error, cheapest edge first, each edge collapsing to
+   its midpoint moved onto the surface. Smooth stretches (the neck, the mitre's dome) need far fewer triangles than
+   the eye or the slit, so detail stays where it is while the count drops; moved points are snapped exactly onto the
+   field's surface at the end and every normal still comes from the field, so simplified areas shade smoothly.
+   `eps` is the largest error kept; faces must be wound outward. */
+function simplify(pos, idx, f, eps, h) {
+  const nv = pos.length / 3, nt = idx.length / 3, P = Float64Array.from(pos), T = Int32Array.from(idx), N = new Float64Array(nv * 3);
+  const alive = new Uint8Array(nt).fill(1), dead = new Uint8Array(nv), lock = new Uint8Array(nv), moved = new Uint8Array(nv), stamp = new Int32Array(nv), Q = new Float64Array(nv * 10);
+  const vt = Array.from({ length: nv }, () => []);
+  for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) vt[T[t * 3 + k]].push(t);
+  /* each face's plane goes into its corners' error quadrics; the mesh's own vertex normals (area weighted)
+     are only used to judge bends while simplifying */
+  for (let t = 0; t < nt; t++) {
+    const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+    const fx = uy * wz - uz * wy, fy = uz * wx - ux * wz, fz = ux * wy - uy * wx, l = len3(fx, fy, fz);
+    for (let k = 0; k < 3; k++) { const o = T[t * 3 + k] * 3; N[o] += fx; N[o + 1] += fy; N[o + 2] += fz; }
+    if (l < 1e-12) continue;
+    const A = fx / l, B = fy / l, C = fz / l, D = -(A * P[a] + B * P[a + 1] + C * P[a + 2]);
+    for (let k = 0; k < 3; k++) { const o = T[t * 3 + k] * 10; Q[o] += A * A; Q[o + 1] += A * B; Q[o + 2] += A * C; Q[o + 3] += A * D; Q[o + 4] += B * B; Q[o + 5] += B * C; Q[o + 6] += B * D; Q[o + 7] += C * C; Q[o + 8] += C * D; Q[o + 9] += D * D; }
+  }
+  for (let v = 0; v < nv * 3; v += 3) { const l = len3(N[v], N[v + 1], N[v + 2]) || 1; N[v] /= l; N[v + 1] /= l; N[v + 2] /= l; }
+  /* every edge once, with the number of faces using it; edges used by other than exactly two faces (the grid's
+     edge, rare tangles) keep their vertices where they are */
+  const cand = [], seen = new Int32Array(nv).fill(-1), uses = new Int32Array(nv), nb = [];
+  for (let a = 0; a < nv; a++) {
+    nb.length = 0;
+    for (const t of vt[a]) for (let k = 0; k < 3; k++) { const b = T[t * 3 + k]; if (b <= a) continue; if (seen[b] !== a) { seen[b] = a; uses[b] = 0; nb.push(b); } uses[b]++; }
+    for (const b of nb) if (uses[b] === 2) cand.push(a, b); else { lock[a] = 1; lock[b] = 1; }
+  }
+  /* candidate edges cheap enough to collapse, queued by error in fine steps (cheapest first); an entry goes
+     stale once either end has moved (stamps only ever grow, so their sum shows it) */
+  const maxErr = eps * eps, NB = 1024, qs = Array.from({ length: NB }, () => []), qh = new Int32Array(NB), EA = [], EB = [], ES = [];
+  let lo = NB;
+  const push = (a, b) => {
+    if (lock[a] || lock[b]) return;
+    const x = (P[a * 3] + P[b * 3]) / 2, y = (P[a * 3 + 1] + P[b * 3 + 1]) / 2, z = (P[a * 3 + 2] + P[b * 3 + 2]) / 2, oa = a * 10, ob = b * 10;
+    const c = (Q[oa] + Q[ob]) * x * x + 2 * (Q[oa + 1] + Q[ob + 1]) * x * y + 2 * (Q[oa + 2] + Q[ob + 2]) * x * z + 2 * (Q[oa + 3] + Q[ob + 3]) * x + (Q[oa + 4] + Q[ob + 4]) * y * y +
+      2 * (Q[oa + 5] + Q[ob + 5]) * y * z + 2 * (Q[oa + 6] + Q[ob + 6]) * y + (Q[oa + 7] + Q[ob + 7]) * z * z + 2 * (Q[oa + 8] + Q[ob + 8]) * z + (Q[oa + 9] + Q[ob + 9]);
+    if (c > maxErr) return;
+    const k = Math.min(NB - 1, Math.floor((Math.sqrt(Math.max(c, 0)) / eps) * NB)), e = EA.length;
+    EA.push(a); EB.push(b); ES.push(stamp[a] + stamp[b]); qs[k].push(e);
+    if (k < lo) lo = k;
+  };
+  for (let i = 0; i < cand.length; i += 2) push(cand[i], cand[i + 1]);
+  /* once b merges into a at W[0..2] (normal W[3..5]), every face around them but the two that vanish must keep
+     its facing, not turn into a sliver, and not span a sharp bend (a mirror-like finish streaks across one) */
+  const COS = 0.9, W = new Float64Array(6);
+  const fits = (a, b) => {
+    const x = W[0], y = W[1], z = W[2], mx = W[3], my = W[4], mz = W[5];
+    for (let s = 0; s < 2; s++) {
+      const v = s ? b : a, L = vt[v];
+      for (let j = 0; j < L.length; j++) {
+        const t = L[j];
+        if (!alive[t]) continue;
+        const i0 = T[t * 3], i1 = T[t * 3 + 1], i2 = T[t * 3 + 2];
+        if ((i0 === a || i1 === a || i2 === a) && (i0 === b || i1 === b || i2 === b)) continue;
+        const q = v * 3, o = (i0 === v ? i1 : i1 === v ? i2 : i0) * 3, p = (i0 === v ? i2 : i1 === v ? i0 : i1) * 3;
+        const ux = P[o] - P[q], uy = P[o + 1] - P[q + 1], uz = P[o + 2] - P[q + 2], wx = P[p] - P[q], wy = P[p + 1] - P[q + 1], wz = P[p + 2] - P[q + 2];
+        const n0x = uy * wz - uz * wy, n0y = uz * wx - ux * wz, n0z = ux * wy - uy * wx;
+        const vx = P[o] - x, vy = P[o + 1] - y, vz = P[o + 2] - z, sx = P[p] - x, sy = P[p + 1] - y, sz = P[p + 2] - z;
+        const n1x = vy * sz - vz * sy, n1y = vz * sx - vx * sz, n1z = vx * sy - vy * sx, l0 = len3(n0x, n0y, n0z), l1 = len3(n1x, n1y, n1z);
+        if (l1 < 1e-14 || (n0x * n1x + n0y * n1y + n0z * n1z) / (l0 * l1 || 1) < 0.5) return false;
+        const e2 = vx * vx + vy * vy + vz * vz + sx * sx + sy * sy + sz * sz + (P[o] - P[p]) ** 2 + (P[o + 1] - P[p + 1]) ** 2 + (P[o + 2] - P[p + 2]) ** 2;
+        if ((3.4641 * 0.5 * l1) / e2 < 0.25) return false;
+        if (mx * N[o] + my * N[o + 1] + mz * N[o + 2] < COS || mx * N[p] + my * N[p + 1] + mz * N[p + 2] < COS || N[o] * N[p] + N[o + 1] * N[p + 1] + N[o + 2] * N[p + 2] < COS) return false;
+      }
+    }
+    return true;
+  };
+  const mA = new Int32Array(nv), mB = new Int32Array(nv);
+  let gen = 0;
+  for (;;) {
+    while (lo < NB && qh[lo] === qs[lo].length) lo++;
+    if (lo === NB) break;
+    const e = qs[lo][qh[lo]++], a = EA[e], b = EB[e];
+    if (dead[a] || dead[b] || stamp[a] + stamp[b] !== ES[e]) continue;
+    /* keep the surface a clean sheet: the two ends may share only the two corners opposite their edge */
+    gen++; let common = 0;
+    for (const t of vt[a]) if (alive[t]) for (let k = 0; k < 3; k++) mA[T[t * 3 + k]] = gen;
+    for (const t of vt[b]) if (alive[t]) for (let k = 0; k < 3; k++) { const v = T[t * 3 + k]; if (v !== a && v !== b && mA[v] === gen && mB[v] !== gen) { mB[v] = gen; common++; } }
+    if (common !== 2) continue;
+    /* the new point: the edge's midpoint, moved along the shared normal by the field's distance */
+    let mx = N[a * 3] + N[b * 3], my = N[a * 3 + 1] + N[b * 3 + 1], mz = N[a * 3 + 2] + N[b * 3 + 2];
+    const l = len3(mx, my, mz) || 1; mx /= l; my /= l; mz /= l;
+    let x = (P[a * 3] + P[b * 3]) / 2, y = (P[a * 3 + 1] + P[b * 3 + 1]) / 2, z = (P[a * 3 + 2] + P[b * 3 + 2]) / 2;
+    const d = Math.max(-h * 0.75, Math.min(h * 0.75, f(x, y, z))); x -= mx * d; y -= my * d; z -= mz * d;
+    W[0] = x; W[1] = y; W[2] = z; W[3] = mx; W[4] = my; W[5] = mz;
+    if (!fits(a, b)) continue;
+    /* collapse b into a */
+    for (const t of vt[b]) {
+      if (!alive[t]) continue;
+      if (T[t * 3] === a || T[t * 3 + 1] === a || T[t * 3 + 2] === a) { alive[t] = 0; continue; }
+      for (let k = 0; k < 3; k++) if (T[t * 3 + k] === b) T[t * 3 + k] = a;
+      vt[a].push(t);
+    }
+    { const L = vt[a]; let n = 0; for (const t of L) if (alive[t]) L[n++] = t; L.length = n; }
+    vt[b] = [];
+    P[a * 3] = x; P[a * 3 + 1] = y; P[a * 3 + 2] = z; N[a * 3] = mx; N[a * 3 + 1] = my; N[a * 3 + 2] = mz;
+    for (let i = 0; i < 10; i++) Q[a * 10 + i] += Q[b * 10 + i];
+    dead[b] = 1; moved[a] = 1; stamp[a]++; gen++;
+    for (const t of vt[a]) for (let k = 0; k < 3; k++) { const v = T[t * 3 + k]; if (v !== a && mA[v] !== gen) { mA[v] = gen; push(a, v); } }
+  }
+  /* snap the moved points exactly onto the surface */
+  const ep = h * 0.25;
+  for (let v = 0; v < nv; v++) {
+    if (dead[v] || !moved[v]) continue;
+    const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], d = f(x, y, z);
+    if (Math.abs(d) < h * 1e-3) continue;
+    const gx = (f(x + ep, y, z) - f(x - ep, y, z)) / (2 * ep), gy = (f(x, y + ep, z) - f(x, y - ep, z)) / (2 * ep), gz = (f(x, y, z + ep) - f(x, y, z - ep)) / (2 * ep), g2 = gx * gx + gy * gy + gz * gz;
+    if (g2 < 1e-8) continue;
+    let s = d / g2; const st = Math.abs(s) * Math.sqrt(g2); if (st > h * 0.75) s *= (h * 0.75) / st;
+    P[v * 3] = x - gx * s; P[v * 3 + 1] = y - gy * s; P[v * 3 + 2] = z - gz * s;
+  }
+  const map = new Int32Array(nv).fill(-1), op = [], oi = [];
+  for (let t = 0; t < nt; t++) {
+    if (!alive[t]) continue;
+    for (let k = 0; k < 3; k++) { const v = T[t * 3 + k]; if (map[v] < 0) { map[v] = op.length / 3; op.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); } oi.push(map[v]); }
+  }
+  return { pos: op, idx: oi };
+}
 /* surface nets: one vertex per surface-crossing cell (the mean of its edge crossings), one quad per
-   crossing grid edge; normals from the field's gradient, so the result is smooth */
-function sdfMesh(f, [x0, y0, z0], [x1, y1, z1], h, symX = false) {
+   crossing grid edge, wound to face outward; normals from the field's gradient, so the result is smooth */
+function sdfMesh(f, [x0, y0, z0], [x1, y1, z1], h, symX = false, eps = 0) {
   if (symX) { const m = Math.ceil(x1 / h); x0 = -m * h; x1 = m * h; }
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1;
   const V = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k);
@@ -2124,7 +2245,7 @@ function sdfMesh(f, [x0, y0, z0], [x1, y1, z1], h, symX = false) {
   }
   if (symX) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < half; i++) V[id(i, j, k)] = V[id(nx - 1 - i, j, k)];
   const cx = nx - 1, cy = ny - 1, cell = new Int32Array(cx * cy * (nz - 1)).fill(-1), cid = (i, j, k) => i + cx * (j + cy * k);
-  const pos = [], C = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], E = [];
+  let pos = []; const C = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], E = [];
   for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) if (!(a & bit)) E.push([a, a | bit]);
   const val = new Float32Array(8);
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -2141,34 +2262,52 @@ function sdfMesh(f, [x0, y0, z0], [x1, y1, z1], h, symX = false) {
     cell[cid(i, j, k)] = pos.length / 3;
     pos.push(x0 + (i + sx / n) * h, y0 + (j + sy / n) * h, z0 + (k + sz / n) * h);
   }
-  const idx = [];
-  const quad = (a, b, c, d) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; idx.push(a, b, c, a, c, d); };
+  let idx = [];
+  /* each quad as listed faces +x, -y or +z; flipped when the inside lies the other way */
+  const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (flip) idx.push(a, c, b, a, d, c); else idx.push(a, b, c, a, c, d); };
   for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    if ((V[id(i, j, k)] < 0) === (V[id(i + 1, j, k)] < 0)) continue;
-    quad(cell[cid(i, j - 1, k - 1)], cell[cid(i, j, k - 1)], cell[cid(i, j, k)], cell[cid(i, j - 1, k)]);
+    const inside = V[id(i, j, k)] < 0;
+    if (inside === (V[id(i + 1, j, k)] < 0)) continue;
+    quad(cell[cid(i, j - 1, k - 1)], cell[cid(i, j, k - 1)], cell[cid(i, j, k)], cell[cid(i, j - 1, k)], !inside);
   }
   for (let k = 1; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-    if ((V[id(i, j, k)] < 0) === (V[id(i, j + 1, k)] < 0)) continue;
-    quad(cell[cid(i - 1, j, k - 1)], cell[cid(i, j, k - 1)], cell[cid(i, j, k)], cell[cid(i - 1, j, k)]);
+    const inside = V[id(i, j, k)] < 0;
+    if (inside === (V[id(i, j + 1, k)] < 0)) continue;
+    quad(cell[cid(i - 1, j, k - 1)], cell[cid(i, j, k - 1)], cell[cid(i, j, k)], cell[cid(i - 1, j, k)], inside);
   }
   for (let k = 0; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-    if ((V[id(i, j, k)] < 0) === (V[id(i, j, k + 1)] < 0)) continue;
-    quad(cell[cid(i - 1, j - 1, k)], cell[cid(i, j - 1, k)], cell[cid(i, j, k)], cell[cid(i - 1, j, k)]);
+    const inside = V[id(i, j, k)] < 0;
+    if (inside === (V[id(i, j, k + 1)] < 0)) continue;
+    quad(cell[cid(i - 1, j - 1, k)], cell[cid(i, j - 1, k)], cell[cid(i, j, k)], cell[cid(i - 1, j, k)], !inside);
   }
-  /* snap every vertex onto the real surface (two Newton steps along the field's gradient, never more than
-     a cell): removes the stair-stepping surface nets leave along carved edges like the slit and the crown rim */
+  /* snap every vertex onto the real surface (up to two Newton steps along the field's gradient, never more
+     than a cell): removes the stair-stepping surface nets leave along carved edges like the slit and the crown rim.
+     A mirrored part only snaps its +x half and copies the other. */
   const ep = h * 0.25;
-  for (let v = 0; v < pos.length; v += 3) {
-    let x = pos[v], y = pos[v + 1], z = pos[v + 2];
+  const snap = (v) => {
+    let x = pos[v], y = pos[v + 1], z = pos[v + 2], d = f(x, y, z);
     for (let it = 0; it < 2; it++) {
-      const d = f(x, y, z);
-      const gx = (f(x + ep, y, z) - f(x - ep, y, z)) / (2 * ep), gy = (f(x, y + ep, z) - f(x, y - ep, z)) / (2 * ep), gz = (f(x, y, z + ep) - f(x, y, z - ep)) / (2 * ep);
+      const gx = it ? (f(x + ep, y, z) - f(x - ep, y, z)) / (2 * ep) : (f(x + ep, y, z) - d) / ep, gy = it ? (f(x, y + ep, z) - f(x, y - ep, z)) / (2 * ep) : (f(x, y + ep, z) - d) / ep, gz = it ? (f(x, y, z + ep) - f(x, y, z - ep)) / (2 * ep) : (f(x, y, z + ep) - d) / ep;
       const g2 = gx * gx + gy * gy + gz * gz; if (g2 < 1e-8) break;
       let s = d / g2; const step = Math.abs(s) * Math.sqrt(g2); if (step > h * 0.75) s *= (h * 0.75) / step;
       x -= gx * s; y -= gy * s; z -= gz * s;
+      if (it === 0) { d = f(x, y, z); if (Math.abs(d) < h * 1e-3) break; }
     }
     pos[v] = x; pos[v + 1] = y; pos[v + 2] = z;
-  }
+  };
+  if (symX) {
+    const m = (nx - 1) / 2;
+    for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) {
+      for (let i = m; i < nx - 1; i++) { const v = cell[cid(i, j, k)]; if (v >= 0) snap(v * 3); }
+      for (let i = 0; i < m; i++) {
+        const v = cell[cid(i, j, k)], w = cell[cid(nx - 2 - i, j, k)];
+        if (v < 0) continue;
+        if (w < 0) { snap(v * 3); continue; }
+        pos[v * 3] = -pos[w * 3]; pos[v * 3 + 1] = pos[w * 3 + 1]; pos[v * 3 + 2] = pos[w * 3 + 2];
+      }
+    }
+  } else for (let v = 0; v < pos.length; v += 3) snap(v);
+  if (eps) ({ pos, idx } = simplify(pos, idx, f, eps, h));
   const nrm = new Float32Array(pos.length), e = h * 0.5;
   for (let v = 0; v < pos.length; v += 3) {
     const x = pos[v], y = pos[v + 1], z = pos[v + 2];
@@ -2199,18 +2338,54 @@ function weld(g) {
   for (let t = 0; t < n; t += 3) { const a = remap[src ? src[t] : t], b = remap[src ? src[t + 1] : t + 1], c = remap[src ? src[t + 2] : t + 2]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); return o;
 }
-/* one non-indexed geometry from the body parts then the trim parts, with two material groups */
-function mergeNI(body, trim) {
-  let n = 0; for (const g of [...body, ...trim]) n += g.attributes.position.count;
-  const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0;
-  const out = new THREE.BufferGeometry();
-  [body, trim].forEach((list, mi) => { const s = o; for (const g of list) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; } out.addGroup(s, o - s, mi); });
-  out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+/* smooth normals that keep real edges: faces meeting at more than `deg` stay crisp, gentler bends shade
+   smoothly. Extruded parts come out flat-shaded, which shows every facet of their curves and bevels. */
+function creased(g, deg = 40) {
+  g = g.index ? g.toNonIndexed() : g;
+  const P = g.attributes.position.array, n = P.length / 3, T = n / 3, cos = Math.cos((deg * Math.PI) / 180);
+  const fa = new Float32Array(T * 3), fu = new Float32Array(T * 3);   /* face normals: area-weighted and unit */
+  for (let t = 0; t < T; t++) {
+    const a = t * 9, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], wx = P[a + 6] - P[a], wy = P[a + 7] - P[a + 1], wz = P[a + 8] - P[a + 2];
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = len3(x, y, z) || 1;
+    fa[t * 3] = x; fa[t * 3 + 1] = y; fa[t * 3 + 2] = z; fu[t * 3] = x / l; fu[t * 3 + 1] = y / l; fu[t * 3 + 2] = z / l;
+  }
+  const at = new Map();
+  for (let v = 0; v < n; v++) { const k = Math.round(P[v * 3] * 1e5) + ',' + Math.round(P[v * 3 + 1] * 1e5) + ',' + Math.round(P[v * 3 + 2] * 1e5); let a = at.get(k); if (!a) at.set(k, (a = [])); a.push(v); }
+  const N = new Float32Array(n * 3);
+  for (const vs of at.values()) for (const v of vs) {
+    const t = (v / 3) | 0; let x = 0, y = 0, z = 0;
+    for (const u of vs) { const s = (u / 3) | 0; if (fu[t * 3] * fu[s * 3] + fu[t * 3 + 1] * fu[s * 3 + 1] + fu[t * 3 + 2] * fu[s * 3 + 2] >= cos) { x += fa[s * 3]; y += fa[s * 3 + 1]; z += fa[s * 3 + 2]; } }
+    const l = len3(x, y, z) || 1; N[v * 3] = x / l; N[v * 3 + 1] = y / l; N[v * 3 + 2] = z / l;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return g;
+}
+/* share identical vertices (same place, same normal) behind an index: a third of the vertex work and memory */
+function indexOf(g) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 3, map = new Map(), pos = [], nrm = [], idx = new Uint32Array(n);
+  for (let v = 0; v < n; v++) {
+    const o = v * 3, k = Math.round(P[o] * 1e5) + ',' + Math.round(P[o + 1] * 1e5) + ',' + Math.round(P[o + 2] * 1e5) + ',' + Math.round(N[o] * 1e3) + ',' + Math.round(N[o + 1] * 1e3) + ',' + Math.round(N[o + 2] * 1e3);
+    let j = map.get(k); if (j === undefined) { j = pos.length / 3; map.set(k, j); pos.push(P[o], P[o + 1], P[o + 2]); nrm.push(N[o], N[o + 1], N[o + 2]); } idx[v] = j;
+  }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); o.setIndex(new THREE.BufferAttribute(idx, 1));
+  return o;
+}
+/* one indexed geometry from the body parts then the trim parts, with two material groups */
+function mergeIx(body, trim) {
+  let nv = 0, ni = 0; for (const g of [...body, ...trim]) { nv += g.attributes.position.count; ni += g.index.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let vo = 0, io = 0; const out = new THREE.BufferGeometry();
+  [body, trim].forEach((list, mi) => {
+    const s = io;
+    for (const g of list) { P.set(g.attributes.position.array, vo * 3); N.set(g.attributes.normal.array, vo * 3); const ix = g.index.array; for (let i = 0; i < ix.length; i++) I[io + i] = ix[i] + vo; io += ix.length; vo += g.attributes.position.count; }
+    out.addGroup(s, io - s, mi);
+  });
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setIndex(new THREE.BufferAttribute(I, 1));
   out.computeBoundingBox(); out.computeBoundingSphere(); return out;
 }
 /* the same vertices without groups, for single-material themes */
 function plainOf(g) {
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', g.attributes.position); o.setAttribute('normal', g.attributes.normal);
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', g.attributes.position); o.setAttribute('normal', g.attributes.normal); o.setIndex(g.index);
   o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
 }
 /* turned profiles with material tags: 'b' body, 's' trim; consecutive segments share their end point */
@@ -2255,17 +2430,22 @@ function knightFields() {
     d = smin(d, cone(x, y, z, 0, 0.3, 0.125, 0, 0.7, 0.065, 0.078, 0.07), 0.08);
     d = smin(d, ellipsoid(x, y, z, 0, 0.45, -0.055, 0.118, 0.17, 0.1), 0.12);
     d = smin(d, cone(x, y, z, 0, 0.7, 0.065, 0, 0.88, -0.005, 0.07, 0.05), 0.06);
+    /* every part of the head lies within 0.3 of (0, 0.79, -0.15); well below it none of them can change d (their
+       values stay far beyond every blend width), so the lower body skips them */
+    const far = len3(x, y - 0.79, z + 0.15) - 0.3;
+    if (far > 0.06 && far > 1.5 * Math.max(d + 0.05, 0.03 - d) + 0.03) return smax(d, 0.142 - y, 0.01);
     d = smin(d, cone(x, y, z, 0, 0.84, -0.045, 0, 0.655, -0.3, 0.088, 0.056), 0.05);
     d = smin(d, ellipsoid(ax, y, z, 0.04, 0.73, -0.11, 0.058, 0.082, 0.088), 0.04);
     d = smin(d, ellipsoid(x, y, z, 0, 0.655, -0.3, 0.061, 0.063, 0.066), 0.03);
     d = smin(d, ellipsoid(x, y, z, 0, 0.615, -0.27, 0.046, 0.033, 0.052), 0.02);
     d = smin(d, ellipsoid(ax, y, z, 0.056, 0.82, -0.125, 0.022, 0.02, 0.046), 0.02);
-    d = smax(d, -sphere(ax, y, z, 0.082, 0.81, -0.13, 0.025), 0.018);
-    d = SDF.smin(d, sphere(ax, y, z, 0.072, 0.81, -0.13, 0.0175), 0.006);
-    d = smax(d, -ellipsoid(ax, y, z, 0.033, 0.668, -0.356, 0.013, 0.018, 0.02), 0.014);
-    d = smax(d, -cone(ax, y, z, 0.05, 0.62, -0.322, 0.062, 0.636, -0.228, 0.0075, 0.006), 0.01);
-    const ear = smax(cone(ax, y, z, 0.038, 0.88, -0.02, 0.052, 0.995, 0.003, 0.03, 0.005), -cone(ax, y, z, 0.038, 0.886, -0.036, 0.052, 0.985, -0.01, 0.018, 0.003), 0.006);
-    d = smin(d, ear, 0.015);
+    /* every blend is at least ~2 grid cells wide: a sharper crease than the grid can hold comes out torn */
+    d = smax(d, -sphere(ax, y, z, 0.082, 0.81, -0.13, 0.025), 0.03);   /* the eye socket; the eyeball is its own smooth sphere */
+    d = smax(d, -ellipsoid(ax, y, z, 0.033, 0.668, -0.356, 0.013, 0.018, 0.02), 0.02);
+    d = smax(d, -cone(ax, y, z, 0.05, 0.62, -0.322, 0.062, 0.636, -0.228, 0.0085, 0.007), 0.013);
+    /* ears: a rounded tip and a shallow scoop on the front (a deep hollow leaves walls thinner than the grid) */
+    const ear = smax(cone(ax, y, z, 0.038, 0.88, -0.02, 0.052, 0.995, 0.003, 0.03, 0.0095), -ellipsoid(ax, y, z, 0.045, 0.932, -0.034, 0.013, 0.042, 0.011), 0.012);
+    d = smin(d, ear, 0.02);
     return smax(d, 0.142 - y, 0.01);
   };
   return { body };
@@ -2316,11 +2496,11 @@ function knightMane() {
   };
   const f = (x, y, z) => {
     let d = 1;
-    for (let o = 0; o < L * 10; o += 10) { if (Math.abs(y - F[o + 1]) > 0.11) continue; d = SDF.smin(d, lockD(x, y, z, o), 0.007); }
-    /* a fine lengthwise groove down each lock */
+    /* locks flow into each other with a soft valley (a tighter blend leaves cracked creases between them) */
+    for (let o = 0; o < L * 10; o += 10) { if (Math.abs(y - F[o + 1]) > 0.11) continue; d = SDF.smin(d, lockD(x, y, z, o), 0.012); }
     return d;
   };
-  const crest = sdfMesh(f, [-0.075, 0.2, -0.08], [0.075, 1.0, 0.33], 0.0085, true);
+  const crest = sdfMesh(f, [-0.075, 0.2, -0.08], [0.075, 1.0, 0.33], 0.0058, true);
   const fore = [taperLock([[0, 0.905, -0.05], [0.006, 0.89, -0.09], [0.012, 0.855, -0.128]], 0.02, 0.003), taperLock([[0, 0.905, -0.045], [-0.008, 0.885, -0.085], [-0.016, 0.86, -0.118]], 0.017, 0.003)];
   return [crest, ...fore];
 }
@@ -2348,12 +2528,12 @@ function masterPiece(type) {
     const up = (g, y0) => { g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); return g; };
     const ring = new THREE.Shape(); ring.absarc(0, 0, RO, 0, Math.PI * 2, false);
     const hole = new THREE.Path(); hole.absarc(0, 0, RI, 0, Math.PI * 2, true); ring.holes.push(hole);
-    body.push(up(new THREE.ExtrudeGeometry(ring, { depth: 0.115, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 3, curveSegments: 64 }), 0.741));
+    body.push(creased(up(new THREE.ExtrudeGeometry(ring, { depth: 0.115, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 3, curveSegments: 80 }), 0.741)));
     const sector = (r0, r1, a0, a1) => { const sh = new THREE.Shape(); sh.absarc(0, 0, r1, a0, a1, false); sh.lineTo(Math.cos(a1) * r0, Math.sin(a1) * r0); sh.absarc(0, 0, r0, a1, a0, true); sh.closePath(); return sh; };
     for (let m = 0; m < 8; m++) {
       const c = m * seg, half = (seg - gap / 0.222) / 2;
-      body.push(up(new THREE.ExtrudeGeometry(sector(RI + 0.006, RO - 0.006, c - half + 0.012, c + half - 0.012), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.85));
-      trim.push(up(new THREE.ExtrudeGeometry(sector(RI + 0.004, RO - 0.004, c - half + 0.008, c + half - 0.008), { depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.912));
+      body.push(creased(up(new THREE.ExtrudeGeometry(sector(RI + 0.006, RO - 0.006, c - half + 0.012, c + half - 0.012), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.85)));
+      trim.push(creased(up(new THREE.ExtrudeGeometry(sector(RI + 0.004, RO - 0.004, c - half + 0.008, c + half - 0.008), { depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.912)));
     }
   } else if (type === 'b') {
     masterBase(P, 0.31);
@@ -2367,11 +2547,12 @@ function masterPiece(type) {
       d = smin(d, cone(x, y, z, 0, 0.9, 0, 0, 1.055, 0, 0.098, 0.012), 0.04);
       d = smin(d, cone(x, y, z, 0, 0.7, 0, 0, 0.77, 0, 0.074, 0.098), 0.03);
       /* the slit: a slab tilted across the mitre, cut through the right half to just past the centre */
-      const slab = Math.max(Math.abs(nx * x + ny * (y - 0.905)) - 0.017, -(x + 0.028));
-      d = smax(d, -slab, 0.011); /* rounded lips on the slit */
+      const slab = smax(Math.abs(nx * x + ny * (y - 0.905)) - 0.017, -(x + 0.028), 0.014);
+      d = smax(d, -slab, 0.03); /* rounded lips: the cut meets the mitre at a sharp angle on its far side, and a
+                                    rounder lip keeps that edge smooth instead of torn */
       return smax(d, 0.7 - y, 0.006);
     };
-    body.push(sdfMesh(mitre, [-0.14, 0.69, -0.14], [0.14, 1.07, 0.14], 0.0052));
+    body.push(sdfMesh(mitre, [-0.14, 0.69, -0.14], [0.14, 1.07, 0.14], 0.0048, false, 0.0004));
     trim.push(sdfMesh((x, y, z) => SDF.smin(sphere(x, y, z, 0, 1.09, 0, 0.034), cone(x, y, z, 0, 1.03, 0, 0, 1.075, 0, 0.012, 0.016), 0.012), [-0.05, 1.02, -0.05], [0.05, 1.13, 0.05], 0.005));
   } else if (type === 'q') {
     masterBase(P, 0.35);
@@ -2382,13 +2563,15 @@ function masterPiece(type) {
     const Rr = (y) => 0.196 + (y - 1.07) * 0.32;
     const crown = (x, y, z) => {
       const rad = len2(x, z), th = Math.atan2(z, x), f = 0.5 + 0.5 * Math.cos(8 * th), top = 1.098 + 0.098 * f * f;
-      return smax(smax(Math.abs(rad - Rr(y)) - 0.013, 1.064 - y, 0.008), y - top, 0.016);
+      /* the points' outline as a true distance: divide by the slope, or the rim roughens on the steep sides */
+      const slope = (0.784 * f * Math.abs(Math.sin(8 * th))) / Math.max(rad, 0.05);
+      return smax(smax(Math.abs(rad - Rr(y)) - 0.013, 1.064 - y, 0.008), (y - top) / Math.sqrt(1 + slope * slope), 0.016);
     };
-    body.push(sdfMesh(crown, [-0.26, 1.055, -0.26], [0.26, 1.215, 0.26], 0.0048, true));
+    body.push(sdfMesh(crown, [-0.26, 1.055, -0.26], [0.26, 1.215, 0.26], 0.0052, true, 0.0004));
     const balls = [];
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = Rr(1.2); const s = new THREE.SphereGeometry(0.021, 12, 9); s.translate(Math.cos(a) * r, 1.212, Math.sin(a) * r); balls.push(s); }
-    const top = new THREE.SphereGeometry(0.04, 18, 14); top.translate(0, 1.252, 0); balls.push(top);
-    const stem = new THREE.CylinderGeometry(0.012, 0.02, 0.03, 16); stem.translate(0, 1.21, 0); balls.push(stem);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = Rr(1.2); const s = new THREE.SphereGeometry(0.021, 20, 14); s.translate(Math.cos(a) * r, 1.212, Math.sin(a) * r); balls.push(s); }
+    const top = new THREE.SphereGeometry(0.04, 28, 20); top.translate(0, 1.252, 0); balls.push(top);
+    const stem = new THREE.CylinderGeometry(0.012, 0.02, 0.03, 24); stem.translate(0, 1.21, 0); balls.push(stem);
     trim.push(...balls);
   } else if (type === 'k') {
     masterBase(P, 0.36);
@@ -2403,26 +2586,31 @@ function masterPiece(type) {
     const cs = new THREE.Shape(), w = 0.026, hb = 0.022, yc = 0.085;
     cs.moveTo(-w, 0); cs.lineTo(w, 0); cs.lineTo(w, yc - hb); cs.lineTo(0.066, yc - hb); cs.lineTo(0.066, yc + hb); cs.lineTo(w, yc + hb); cs.lineTo(w, 0.142);
     cs.lineTo(-w, 0.142); cs.lineTo(-w, yc + hb); cs.lineTo(-0.066, yc + hb); cs.lineTo(-0.066, yc - hb); cs.lineTo(-w, yc - hb); cs.closePath();
-    const cross = new THREE.ExtrudeGeometry(cs, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 3, curveSegments: 1 });
-    cross.translate(0, 1.302, -0.011); trim.push(cross);
+    const cross = new THREE.ExtrudeGeometry(cs, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 4, curveSegments: 1 });
+    cross.translate(0, 1.302, -0.011); trim.push(creased(cross));
   } else if (type === 'n') {
     masterBase(P, 0.325);
     P.tag('b').cubic(0.23, 0.14, 0.215, 0.152, 0.2, 0.158, 4).pt(0, 0.16);
     turn(P, body, trim);
     const { body: kb } = knightFields();
-    body.push(sdfMesh(kb, [-0.2, 0.13, -0.41], [0.2, 1.01, 0.29], 0.0072, true));
+    body.push(sdfMesh(kb, [-0.2, 0.13, -0.41], [0.2, 1.01, 0.29], 0.006, true, 0.0004));
+    /* the eyes: true spheres seated in the carved sockets, so they stay round and crisp up close */
+    for (const s of [-1, 1]) { const eye = new THREE.SphereGeometry(0.0185, 24, 16); eye.translate(s * 0.072, 0.81, -0.13); body.push(eye); }
     trim.push(...knightMane());
   }
-  const prep = (g) => { g = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); if (!g.attributes.normal) g.computeVertexNormals(); return g; };
-  return mergeNI(body.map(prep), trim.map(prep));
+  const prep = (g) => { for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); if (!g.attributes.normal) g.computeVertexNormals(); return g.index ? g : indexOf(g); };
+  return mergeIx(body.map(prep), trim.map(prep));
 }
 const MASTER = { plain: {}, split: {} };
-for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) { MASTER.split[t] = masterPiece(t); MASTER.plain[t] = plainOf(MASTER.split[t]); }
+/* a worker can be asked for only some pieces (MASTER_ONLY); the king is always carved, as every height is a share of it */
+const ONLY = globalThis.MASTER_ONLY || ['p', 'n', 'b', 'r', 'q', 'k'];
+for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) if (t === 'k' || ONLY.includes(t)) { MASTER.split[t] = masterPiece(t); MASTER.plain[t] = plainOf(MASTER.split[t]); }
 /* hold every piece to its height as a share of the king: everything above the base (y > 0.14) is
    stretched to fit, so bases and footprints stay exactly as designed */
 {
   const share = { p: 0.47, n: 0.72, b: 0.79, r: 0.65, q: 0.91 }, top = (g) => { g.computeBoundingBox(); return g.boundingBox.max.y; }, Hk = top(MASTER.plain.k), Y0 = 0.14;
   for (const t of Object.keys(share)) {
+    if (!MASTER.split[t]) continue;
     const s = (share[t] * Hk - Y0) / (top(MASTER.plain[t]) - Y0);
     for (const g of [MASTER.split[t]]) {
       const P = g.attributes.position, N = g.attributes.normal;
@@ -2648,42 +2836,79 @@ function radialTex(inner, outer, size = 256) {
 
 
 /* ------------------------------------------------------------------ Master Staunton collection
-   The sculpting code lives in #masterSrc and runs in a worker, so the page stays responsive while the
-   pieces are carved; boot() waits for it before the first board is shown. If workers can't load
+   The sculpting code lives in #masterSrc and runs in two workers (the knight on its own), so the page stays
+   responsive while the pieces are carved; boot() waits for it before the first board is shown. If workers can't load
    modules here, the same code runs in the page. */
 const MASTER = { plain: {}, split: {}, ready: false, source: '' };
 /* every 3D board uses the sculpted Master Staunton set; it is filled in when the sculpts finish building */
 const GEO_STD = MASTER.plain;
-function masterModule(tail) {
+function masterModule(tail, head = '') {
   const three = new URL('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js', location.href).href;
-  return URL.createObjectURL(new Blob([`import * as THREE from ${JSON.stringify(three)};\n${$('masterSrc').textContent}\n${tail}`], { type: 'text/javascript' }));
+  return URL.createObjectURL(new Blob([`import * as THREE from ${JSON.stringify(three)};\n${head}\n${$('masterSrc').textContent}\n${tail}`], { type: 'text/javascript' }));
 }
-function masterFromWorker() {
+/* the carved arrays for one piece -> an indexed geometry (with material groups) and a plain twin sharing it */
+function masterGeo(data) {
+  const split = {}, plain = {};
+  for (const [t, d] of Object.entries(data)) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.n, 3)); g.setIndex(new THREE.BufferAttribute(d.i, 1));
+    for (const [s, c, m] of d.groups) g.addGroup(s, c, m);
+    g.computeBoundingBox(); g.computeBoundingSphere(); split[t] = g;
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setIndex(g.index);
+    q.boundingBox = g.boundingBox; q.boundingSphere = g.boundingSphere; plain[t] = q;
+  }
+  return { split, plain };
+}
+function masterFromWorker(only) {
   return new Promise((ok, fail) => {
     let w;
     try {
       w = new Worker(masterModule(`const out = {}, tr = [];
-for (const t of Object.keys(MASTER.split)) { const g = MASTER.split[t], p = g.attributes.position.array, n = g.attributes.normal.array; out[t] = { p, n, groups: g.groups.map((x) => [x.start, x.count, x.materialIndex]) }; tr.push(p.buffer, n.buffer); }
-postMessage(out, tr);`), { type: 'module' });
+for (const t of ${JSON.stringify(only)}) { const g = MASTER.split[t], p = g.attributes.position.array, n = g.attributes.normal.array, i = g.index.array; out[t] = { p, n, i, groups: g.groups.map((x) => [x.start, x.count, x.materialIndex]) }; tr.push(p.buffer, n.buffer, i.buffer); }
+postMessage(out, tr);`, `globalThis.MASTER_ONLY = ${JSON.stringify(only)};`), { type: 'module' });
     } catch (err) { fail(err); return; }
     const timer = setTimeout(() => { w.terminate(); fail(new Error('timeout')); }, 25000);
     w.onerror = (err) => { clearTimeout(timer); w.terminate(); fail(err); };
-    w.onmessage = (e) => {
-      clearTimeout(timer); w.terminate();
-      const split = {}, plain = {};
-      for (const [t, d] of Object.entries(e.data)) {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.n, 3));
-        for (const [s, c, m] of d.groups) g.addGroup(s, c, m);
-        g.computeBoundingBox(); g.computeBoundingSphere(); split[t] = g;
-        const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal);
-        q.boundingBox = g.boundingBox; q.boundingSphere = g.boundingSphere; plain[t] = q;
-      }
-      ok({ split, plain });
-    };
+    w.onmessage = (e) => { clearTimeout(timer); w.terminate(); ok(e.data); };
   });
 }
-const masterReady = masterFromWorker().then((m) => [m, 'worker'])
+/* the knight takes about as long to carve as all the other pieces together, so it gets a worker of its own */
+const masterFromWorkers = () => Promise.all([['n'], ['p', 'b', 'r', 'q', 'k']].map(masterFromWorker)).then(([a, b]) => ({ ...a, ...b }));
+/* The carved set is kept on this device after the first build, keyed by the sculpting code itself, so later
+   visits skip the carving. Any change to #masterSrc gives a new key, builds fresh and replaces the old copy.
+   No storage (private browsing, an old browser) just means building every time, as before. */
+const MASTER_CACHE = 'chess-pieces', masterKey = (() => {
+  const s = $('masterSrc').textContent + '|three@0.170.0|v1'; let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return '/__pieces/' + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16) + '.bin';
+})();
+async function masterFromCache() {
+  try {
+    if (!self.caches) return null;
+    const hit = await (await caches.open(MASTER_CACHE)).match(masterKey); if (!hit) return null;
+    const buf = await hit.arrayBuffer(), dv = new DataView(buf), hl = dv.getUint32(0, true);
+    const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let o = 4 + Math.ceil(hl / 4) * 4;
+    const take = (T, n) => { const bytes = n * T.BYTES_PER_ELEMENT; if (o + bytes > buf.byteLength) throw new Error('short'); const a = new T(buf, o, n); o += Math.ceil(bytes / 4) * 4; return a; };
+    const out = {};
+    for (const x of head.pieces) out[x.t] = { p: take(Float32Array, x.np), n: take(Float32Array, x.np), i: take(x.i32 ? Uint32Array : Uint16Array, x.ni), groups: x.groups };
+    return ['p', 'n', 'b', 'r', 'q', 'k'].every((t) => out[t]) ? out : null;
+  } catch { return null; }
+}
+function masterToCache(data) {
+  try {
+    if (!self.caches) return;
+    const pieces = Object.entries(data).map(([t, d]) => ({ t, np: d.p.length, ni: d.i.length, i32: d.i instanceof Uint32Array, groups: d.groups }));
+    const head = new TextEncoder().encode(JSON.stringify({ pieces })), pad = (n) => Math.ceil(n / 4) * 4;
+    let size = 4 + pad(head.length); for (const d of Object.values(data)) size += pad(d.p.byteLength) + pad(d.n.byteLength) + pad(d.i.byteLength);
+    const buf = new ArrayBuffer(size), u8 = new Uint8Array(buf); new DataView(buf).setUint32(0, head.length, true); u8.set(head, 4);
+    let o = 4 + pad(head.length);
+    for (const x of pieces) for (const a of [data[x.t].p, data[x.t].n, data[x.t].i]) { u8.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), o); o += pad(a.byteLength); }
+    caches.open(MASTER_CACHE).then(async (c) => { for (const k of await c.keys()) await c.delete(k); await c.put(masterKey, new Response(buf, { headers: { 'content-type': 'application/octet-stream' } })); }).catch(() => {});
+  } catch { /* storage is optional */ }
+}
+const masterReady = masterFromCache()
+  .then((d) => (d ? [masterGeo(d), 'cache'] : masterFromWorkers().then((w) => { setTimeout(() => masterToCache(w), 1500); return [masterGeo(w), 'worker']; })))
   .catch(() => import(masterModule('export default MASTER;')).then((m) => [m.default, 'page']))
   .then(([m, how]) => { for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) { MASTER.split[t] = m.split[t]; MASTER.plain[t] = m.plain[t]; } MASTER.ready = true; MASTER.source = how; })
   .catch(() => { MASTER.source = 'failed'; });
