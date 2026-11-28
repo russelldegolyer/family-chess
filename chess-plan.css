@@ -29,12 +29,12 @@
 .good .pl-verdict { background: rgba(48,209,88,.16); color: #30d158; }
 .bad .pl-verdict { background: rgba(255,69,58,.16); color: #ff6961; }
 .pl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pl-tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(10,132,255,.16); color: #64a8ff; }
+.pl-tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(var(--accent-rgb),.16); color: var(--accent-hi); }
 .pl-tag.warn { background: rgba(255,159,10,.15); color: #ffb340; }
 .pl-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 0; }
 .pl-dl dt { color: #8e8e93; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px; }
 .pl-dl dd { margin: 0; font-size: 14px; color: #e5e5ea; }
-.pl-link { margin-top: 8px; padding: 0; border: 0; background: none; color: #0a84ff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pl-link { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--accent-lt); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pl-more { margin-top: 4px; padding: 12px 14px; border-radius: 16px; background: #2c2c2e; }
 .pl-more ul { margin: 6px 0 0; padding: 0; list-style: none; }
 .pl-more li { padding: 7px 0; font-size: 14px; color: #d1d1d6; border-top: 1px solid rgba(255,255,255,.06); }

@@ -65,7 +65,7 @@
     .cgGameText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
     .cgGameText b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .cgGameText span{color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .cgGameCopy{flex:none;min-height:30px;padding:0 10px;border:0;border-radius:999px;color:#0a84ff;font:600 12px inherit;cursor:pointer}
+    .cgGameCopy{flex:none;min-height:30px;padding:0 10px;border:0;border-radius:999px;color:var(--accent-lt);font:600 12px inherit;cursor:pointer}
     .cgChevron{flex:none;color:#636366;font-size:18px}
     .cgAcc{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:4px}
     .cgAcc b{font:700 16px/1 inherit;color:#f2f2f7;font-variant-numeric:tabular-nums}
@@ -96,18 +96,18 @@
     .cgX{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#2c2c2e;color:#aeaeb2;cursor:pointer}
     .cgSection{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 8px;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:#8e8e93;text-transform:uppercase;letter-spacing:.04em}
     .cgSection .cgLiveCount{text-transform:none;letter-spacing:0}
-    .cgLink{border:0;background:none;color:#0a84ff;font:500 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:4px 0;cursor:pointer;text-transform:none;letter-spacing:0}
+    .cgLink{border:0;background:none;color:var(--accent-lt);font:500 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:4px 0;cursor:pointer;text-transform:none;letter-spacing:0}
     .cgQuick{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 0}
     .cgQuick button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:14px;background:#2c2c2e;color:#f2f2f7;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
     .cgCancelInvite{align-self:center;color:#ff6961;font-size:15px}
     .cgGameCopy.cgGameCancel{color:#ff6961}
-    .cgQuick button.cgSmallLink:not([hidden]){background:none;color:#0a84ff;font-weight:500}
-    .cgMore{display:block;width:100%;padding:9px;border:0;background:none;color:#0a84ff;font:500 13px/1 -apple-system,sans-serif;cursor:pointer}
+    .cgQuick button.cgSmallLink:not([hidden]){background:none;color:var(--accent-lt);font-weight:500}
+    .cgMore{display:block;width:100%;padding:9px;border:0;background:none;color:var(--accent-lt);font:500 13px/1 -apple-system,sans-serif;cursor:pointer}
     .cgCreatedLink{margin:10px 0 0;padding:14px;border:0;border-radius:16px;background:#2c2c2e;gap:10px}
     .cgCreatedHead{display:flex;flex-direction:column;gap:3px}
     .cgCreatedLink a{font-size:12px;color:#8e8e93;text-decoration:none}
     .cgCreatedLink .cgButton{min-height:42px;border:0;border-radius:12px;background:#3a3a3c}
-    .cgCreatedLink .cgButton.primary{background:#0a84ff;color:#fff;width:auto}
+    .cgCreatedLink .cgButton.primary{background:var(--accent);color:#fff;width:auto}
     .cgNotifyRow .cgInput{min-height:42px;border:0;border-radius:12px;background:#3a3a3c}
     #cgMessage{min-height:0;margin:8px 4px 0;color:#8e8e93}
     #cgMessage:empty{display:none}
@@ -129,9 +129,9 @@
     /* ---- polish pass: one surface colour, quieter controls, clearer game state ---- */
     .cgNameTop .cgLabel{margin:0 4px 8px;color:#8e8e93;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;text-transform:uppercase;letter-spacing:.04em}
     .cgNameTop .cgRow{gap:0;padding:4px 4px 4px 0;border-radius:14px;background:#2c2c2e;transition:box-shadow .15s}
-    .cgNameTop .cgRow:focus-within{box-shadow:0 0 0 2px rgba(10,132,255,.55)}
+    .cgNameTop .cgRow:focus-within{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
     .cgNameTop .cgInput{border:0;background:none;min-height:46px;padding:0 14px;font-weight:600;outline:none}
-    .cgNameTop .cgSave{min-height:38px;padding:0 16px;border:0;border-radius:11px;background:#0a84ff;color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .15s,background .15s}
+    .cgNameTop .cgSave{min-height:38px;padding:0 16px;border:0;border-radius:11px;background:var(--accent);color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .15s,background .15s}
     .cgNameTop .cgSave:disabled{background:transparent;color:#636366;opacity:1}
     .cgSection .cgLink{font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;text-transform:none;letter-spacing:0}
     #cgGames{background:#2c2c2e;border-radius:14px}
@@ -140,15 +140,15 @@
     .cgGame+.cgGame{box-shadow:inset 54px .5px 0 -54px #2c2c2e, inset 0 .5px 0 #3a3a3c}
     .cgGame:active{background:#323235}
     .cgBadge{width:36px;height:36px;border-radius:11px;font-size:10px!important;letter-spacing:.04em}
-    .cgBadge.live{background:rgba(10,132,255,.18);color:#64a8ff}
-    .cgBadge.live.yours{background:#0a84ff;color:#fff}
-    .cgBadge.wait{background:rgba(255,159,10,.16);color:#ffb340}
+    .cgBadge.live{background:rgba(var(--accent-rgb),.18);color:var(--accent-hi)}
+    .cgBadge.live.yours{background:var(--accent);color:#fff}
+    .cgBadge.wait{background:#2c2c2e;color:#aeaeb2}
     .cgGameText b{font-size:16px}
     .cgGameText span{font-size:13px}
     .cgGameState{font-style:normal;color:#aeaeb2}
-    .cgGameState.yours{color:#30d158;font-weight:600}
+    .cgGameState.yours{color:var(--accent-hi);font-weight:600}
     .cgGameCopy{background:#3a3a3c}
-    .cgIconBtn{display:grid;place-items:center;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;color:#0a84ff}
+    .cgIconBtn{display:grid;place-items:center;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;color:var(--accent-lt)}
     .cgIconBtn.cgGameCancel{color:#ff6961;background:rgba(255,69,58,.14)}
     .cgMatchesLink{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:10px 14px;min-height:56px;border:0;border-radius:14px;background:#2c2c2e;color:#f2f2f7;text-align:left;cursor:pointer;font:inherit}
     .cgMatchesLink:active{background:#323235}
@@ -208,7 +208,7 @@
       <div class="cgBlock">
         <div class="cgSection"><span>Your games</span><button class="cgLink" id="cgRefresh" type="button">Refresh</button></div>
         <div id="cgGames" class="cgMuted">No games in progress.</div>
-        <button class="cgMatchesLink" id="cgMatchesLink" type="button"><span class="cgRowIco" aria-hidden="true">🏆</span><span class="cgRowText"><b>Record &amp; past matches</b><small>In Challenges → Matches</small></span><span class="cgChevron" aria-hidden="true">›</span></button>
+        <button class="cgMatchesLink" id="cgMatchesLink" type="button"><span class="cgRowIco" aria-hidden="true">🏆</span><span class="cgRowText"><b>Record &amp; past matches</b><small>In Training → Matches</small></span><span class="cgChevron" aria-hidden="true">›</span></button>
       </div>
       <details class="cgSettings" id="cgSettings">
         <summary>Settings<span class="cgSettingsName" id="cgNameValue" hidden>Loading…</span></summary>

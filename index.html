@@ -50,16 +50,16 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=17"></script>
-<script defer src="./chess-online.js?v=35"></script>
+<script defer src="./chess-online.js?v=36"></script>
 <script defer src="./chess-chat.js?v=11"></script>
 <script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
 <script defer src="./chess-review-analysis.js?v=6"></script>
-<link rel="stylesheet" href="./chess-social.css?v=8">
+<link rel="stylesheet" href="./chess-social.css?v=9">
 <script defer src="./chess-social.js?v=31"></script>
-<link rel="stylesheet" href="./chess-training.css?v=45">
-<link rel="stylesheet" href="./chess-plan.css?v=3">
-<link rel="stylesheet" href="./chess-stats.css?v=5">
+<link rel="stylesheet" href="./chess-training.css?v=46">
+<link rel="stylesheet" href="./chess-plan.css?v=4">
+<link rel="stylesheet" href="./chess-stats.css?v=6">
 <script defer src="./chess-stats.js?v=8"></script>
 <script defer src="./chess-plan.js?v=5"></script>
 <script defer src="./chess-training.js?v=55"></script>
@@ -544,7 +544,7 @@ body.compact .bottom-bar { right: calc(var(--gr) + 56px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
-:root { color-scheme: dark; --silver: #cfd3d9; --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --gt: max(16px, env(safe-area-inset-top, 0px)); --gb: max(16px, env(safe-area-inset-bottom, 0px)); --panel-w: clamp(366px, 28vw, 420px); --area-r: 0px; --bg: #000; --ink: #fff; --ink-2: rgba(235, 235, 245, 0.64); --ink-3: rgba(235, 235, 245, 0.38); --acc: #0a84ff; --acc-tint: rgba(10, 132, 255, 0.18); --gold: #0a84ff; --gold-hi: #fff; --line: rgba(84, 84, 88, 0.42); --line-2: rgba(84, 84, 88, 0.6); --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.16); --mat: rgba(30, 30, 32, 0.72); --mat-thick: rgba(28, 28, 30, 0.9); --glass: var(--mat); --glass-2: var(--mat-thick); --gold-bubble: #0a84ff; --gold-line: transparent; --grey-bubble: #3a3a3c; --grey-line: transparent; --live: #30d158; --warn: #ff453a; --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --blur: saturate(180%) blur(28px); }
+:root { color-scheme: dark; --silver: #cfd3d9; --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --gt: max(16px, env(safe-area-inset-top, 0px)); --gb: max(16px, env(safe-area-inset-bottom, 0px)); --panel-w: clamp(366px, 28vw, 420px); --area-r: 0px; --bg: #000; --ink: #fff; --ink-2: rgba(235, 235, 245, 0.64); --ink-3: rgba(235, 235, 245, 0.38); --acc: var(--accent); --acc-tint: rgba(var(--accent-rgb),0.18); --gold: var(--accent-lt); --gold-hi: #fff; --line: rgba(84, 84, 88, 0.42); --line-2: rgba(84, 84, 88, 0.6); --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.16); --mat: rgba(30, 30, 32, 0.72); --mat-thick: rgba(28, 28, 30, 0.9); --glass: var(--mat); --glass-2: var(--mat-thick); --gold-bubble: var(--accent-lt); --gold-line: transparent; --grey-bubble: #3a3a3c; --grey-line: transparent; --live: #30d158; --warn: #ff453a; --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; --blur: saturate(180%) blur(28px); }
 body { font: 400 17px/1.35 var(--body); letter-spacing: -0.01em; }
 button { -webkit-tap-highlight-color: transparent; }
 #ui button { transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease; }
@@ -563,7 +563,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .ctl, .icon-btn.round { border: 0; background: var(--mat); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ink); font: 500 15px/1 var(--body); border-radius: 999px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .ctl:hover:not(:disabled) { background: rgba(58, 58, 60, 0.8); }
 body.compact .bottom-bar .ctl, body.compact .bottom-bar .icon-btn.round { border: 0; border-radius: 50%; }
-.fab, .exit-focus { border: 0; background: var(--acc); color: #fff; box-shadow: 0 8px 22px rgba(10, 132, 255, 0.35); }
+.fab, .exit-focus { border: 0; background: var(--acc); color: #fff; box-shadow: 0 8px 22px rgba(var(--accent-rgb),0.35); }
 .badge { background: #ff453a; color: #fff; font-family: var(--body); }
 
 /* modal cards = iOS sheets */
@@ -596,7 +596,7 @@ body.compact .bottom-bar .ctl, body.compact .bottom-bar .icon-btn.round { border
 /* fields */
  .chat-form input { border: 0; background: var(--fill); color: var(--ink); font: 400 17px var(--body); }
 .chat-form input { border-radius: 999px; height: 40px; padding: 0 16px; }
-.chat-form input:focus{ outline: none; box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.55); }
+.chat-form input:focus{ outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.55); }
 .send { width: 40px; height: 40px; background: var(--acc); color: #fff; }
 .send:disabled { filter: grayscale(0.7) brightness(0.7); background: var(--fill); color: var(--ink-3); }
 .chat-form { gap: 8px; padding: 8px 12px 10px; border-top: 0.5px solid var(--line-2); align-items: center; }
@@ -654,7 +654,7 @@ body.compact .bottom-bar .ctl:hover:not(:disabled) { background: var(--fill-2); 
 .review-dock .review-stepper .icon-btn:disabled{opacity:.3;cursor:default}
 .review-dock .review-play-button{flex:1.8 1 0;min-width:74px!important;
   height:42px;min-height:42px;border-radius:12px;padding:0 7px;
-  background:#0a84ff;color:#fff;font:700 14px/1 var(--body)}
+  background:var(--accent);color:#fff;font:700 14px/1 var(--body)}
 .review-dock .review-exit-button{flex:1 1 0!important;min-width:0;
   margin:0;height:42px;min-height:42px;padding:0 5px;border-radius:12px;
   color:#e1e1e5;background:#35353a;font:600 12px/1 var(--body)}
@@ -1189,12 +1189,12 @@ body.compact.chat2d:not(.landscape) .chat-list>.chat-empty-state { background: r
 #endCard .ec-acc-tip em { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-weight: 600; color: #ffb340; }
 #endCard .ec-acc-tip:active { filter: brightness(1.2); }
 #endCard .ec-plan { width: 100%; margin: -4px 0 14px; }
-#endCard .ec-plan-btn { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(10,132,255,.13); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-#endCard .ec-plan-btn span { grid-column: 1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64a8ff; }
+#endCard .ec-plan-btn { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(var(--accent-rgb),.13); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#endCard .ec-plan-btn span { grid-column: 1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-hi); }
 #endCard .ec-plan-btn b { grid-column: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #endCard .ec-plan-btn small { grid-column: 1; min-width: 0; font-size: 12px; color: rgba(235,235,245,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #endCard .ec-plan-btn small:empty { display: none; }
-#endCard .ec-plan-btn em { grid-column: 2; grid-row: 1 / span 3; font-style: normal; font-weight: 600; color: #64a8ff; }
+#endCard .ec-plan-btn em { grid-column: 2; grid-row: 1 / span 3; font-style: normal; font-weight: 600; color: var(--accent-hi); }
 #endCard .ec-plan-btn:active { filter: brightness(1.2); }
 #endCard .ec-acc-fix { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: rgba(var(--accent-rgb),.12);
   box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.3); color: #f2f2f7; font: 600 13px/1.25 var(--body); text-align: left; cursor: pointer; }
@@ -1288,8 +1288,8 @@ body.col-open .train-top, body.col-open #accountControl, body.col-open #btnTrain
 #collection .g3d .tile-name { padding: 22px 12px 10px; font: 650 16px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: linear-gradient(transparent, rgba(0,0,0,.78)); }
 #collection .g3d .tile-sub { bottom: 11px; right: 10px; font-size: 11px; color: #c7c7cc; }
 #collection .tile.chosen { box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
-#collection .tile.equipped { box-shadow: inset 0 0 0 2.5px #0a84ff, 0 6px 18px rgba(10,132,255,.25); }
-#collection .tile .eq { top: 7px; right: 7px; padding: 3px 7px; border-radius: 999px; background: #0a84ff; color: #fff; font: 700 10px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em; }
+#collection .tile.equipped { box-shadow: inset 0 0 0 2.5px var(--accent-lt), 0 6px 18px rgba(var(--accent-rgb),.25); }
+#collection .tile .eq { top: 7px; right: 7px; padding: 3px 7px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 10px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em; }
 #collection .g2d .tile .eq { top: 5px; right: 5px; padding: 2px 6px; font-size: 9px; }
 #collection .custom2d { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding: 10px; }
 #collection .custom2d .color-row { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0; padding: 0; font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #c7c7cc; }
@@ -1299,7 +1299,7 @@ body.col-open .train-top, body.col-open #accountControl, body.col-open #btnTrain
 
 /* bookmark fills once this position is saved; empties again after the next move */
 #btnSave.is-saved svg path, #btnChatSave.is-saved svg path { fill: currentColor; }
-#btnSave.is-saved, #btnChatSave.is-saved { color: #64d2ff; }
+#btnSave.is-saved, #btnChatSave.is-saved { color: var(--accent-hi); }
 
 .card.stack .end-actions { flex-direction: column; align-items: stretch; gap: 8px; }
 .card.stack .end-actions button { width: 100%; margin: 0; }

@@ -8,7 +8,7 @@
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .st-loading { padding: 80px 20px; text-align: center; color: #8e8e93; }
 .st-head { display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
-.st-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: #0a84ff; font: 500 16px/1 inherit; padding: 6px 2px; cursor: pointer; }
+.st-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--accent-lt); font: 500 16px/1 inherit; padding: 6px 2px; cursor: pointer; }
 .st-title h2 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
 .st-title span { color: #8e8e93; font-size: 13px; }
 .st-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #1b1b1e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
@@ -58,10 +58,10 @@
 .st-qrow.best i { background: #30d158; } .st-qrow.good i { background: #64d2ff; } .st-qrow.inaccuracy i { background: #ffd60a; } .st-qrow.mistake i { background: #ff9f0a; } .st-qrow.blunder i { background: #ff453a; }
 .st-worst { width: 100%; font-size: 13px; color: #ff9f0a; }
 .st-level { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: none; color: #f2f2f7; font: inherit; cursor: pointer; }
-.st-level.on { background: rgba(10,132,255,.14); }
+.st-level.on { background: rgba(var(--accent-rgb),.14); }
 .st-lvnum { width: 26px; height: 26px; border-radius: 8px; background: #2a2a2e; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .st-level b { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
 .st-level .st-wdl { height: 7px; }
 .st-level { padding: 5px 4px; }
-.st-alllv { align-self: flex-start; border: 0; background: rgba(10,132,255,.14); color: #64b5ff; border-radius: 999px; padding: 6px 12px; font: 600 13px/1 inherit; cursor: pointer; }
+.st-alllv { align-self: flex-start; border: 0; background: rgba(var(--accent-rgb),.14); color: var(--accent-hi); border-radius: 999px; padding: 6px 12px; font: 600 13px/1 inherit; cursor: pointer; }
 

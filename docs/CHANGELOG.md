@@ -26,6 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Blue buttons, links and highlights across the app now use your piece color; the Play online sheet got a polish pass (matching card surfaces, glossy buttons, neutral Waiting badge, "In Training → Matches").
 - Friend avatars now show each friend's chosen piece color (light gray if they haven't picked one).
 
 ## 2026-11-28 — Your color everywhere, Training and Friends, walkthrough fixes (deployed 12:25 PM)

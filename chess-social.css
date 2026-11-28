@@ -41,7 +41,7 @@
 .cgSocialAvatar{width:36px;height:36px;font-size:13px}
 .cgSocialName{font-size:16px;font-weight:600}
 .cgSocialMeta{font-size:12px;color:#8e8e93}
-.cgSocialAction{padding:9px 14px;border-radius:999px;background:#0a84ff;color:#fff;font-size:14px;font-weight:600}
+.cgSocialAction{padding:9px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
 .cgSocialAction.alt{background:#3a3a3c;color:#f2f2f7}
 .cgSocialEmpty{border:0;background:none;color:#8e8e93}
 .cgSocialNotice{margin:8px 4px 0;color:#8e8e93}
@@ -49,11 +49,11 @@
 .cgSocialMeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cgEye{display:grid;place-items:center;width:36px;height:36px;padding:0!important}
 
-.cgSocialAction.sent,.cgSocialAction.sent:disabled{background:#30d158;color:#04210d;opacity:1;font-variant-numeric:tabular-nums}
+.cgSocialAction.sent,.cgSocialAction.sent:disabled{background:rgba(var(--accent-rgb),.2);color:var(--accent-hi);opacity:1;font-variant-numeric:tabular-nums}
 /* friends */
 .cgPlayersHead { display: flex; align-items: center; gap: 8px; }
 .cgPlayersHead > span { flex: 1; }
-.cgEditFriends { border: 0; background: none; color: #0a84ff; font: 600 13px/1 inherit; padding: 4px 2px; cursor: pointer; }
+.cgEditFriends { border: 0; background: none; color: var(--accent-lt); font: 600 13px/1 inherit; padding: 4px 2px; cursor: pointer; }
 .cgSocialAction.cgRemove { background: rgba(255,59,48,.16); color: #ff6961; }
 .cgFriendReqs { margin-top: 8px; }
 .cgReqRow .cgSocialMeta { color: #ffd60a; }
@@ -64,10 +64,10 @@
 .cgAddForm { flex: 1; min-width: 0; display: flex; gap: 6px; border-radius: 14px; }
 .cgAddForm input { flex: 1; min-width: 0; border: 0; background: none; color: #f2f2f7; font: 600 16px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 0 8px; outline: none; }
 .cgAddForm input::placeholder { font-family: -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0; text-transform: none; color: #6e6e73; font-weight: 500; }
-.cgAddForm button { flex: none; border: 0; background: #0a84ff; color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
+.cgAddForm button { flex: none; border: 0; background: var(--accent); color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
 /* polish pass: tinted avatars, matching surfaces for the friend-code row */
 .cgSocialAvatar{background:#8e8e93;color:#fff;font-weight:700}
-.cgInGame{font-weight:600;color:#30d158}
+.cgInGame{font-weight:600;color:var(--accent-hi)}
 .cgFriendAdd{gap:10px;margin-top:10px}
 .cgMyCode,.cgAddForm{min-height:58px;background:#2c2c2e;box-shadow:none}
 .cgMyCode{padding:9px 14px;gap:4px}
@@ -75,7 +75,16 @@
  background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8' y='8' width='12' height='12' rx='2.5' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat;
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8' y='8' width='12' height='12' rx='2.5' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
 .cgAddForm{padding:6px}
-.cgAddForm:focus-within{box-shadow:0 0 0 2px rgba(10,132,255,.55)}
+.cgAddForm:focus-within{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
 .cgAddForm button{border-radius:11px;padding:0 16px}
 .cgEditFriends{font-size:13px;font-weight:600}
 
+
+/* Play online polish: one surface style for every card, your color for actions, neutrals for everything else */
+body #cgPlayerList,body #cgGames,body .cgMyCode,body .cgAddForm,body .cgMatchesLink,body .cgSettings,body .cgNameTop .cgRow{background:linear-gradient(180deg,#242427,#1d1d1f);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.28)}
+body .cgAddForm:focus-within,body .cgNameTop .cgRow:focus-within{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.07),0 0 0 2px rgba(var(--accent-rgb),.55)}
+body .cgSocialAvatar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.3)}
+body .cgSocialAction:not(.alt):not(.sent),body .cgAddForm button{background:linear-gradient(180deg,var(--accent),var(--accent-dk));box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body .cgSocialAction{min-width:76px;padding:8px 14px;font-weight:650}
+body .cgAddForm button{border-radius:10px;padding:0 18px}
+body .cgSocialAction:active,body .cgAddForm button:active,body .cgMatchesLink:active{transform:scale(.97)}
