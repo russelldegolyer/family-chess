@@ -46,7 +46,7 @@
     v: 1, updated: 0,
     puzzle: { rating: 1200, peak: 1200, attempted: 0, solved: 0, clean: 0, failed: 0, streak: 0, best: 0, hints: 0, cats: {}, history: [] },
     settings: { level: 'adaptive', cat: 'mixed', mode: 'practice' },
-    courseV: 1, course: { b: {} }, lessons: {}, challenges: {}, path: {}, daily: { day: '', done: false, streak: 0, best: 0, last: '' },
+    courseV: 2, course: { b: {} }, lessons: {}, challenges: {}, path: {}, daily: { day: '', done: false, streak: 0, best: 0, last: '' },
     /* review: misses that come back (1, 3, 7 days); drills: threat + blunder counters; speed: best rounds;
        games: compact plan reads of your recent games (style profile); seen: puzzle ids used by drills */
     review: [], drills: { threat: { a: 0, s: 0, streak: 0, best: 0 }, blunder: { a: 0, s: 0, streak: 0, best: 0 } }, speed: {}, games: [], seen: [],
@@ -55,9 +55,11 @@
   const key = () => 'chess.training.' + uid;
   /* chapter progress used to be saved as "practise"; carry it over to "practice" */
   function migrate() {
-    /* the 30-day course starts everyone at day 1: lesson, challenge and chapter progress resets once (D-43). Not saved
+    /* the course starts everyone at day 1: lesson, challenge and chapter progress resets once (D-43). Not saved
        here — a newer profile from the server (already on the course) must still win when it loads. */
     if ((P.courseV || 0) < 1) { P.lessons = {}; P.challenges = {}; P.path = {}; P.course = { b: {} }; P.courseV = 1; }
+    /* the course became 21 days (D-44): its day-by-day ticks restart, but finished chapters, lessons and challenges carry over */
+    if (P.courseV < 2) { P.course = { b: {} }; P.courseV = 2; }
     for (const st of Object.values(P.path || {})) if (st && st.practise != null) { st.practice = Math.max(st.practice || 0, st.practise); delete st.practise; } if (P.settings?.mode === 'practise') P.settings.mode = 'practice'; }
   function loadLocal() { try { const v = JSON.parse(localStorage.getItem(key()) || 'null'); if (v && v.v === 1) P = { ...fresh(), ...v, puzzle: { ...fresh().puzzle, ...v.puzzle }, settings: { ...fresh().settings, ...v.settings } }; else P = fresh(); } catch { P = fresh(); } migrate(); }
   let saveTimer = 0, remoteOk = true;
@@ -1940,42 +1942,43 @@
     return CHAPTERS.find((ch) => chapterOpen(ch, cd) && !chapterDone(ch)) || null;
   };
 
-  /* ------------------------------------------------------------------ 30-day course (D-43)
+  /* ------------------------------------------------------------------ 21-day course (D-43, D-44)
      One locked course for every account. Each day teaches one topic: a morning session to learn it (about 2 hours)
      and an evening session to make it stick (about 2 hours). A day opens when the day before is finished; chapters,
      Academy lessons and endgame challenges open on the day the course reaches them, and everything else once it's done. */
+  /* 21 days. 'a+b' days pair two chapters that belong together: the morning teaches the first, the evening the second */
   const UNITS = [
-    { title: 'Foundations', days: ['c1', 'c2', 'd1', 'o1', 'test'] },
-    { title: 'First tactics', days: ['c3', 'c5', 'c9', 'd3', 'test'] },
-    { title: 'Checkmates', days: ['c4', 'c7', 'c6', 'd2', 'c8', 'test'] },
-    { title: 'Openings and attack', days: ['o2', 'o3', 'm1', 'd4', 'test'] },
-    { title: 'Combinations', days: ['c10', 'c13', 'c15', 'test'] },
-    { title: 'Endgames', days: ['c11', 'c12', 'e1', 'c14', 'final'] },
+    { title: 'Foundations', days: ['c1', 'c2+d1', 'o1', 'test'] },
+    { title: 'First tactics', days: ['c3', 'c5+d3', 'c9', 'c10', 'test'] },
+    { title: 'Checkmates', days: ['c4+c7', 'c6+d2', 'c8', 'test'] },
+    { title: 'Attack and combinations', days: ['o2+o3', 'm1+d4', 'c13', 'c15'] },
+    { title: 'Endgames', days: ['c11+c12', 'e1', 'c14', 'final'] },
   ];
-  const DAYS = []; UNITS.forEach((u, unit) => u.days.forEach((topic) => DAYS.push({ unit, topic })));
+  const DAYS = []; UNITS.forEach((u, unit) => u.days.forEach((t) => DAYS.push({ unit, topic: t.split('+')[0], topics: t.split('+') })));
+  const COURSE_LEN = DAYS.length;
   const TOPIC_THEME = { c1: 'mateIn1', c2: 'hangingPiece', d1: 'hangingPiece', o1: 'opening', c3: 'fork', c5: 'pin', c9: 'skewer', d3: 'fork', c4: 'mateIn1', c7: 'mateIn2',
     c6: 'backRankMate', d2: 'backRankMate', c8: 'mateIn2', o2: 'attackingF2F7', o3: 'trappedPiece', m1: 'kingsideAttack', d4: 'defensiveMove', c10: 'discoveredAttack',
     c13: 'deflection', c15: 'mateIn3', c11: 'pawnEndgame', c12: 'pawnEndgame', e1: 'rookEndgame', c14: 'defensiveMove' };
-  const TOPIC_DAY = {}; DAYS.forEach((D, i) => { if (!(D.topic in TOPIC_DAY)) TOPIC_DAY[D.topic] = i; });
+  const TOPIC_DAY = {}, TOPIC_ORDER = {}; DAYS.forEach((D, i) => D.topics.forEach((t, k) => { if (!(t in TOPIC_DAY)) { TOPIC_DAY[t] = i; TOPIC_ORDER[t] = i + k / 10; } }));
   /* chapters in course order (chapters outside the course go last) */
-  CHAPTERS.sort((a, b) => (TOPIC_DAY[a.id] ?? 99) - (TOPIC_DAY[b.id] ?? 99));
+  CHAPTERS.sort((a, b) => (TOPIC_ORDER[a.id] ?? 99) - (TOPIC_ORDER[b.id] ?? 99));
   /* the day an Academy lesson or endgame challenge opens: the day its chapter is taught */
   const LESSON_DAY = {}, CHALLENGE_DAY = {};
   for (const ch of CHAPTERS) {
     const d = TOPIC_DAY[ch.id]; if (d == null) continue;
     for (const k of STEPS) { if (ch[k].lesson && !(ch[k].lesson in LESSON_DAY)) LESSON_DAY[ch[k].lesson] = d; if (ch[k].challenge && !(ch[k].challenge in CHALLENGE_DAY)) CHALLENGE_DAY[ch[k].challenge] = d; }
   }
-  const themesThrough = (d) => [...new Set(DAYS.slice(0, d + 1).map((D) => TOPIC_THEME[D.topic]).filter(Boolean))];
+  const themesThrough = (d) => [...new Set(DAYS.slice(0, d + 1).flatMap((D) => D.topics.map((t) => TOPIC_THEME[t])).filter(Boolean))];
   const cstate = (id) => { const C = P.course || (P.course = { b: {} }); return C.b[id] || (C.b[id] = {}); };
   /* what each session holds: [{ id, kind, title, sub, min, ... }] */
   function dayPlan(d) {
-    const D = DAYS[d], ch = CHAPTERS.find((c) => c.id === D.topic), unit = D.unit;
+    const D = DAYS[d], ch = CHAPTERS.find((c) => c.id === D.topic), ch2 = D.topics[1] && CHAPTERS.find((c) => c.id === D.topics[1]), unit = D.unit;
     const lo = 600 + unit * 100, hi = 1300 + unit * 100, today = TOPIC_THEME[D.topic], past = themesThrough(d - 1), topicName = (NAME[today] || today || '').toLowerCase();
     const blk = (id, kind, title, sub, min, x = {}) => ({ id: 'd' + (d + 1) + id, kind, title, sub, min, lo, hi, ...x });
     const warm = blk('m1', 'review', 'Warm-up', d ? 'Your review cards, or 10 puzzles from earlier days' : '10 easy mate-in-one puzzles', 15, { n: 10, themes: d ? past : ['mateIn1'], lo: 400, hi: 1100 });
     const game = (id, after, sub) => blk(id, 'game', 'Play a full game', sub + ' It’s checked off when the game ends.', 35, { after: 'd' + (d + 1) + after });
     if (!ch) {
-      const pool = D.topic === 'final' ? themesThrough(d) : [...new Set(UNITS[unit].days.map((t) => TOPIC_THEME[t]).filter(Boolean))];
+      const pool = D.topic === 'final' ? themesThrough(d) : [...new Set(UNITS[unit].days.flatMap((t) => t.split('+').map((x) => TOPIC_THEME[x])).filter(Boolean))];
       const what = D.topic === 'final' ? 'everything in the course' : 'this unit';
       return {
         test: true, title: D.topic === 'final' ? 'Final test' : 'Unit test: ' + UNITS[unit].title,
@@ -1986,8 +1989,21 @@
           blk('e3', 'puzzles', 'Mixed puzzles', '25 from everything so far', 45, { n: 25, themes: themesThrough(d) }), game('e4', 'e3', 'A slow, careful game.')],
       };
     }
+    const steps = (c, p, mins) => [blk(p + 'l', 'step', 'Learn: ' + c.title, stepLabel(c, 'learn'), mins[0], { ch: c, step: 'learn' }),
+      blk(p + 'p', 'step', 'Practice: ' + c.title, stepLabel(c, 'practice'), mins[1], { ch: c, step: 'practice' }),
+      blk(p + 'v', 'step', 'Prove it: ' + c.title, stepLabel(c, 'prove'), mins[2], { ch: c, step: 'prove' })];
+    if (ch2) {   /* a paired day: one chapter each session */
+      return {
+        title: ch.title + ' + ' + ch2.title, ch, blurb: ch.blurb + ' Then: ' + ch2.blurb.charAt(0).toLowerCase() + ch2.blurb.slice(1),
+        morning: [warm, ...steps(ch, 'm', [20, 30, 20]), game('m5', 'mv', 'Look for today’s idea in a real game.')],
+        evening: [blk('e1', 'speed', 'Speed round', '5 quick ' + topicName + ' puzzles from this morning', 10, { theme: today, n: 1 }),
+          ...steps(ch2, 'e', [20, 30, 20]),
+          blk('e5', 'puzzles', 'Mixed review', '12 puzzles from today and earlier days', 25, { n: 12, themes: [...new Set([today, TOPIC_THEME[ch2.id], ...past].filter(Boolean))] }),
+          blk('e6', d % 2 ? 'blunder' : 'threat', d % 2 ? 'Blunder check' : 'Spot the threat', '6 positions', 15, { n: 6 })],
+      };
+    }
     return {
-      title: ch.title, ch,
+      title: ch.title, ch, blurb: ch.blurb,
       morning: [warm,
         blk('m2', 'step', 'Learn: ' + ch.title, stepLabel(ch, 'learn'), 20, { ch, step: 'learn' }),
         blk('m3', 'step', 'Practice', stepLabel(ch, 'practice'), 30, { ch, step: 'practice' }),
@@ -2014,7 +2030,7 @@
   const chapterOpen = (ch, cd = courseDay()) => (TOPIC_DAY[ch.id] == null ? cd >= DAYS.length : TOPIC_DAY[ch.id] <= cd);
   const lessonOpen = (id, cd = courseDay()) => (LESSON_DAY[id] == null ? cd >= DAYS.length : LESSON_DAY[id] <= cd);
   const challengeOpen = (id, cd = courseDay()) => (CHALLENGE_DAY[id] == null ? cd >= DAYS.length : CHALLENGE_DAY[id] <= cd);
-  const opensOn = (day) => (day == null ? 'Opens after the 30-day course' : 'Opens on day ' + (day + 1) + ' of the course');
+  const opensOn = (day) => (day == null ? 'Opens after the ' + COURSE_LEN + '-day course' : 'Opens on day ' + (day + 1) + ' of the course');
 
   /* the block being worked on: puzzles, drills and speed rounds finished while it's active count toward it */
   let ACTIVE = null;
@@ -2057,9 +2073,9 @@
   function courseCard() {
     const cd = courseDay();
     const c = btn('', 'tr-path-card tr-course-card', () => openCourse());
-    c.innerHTML = '<span class="tr-path-top"><span>30-day course</span><em></em></span><b></b><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
+    c.innerHTML = '<span class="tr-path-top"><span>' + COURSE_LEN + '-day course</span><em></em></span><b></b><span class="tr-path-sub"></span><span class="tr-path-bar"><i></i></span>';
     if (cd >= DAYS.length) {
-      c.querySelector('em').textContent = '30 of 30 days'; c.querySelector('b').textContent = 'Course complete'; c.querySelector('.tr-path-sub').textContent = 'Everything is open. Keep sharp with the drills below.';
+      c.querySelector('em').textContent = COURSE_LEN + ' of ' + COURSE_LEN + ' days'; c.querySelector('b').textContent = 'Course complete'; c.querySelector('.tr-path-sub').textContent = 'Everything is open. Keep sharp with the drills below.';
       c.querySelector('.tr-path-bar i').style.width = '100%'; return c;
     }
     const pl = dayPlan(cd), morning = !sessionDone(pl.morning), list = morning ? pl.morning : pl.evening, nb = list.find((b) => !blockDone(b));
@@ -2074,13 +2090,13 @@
     session++; screen = 'course'; PATH = null; ACTIVE = null; RETURN = null; RV = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const cd = courseDay(), d = Math.min(view ?? cd, DAYS.length - 1), D = DAYS[d], pl = dayPlan(d);
-    hub.append(subHead('30-day course', openHub, 'Training'));
+    hub.append(subHead(COURSE_LEN + '-day course', openHub, 'Training'));
     hub.append(el('p', 'tr-note', cd >= DAYS.length ? 'Course complete — every chapter, lesson and challenge is open.' : 'One topic a day: learn it in the morning, make it stick in the evening. Finish a day to open the next one.'));
     /* today */
     const hero = el('div', 'tr-course-hero');
     const daysDone = Math.min(cd, DAYS.length);
     hero.append(el('span', 'tr-label', 'Day ' + (d + 1) + ' of ' + DAYS.length + ' · Unit ' + (D.unit + 1) + ': ' + UNITS[D.unit].title), el('b', '', pl.title),
-      el('span', 'tr-course-sub', d < cd ? 'Finished ✓' : d === cd ? (pl.test ? 'Show what you learned in this unit.' : pl.ch.blurb) : 'Locked'));
+      el('span', 'tr-course-sub', d < cd ? 'Finished ✓' : d === cd ? (pl.test ? (D.topic === 'final' ? 'Show what you learned in the whole course.' : 'Show what you learned in this unit.') : pl.blurb) : 'Locked'));
     const bar = el('span', 'tr-path-bar'); const bi = el('i'); bi.style.width = Math.round(daysDone / DAYS.length * 100) + '%'; bar.append(bi);
     hero.append(bar, el('span', 'tr-course-sub', daysDone + ' of ' + DAYS.length + ' days finished'));
     hub.append(hero);
@@ -2118,7 +2134,7 @@
       const grid = el('div', 'tr-course-days');
       DAYS.forEach((x, i) => {
         if (x.unit !== ui) return;
-        const ch = CHAPTERS.find((c) => c.id === x.topic), name = ch ? ch.title : x.topic === 'final' ? 'Final test' : 'Unit test';
+        const name = x.topic === 'final' ? 'Final test' : x.topic === 'test' ? 'Unit test' : x.topics.map((t) => CHAPTERS.find((c) => c.id === t)?.title).join(' + ');
         const st = i < cd ? 'done' : i === cd ? 'now' : 'locked';
         const b = btn('', 'tr-course-day ' + st + (i === d ? ' on' : ''), () => { if (st !== 'locked') openCourse(i); });
         b.innerHTML = '<small></small><b></b>';
@@ -2129,7 +2145,7 @@
       });
       map.append(grid);
     });
-    hub.append(el('div', 'tr-section', 'All 30 days'), map, btn('All chapters ›', 'tr-link', () => openPath()));
+    hub.append(el('div', 'tr-section', 'All ' + COURSE_LEN + ' days'), map, btn('All chapters ›', 'tr-link', () => openPath()));
     hub.hidden = false; hub.scrollTop = 0;
   }
   const fromGames = (ch) => { try { const f = styleFocus(); return !!(f && f.ch === ch); } catch { return false; } };
@@ -2240,7 +2256,7 @@
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const rec = recommended(), cd = courseDay();
-    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Every chapter in course order. Each one: learn the idea, practice it, then prove it. Chapters open as the 30-day course reaches them; 🛡 chapters train defense.'));
+    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Every chapter in course order. Each one: learn the idea, practice it, then prove it. Chapters open as the 21-day course reaches them; 🛡 chapters train defense.'));
     const seg = el('div', 'tr-seg tr-path-seg');
     for (const [v, label] of [['all', 'All'], ['openings', 'Openings'], ['tactics', 'Tactics'], ['mates', 'Mates'], ['endgames', 'Endings'], ['defense', 'Defense']])
       seg.append(btn(label, PATH_FILTER === v ? 'on' : '', () => { PATH_FILTER = v; openPath(); }));

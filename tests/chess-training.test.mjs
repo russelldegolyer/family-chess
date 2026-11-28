@@ -51,11 +51,12 @@ test('Your path: a kind filter, a goal on each chapter, and it follows your game
   assert.match(t, /if \(S\.N < 3\) return null;/);
 });
 
-test('30-day course: six units, locked days, morning and evening sessions, ticks from puzzles and drills', async () => {
+test('21-day course: five units, locked days, morning and evening sessions, ticks from puzzles and drills', async () => {
   const { readFileSync } = await import('node:fs');
   const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
   const units = [...t.matchAll(/\{ title: '[^']+', days: \[([^\]]+)\] \}/g)].map((m) => m[1].split(',').length);
-  assert.equal(units.reduce((a, b) => a + b, 0), 30);
+  assert.equal(units.reduce((a, b) => a + b, 0), 21);
+  assert.match(t, /if \(P\.courseV < 2\) \{ P\.course = \{ b: \{\} \}; P\.courseV = 2; \}/);
   assert.match(t, /function courseDay\(\) \{ for \(let d = 0; d < DAYS\.length; d\+\+\) if \(!dayDone\(d\)\) return d; return DAYS\.length; \}/);
   assert.match(t, /if \(!chapterOpen\(ch\)\) return openCourse\(\);/);
   assert.match(t, /if \(!lessonOpen\(l\.id\)\) return openCourse\(\);/);
@@ -72,7 +73,7 @@ test('course launch: lesson, challenge and chapter progress reset once; steps st
   const { readFileSync } = await import('node:fs');
   const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
   assert.match(t, /if \(\(P\.courseV \|\| 0\) < 1\) \{ P\.lessons = \{\}; P\.challenges = \{\}; P\.path = \{\}; P\.course = \{ b: \{\} \}; P\.courseV = 1; \}/);
-  assert.match(t, /courseV: 1, course: \{ b: \{\} \}, lessons: \{\}/);
+  assert.match(t, /courseV: 2, course: \{ b: \{\} \}, lessons: \{\}/);
   assert.match(t, /if \(b\.kind === 'step'\) return runStep\(b\.ch, b\.step, back\);/);
   assert.match(t, /const backName = \(\) => \(RETURN && RETURN\.label === 'Today' \? 'Back to today' : 'Back to chapter'\);/);
   assert.match(t, /g\.at > \(S\.base \|\| cstate\(b\.after\)\.at \|\| Infinity\)/);

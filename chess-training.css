@@ -634,7 +634,7 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-path-seg .tr-btn { flex: 1 1 0; padding: 0 4px; font-size: 12.5px; }
 .tr-chap-goal { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--tr-bg); display: flex; flex-direction: column; gap: 6px; }
 .tr-chap-goal p { margin: 0; font-size: 15px; line-height: 1.45; color: #d1d1d6; }
-/* 30-day course */
+/* 21-day course */
 .tr-course-hero { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 14px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(229,48,42,.22), rgba(229,48,42,.06) 60%), var(--tr-bg); border: 1px solid rgba(229,48,42,.25); }
 .tr-course-hero b { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
 .tr-course-sub { font-size: 13px; color: var(--tr-dim); }
