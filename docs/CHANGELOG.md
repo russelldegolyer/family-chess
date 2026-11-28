@@ -22,6 +22,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+**Fixed**
+- Spot the threat: finding the threat now shows a green success card instead of the yellow hint card.
+
 ## 2026-11-27 — 21-day course, defense days (deployed 9:04 PM)
 
 **Changed**

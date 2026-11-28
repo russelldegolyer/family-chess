@@ -2676,7 +2676,7 @@
     const from = TD.threat.slice(0, 2), to = TD.threat.slice(2, 4), san = sanOf(TD.before, TD.threat);
     TD.idea = moveIdea(TD.before, TD.threat, themesList(TD.p.themes).concat(TD.p.themes.split(' ')), TD.p.moves.slice(1));
     mark({ arrows: [[from, to, 'rgba(255,69,58,.9)']], rings: [to], legend: [['arrow red', 'Red arrow: the threat']] });
-    say(TD.msg, prefix + ' The threat is ' + san + ' — ' + TD.idea + ' Now stop it: play a move that defends.', 'idea');
+    say(TD.msg, prefix + ' The threat is ' + san + ' — ' + TD.idea + ' Now stop it: play a move that defends.', 'idea win');
     B().busy(false); const my = TD.my; B().onMove((uci) => void threatDefend(uci, my));
   }
   async function threatDefend(uci, my) {

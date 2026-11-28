@@ -653,3 +653,7 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-course-day.now { box-shadow: inset 0 0 0 1.5px var(--tr-good); }
 .tr-course-day.on { background: var(--tr-bg2); }
 .tr-course-day.locked { opacity: .4; cursor: default; }
+
+/* Spot the threat: finding the threat is a success, so its card is green (the bulb turns green too) */
+.tr-panel .tr-say.idea.win { background: rgba(48,209,88,.14); color: #a8f0bc; }
+.tr-panel .tr-say.idea.win.idea.idea.idea::before { background: #30d158; }
