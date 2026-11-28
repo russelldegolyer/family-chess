@@ -26,6 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Daily puzzle card lost its gold glow; it matches the other rows and Play uses your color.
 - Training home icons are now matching dark neutral tiles in your color, lined up in one column.
 - Training home fits on one phone screen: tighter spacing, "You" label removed, Your style now above More practice, shorter Daily puzzle line.
 - Course card on Training: dropped the "21-day course" label; the day now sits centered on the right, with cleaner spacing.
