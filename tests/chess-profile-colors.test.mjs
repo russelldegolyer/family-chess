@@ -25,7 +25,7 @@ function makeColors(storage){
   chromaOk:c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c),
   window:{dispatchEvent:e=>events.push(e.type)},
   CustomEvent:class {constructor(type,opts){this.type=type;this.detail=opts.detail;}},
-  applySideColors(){},updatePlates(){},draw2D(){}
+  applySideColors(){},updatePlates(){},draw2D(){},playerColors2D:()=>false
  };
  const api=vm.runInNewContext(fragment+
   "\n({activateChessColorProfile,clearChessColorProfile,myColor,setMyColor})",

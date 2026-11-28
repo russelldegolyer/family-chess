@@ -53,7 +53,8 @@ test('live game reads both seated players colors, including changes to their cur
  assert.match(html,/G\.colors=filteredColors/);
  assert.match(html,/if\(colorsChanged\)\{/);
  assert.match(html,/applySideColors\(true\)/);
- assert.match(html,/G\.onlineProvider==='supabase' \? sideColors\(\) : null/);
+ assert.match(html,/const shared=playerColors2D\(\) \? sideColors\(\) : null/);
+ assert.match(html,/const playerColors2D = \(\) => G\.onlineProvider === 'supabase' \|\| \(G\.mode === 'cpu' && !PG\.on\);/);
  assert.match(html,/setAccountColor\(hex\)/);
 });
 test('joining and leaving a private match updates the chat empty-state text',()=>{

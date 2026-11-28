@@ -126,6 +126,20 @@ body.tight .brand, body.compact .brand { display: none; }
 .pick-hexrow:focus-within { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.7); }
 .pick-hex { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: #f2f2f7; font: 600 17px/1 var(--body); letter-spacing: .06em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .pick-hex.bad { color: #ff6961; }
+.pick-hex:focus-visible { outline: none; }
+.pick-hash { flex: none; margin-right: -10px; color: #8e8e93; font: 600 17px/1 var(--body); }
+/* full color picker: the code and the brightness as rows of one quiet group, the gray shortcuts below */
+.pick-group { grid-column: 1 / -1; width: 100%; border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.pick-group .pick-hexrow { width: 100%; height: 54px; padding: 0 16px; gap: 12px; border-radius: 0; background: none; box-shadow: none; transition: background-color .15s; }
+.pick-group .pick-hexrow:focus-within { background: rgba(var(--accent-rgb), .1); box-shadow: none; }
+.pick-group .pick-swatch { width: 24px; height: 24px; }
+.pick-hexlabel { flex: 1; min-width: 0; text-align: left; color: #f2f2f7; font: 500 15px/1 var(--body); }
+.pick-group .pick-hex { flex: none; width: 6.4ch; text-align: left; }
+.pick-group .pick-row { padding: 15px 16px; border-radius: 0; background: none; box-shadow: inset 0 .5px 0 rgba(255,255,255,.09); font: 500 15px/1 var(--body); color: #f2f2f7; }
+.picker-card:not(.quick) .pick-neutrals { grid-column: 1 / -1; gap: 16px; padding: 2px 0; }
+.pick-neutrals .swatch { transition: transform .12s ease, box-shadow .15s; }
+.pick-neutrals .swatch:active { transform: scale(.92); }
+.pick-neutrals .swatch.on { border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 0 0 2px #19191c, 0 0 0 4px var(--accent-lt); }
 .pick-row { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; width: 100%; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); font: 500 14px/1 var(--body); color: #8e8e93; }
 .picker .set-warn { grid-column: 1 / -1; }
 @media (max-width: 520px) { .picker { grid-template-columns: 1fr; justify-items: center; } }
@@ -4136,7 +4150,7 @@ function setMyColor(hex) {
   rememberPieceColor('mine',normalized);
   if (PROG.ready) savePlayer((p)=>{p.color=normalized;});
   applySideColors(true);updatePlates();
-  if (G.onlineProvider==='supabase' && VIEW==='2d') draw2D(true);
+  if (playerColors2D() && VIEW==='2d') draw2D(true);
   if (changed) window.dispatchEvent(new CustomEvent(
     'familyChessPieceColorChanged',{detail:{color:normalized}}));
 }
@@ -4145,7 +4159,6 @@ function setMyColor(hex) {
    on this screen (practice, the side chooser, the computer) White wears your colour whichever side you play;
    online, White wears the colour of whoever is playing White. Nothing changes colour when you pick a side. */
 const BLACK_PIECES = COLOR_DEF.opp;
-const PLAIN_WHITE = '#e8e6e1';
 function sideColors() {
   const mine = myColor();
   if (G.mode === 'live' && !PG.on) {
@@ -4153,8 +4166,7 @@ function sideColors() {
     const w = uid && uid === me.id ? mine : chromaOk(c[uid]) ? c[uid] : COLOR_DEF.mine;
     return { w, b: BLACK_PIECES };
   }
-  /* vs the computer: only your army wears your colour; the computer's White is plain white */
-  if (G.mode === 'cpu' && !PG.on && cpu.human === 'b') return { w: PLAIN_WHITE, b: BLACK_PIECES };
+  /* everywhere else (the computer included): White wears your colour, Black is always black */
   return { w: mine, b: BLACK_PIECES };
 }
 /* name-plate rim: each human's own colour, the computer a neutral grey */
@@ -4263,22 +4275,27 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
   const knob = el('div', 'wheel-knob'), wrap = el('div', 'wheel-wrap'); wrap.append(wheel, knob);
   const prev = el('div', 'pick-preview'), sw = el('div', 'pick-swatch'), warnP = el('p', 'set-warn');
   /* the hex code is a field: type any 6-digit code and it's what gets saved */
-  const hexT = el('input', 'pick-hex'); hexT.type = 'text'; hexT.maxLength = 7; hexT.spellcheck = false; hexT.autocomplete = 'off'; hexT.setAttribute('autocapitalize', 'characters'); hexT.setAttribute('aria-label', 'Hex color code');
-  const hexRow = el('label', 'pick-hexrow'); hexRow.append(sw, hexT);
+  /* the "#" is part of the row, not the field, so it can't be deleted; the field takes the six hex digits only */
+  const hexT = el('input', 'pick-hex'); hexT.type = 'text'; hexT.maxLength = 6; hexT.spellcheck = false; hexT.autocomplete = 'off'; hexT.setAttribute('autocapitalize', 'characters'); hexT.setAttribute('autocorrect', 'off'); hexT.setAttribute('enterkeyhint', 'done'); hexT.setAttribute('aria-label', 'Hex color code, six digits');
+  const hash = el('span', 'pick-hash'); hash.textContent = '#'; hash.setAttribute('aria-hidden', 'true');
+  const hexRow = el('label', 'pick-hexrow');
+  if (tabs) hexRow.append(sw, hash, hexT);
+  else { const lab = el('span', 'pick-hexlabel'); lab.textContent = 'Color code'; hexRow.append(sw, lab, hash, hexT); }
   let exact = '';   /* a typed code, kept as typed until the wheel moves */
   const slider = el('input'); slider.type = 'range'; slider.min = String(Math.round(COLOR_MIN.v * 100)); slider.max = '100'; slider.className = 'pick-v'; slider.setAttribute('aria-label', 'Brightness');
   const sl = el('label', 'pick-row'); const st = el('span'); st.textContent = 'Brightness'; sl.append(st, slider);
-  const side = el('div', 'pick-side'); side.append(prev, hexRow);
+  const side = el('div', 'pick-side'); side.append(prev); if (tabs) side.append(hexRow);
+  const group = el('div', 'pick-group'); if (!tabs) group.append(hexRow, sl);
   /* neutrals the wheel can't reach in one tap */
   const neu = el('div', 'pick-neutrals');
-  for (const n of ['#ffffff', '#c8ccd2', '#6e7076', '#141414']) { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = n; b.setAttribute('aria-label', n === '#ffffff' ? 'White' : n === '#141414' ? 'Black' : 'Gray'); b.addEventListener('click', () => { exact = ''; [h, s, v] = hex2hsv(n); schedule(true); }); neu.append(b); }
+  for (const n of ['#ffffff', '#c8ccd2', '#6e7076', '#141414']) { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = n; b.setAttribute('aria-label', n === '#ffffff' ? 'White' : n === '#141414' ? 'Black' : 'Gray'); b.dataset.hex = n; b.addEventListener('click', () => { exact = ''; [h, s, v] = hex2hsv(n); schedule(true); }); neu.append(b); }
   if (tabs) {
     const seg = el('div', 'opt-group pick-tabs');
     const load = () => { exact = ''; [h, s, v] = hex2hsv(tabs[tab].get()); againstHex = tabs[tab].against(); for (const [i, b] of [...seg.children].entries()) b.setAttribute('aria-checked', String(i === tab)); update(true); };
     tabs.forEach((t, i) => { const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = t.label; b.addEventListener('click', () => { tab = i; load(); }); seg.append(b); });
     body.append(seg); setTimeout(load, 0);
   }
-  if (tabs) { side.append(neu); body.append(wrap, side, sl, warnP); } else body.append(wrap, side, sl, neu, warnP);
+  if (tabs) { side.append(neu); body.append(wrap, side, sl, warnP); } else body.append(wrap, side, group, neu, warnP);
   const cur = () => exact || hsv2hex(h, s, v);
   const paintWheel = () => {
     const g = wheel.getContext('2d'), R = W, img = g.createImageData(R * 2, R * 2);
@@ -4293,7 +4310,8 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
     if (repaint) paintWheel();
     const hex = cur(), rr = (s - COLOR_MIN.s) / (1 - COLOR_MIN.s), a = h * Math.PI / 180;
     knob.style.left = (50 + Math.cos(a) * rr * 50) + '%'; knob.style.top = (50 + Math.sin(a) * rr * 50) + '%'; knob.style.background = hex;
-    sw.style.background = hex; if (document.activeElement !== hexT) hexT.value = hex.toUpperCase(); hexT.classList.remove('bad'); slider.value = String(Math.round(v * 100));
+    sw.style.background = hex; if (document.activeElement !== hexT) hexT.value = hex.slice(1).toUpperCase(); hexT.classList.remove('bad'); slider.value = String(Math.round(v * 100));
+    for (const b of neu.children) b.classList.toggle('on', b.dataset.hex === hex.toLowerCase());
     prev.replaceChildren(); const img = new Image(); img.alt = 'Preview of a queen and knight in this color'; img.src = piecePreview(hex).toDataURL(); prev.append(img);
     warnP.hidden = !(againstHex && tooSimilar(hex, againstHex)); warnP.textContent = 'These piece colors may be hard to tell apart.';
     if (tabs && !applying) { applying = true; tabs[tab].set(hex); applying = false; }
@@ -4308,12 +4326,15 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
   wheel.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   slider.addEventListener('input', () => { exact = ''; v = Number(slider.value) / 100; schedule(true); });
   hexT.addEventListener('input', () => {
-    const t = hexT.value.trim().replace(/^#?/, '#');
-    if (!hexOk(t)) { hexT.classList.toggle('bad', t.length >= 7); return; }
+    /* only hex digits stay (a pasted "#C3339B" keeps its six digits); the caret stays where it was */
+    const raw = hexT.value, at = hexT.selectionStart ?? raw.length, clean = raw.replace(/[^0-9a-f]/gi, '').slice(0, 6).toUpperCase();
+    if (clean !== raw) { const keep = raw.slice(0, at).replace(/[^0-9a-f]/gi, '').length; hexT.value = clean; try { hexT.setSelectionRange(Math.min(keep, clean.length), Math.min(keep, clean.length)); } catch { /* not focused */ } }
+    const t = '#' + clean;
+    if (!hexOk(t)) { hexT.classList.remove('bad'); return; }
     [h, s, v] = hex2hsv(t); s = Math.max(s, COLOR_MIN.s); v = Math.max(v, COLOR_MIN.v); exact = t.toLowerCase(); schedule(true);
   });
   hexT.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hexT.blur(); } });
-  hexT.addEventListener('blur', () => { hexT.value = cur().toUpperCase(); hexT.classList.remove('bad'); });
+  hexT.addEventListener('blur', () => { hexT.value = cur().slice(1).toUpperCase(); hexT.classList.remove('bad'); });
   update(true);
 }
 function load2D() {
@@ -4388,12 +4409,15 @@ function blackAccent2D() {
   else if (G.mode === 'cpu' && !PG.on) c = cpu.human === 'b' ? myColor() : null;   /* the computer never wears a colour */
   return c && hexOk(c) && lum(c) > 0.04 ? c : null;
 }
+/* 2D pieces wear the players' colours (White in its player's colour) in online games and against the computer;
+   two players sharing one screen keep the board style's own piece colours */
+const playerColors2D = () => G.onlineProvider === 'supabase' || (G.mode === 'cpu' && !PG.on);
 function piece2D(type, color, scale = 1, halo = false) {
   const A = ART[type], W = color === 'w';
   const g = sv('g', { class: 'p2' });
   if (PREF2D.pieces === 'letters') {
     /* letters: a team-coloured disc with the piece's notation letter, readable on any square colour */
-    const shared=G.onlineProvider==='supabase' ? sideColors() : null;
+    const shared=playerColors2D() ? sideColors() : null;
     const fillD=shared ? shared[color] : (W ? C2.wp : C2.bp), ink = lum(fillD) > 0.3 ? '#161616' : '#f5f2ea';
     sv('circle', { r: 0.36 * scale, fill: fillD, stroke: ink, 'stroke-width': 0.035 * scale, 'stroke-opacity': 0.55 }, g);
     const t = sv('text', { 'text-anchor': 'middle', dy: '0.35em', y: 0.02 * scale, 'font-size': 0.46 * scale, 'font-weight': 700, fill: ink, 'font-family': 'Quicksand, Nunito, system-ui, sans-serif' }, g);
@@ -4408,7 +4432,7 @@ function piece2D(type, color, scale = 1, halo = false) {
   /* shading: each piece is lit softly from above, a little lighter at the top and deeper at the foot, so it
      reads as a turned, solid piece rather than a flat cut-out. The inner carving lines are drawn as a quiet
      tone of the piece's own colour (lighter on dark pieces, darker on light ones) instead of stark white */
-  const shared=G.onlineProvider==='supabase' ? sideColors() : null;
+  const shared=playerColors2D() ? sideColors() : null;
   const base=shared ? shared[color] : (W ? C2.wp : C2.bp), dark=lum(base)<0.3;
   const id = 'p2g' + (piece2D.n = (piece2D.n || 0) + 1);
   const gr = sv('linearGradient', { id, x1: 0, y1: 0, x2: 0.35, y2: 1 }, sv('defs', {}, inner));
@@ -5979,6 +6003,7 @@ function startComputerGame(side, level, openDelay = 340) {
   cpuIntro = side === 'r' ? `Random side: you're playing ${SIDE[cpu.human]}${cpu.human === 'w' ? ' and move first' : '. The computer opens'}.` : '';
   store.set('sg.level', level);
   resetLocalGame('cpu', (G.mode === 'cpu' ? G.n : 0) + 1);
+  if (VIEW === '2d') draw2D(true);   /* the 2D pieces take the players' colours, as online */
   if (cpuIntro) toast(cpuIntro, 4200);
   if (cpu.human === 'b') setTimeout(requestComputer, REDUCED ? 0 : openDelay);
 }

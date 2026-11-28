@@ -41,7 +41,7 @@ Refines D-07 for 2D only: black pieces keep a black body, but their outline and 
 ## D-28 Switch sides before the first move (2026-11-12)
 The challenger still starts as White, but either player can swap seats until a move or clock action exists (`chess_swap_sides`, server-checked). Saved-game resumes keep their seats.
 
-## D-29 The computer has no colour (2026-11-12)
+## D-29 The computer has no colour (2026-11-12) — SUPERSEDED by D-46
 Russell: computer pieces are plain white or black. Vs the computer, only the human's army wears their colour (White pieces in 3D/2D when you're White; 2D black accents when you're Black). Plates rim in each human's colour; the computer's plate is neutral. Supersedes D-07's "White always wears your colour in practice" for games vs the computer (the opening chooser is unchanged).
 
 ## D-30 Challenges path (2026-11-12)
@@ -124,3 +124,6 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 - Labels are sentence case; big numbers use weight 600.
 - The player's piece color is the app's only accent: one solid-accent primary action per screen; repeated row actions, selected chips and badges are tinted (rgba(accent,.16) with --accent-hi text). Green/red stay only for meaning (online, win/loss, success/error, move grades); name plates keep each player's own color.
 - Icons are line icons (no emoji that render in color on iPhone).
+
+## D-46 Vs the computer, White wears your colour (2026-11-28)
+Russell: against the computer the White pieces are always your colour (3D and 2D), whichever side you play, and the 2D board looks the same as an online game (pieces in the players' colours, 2D black accents when you play Black). Black stays black (D-07). The computer's plate rim stays neutral. Supersedes D-29.
