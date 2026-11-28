@@ -332,7 +332,7 @@
     const ring = el('div', 'tr-ring'); ring.style.setProperty('--p', overall);
     ring.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="trk"/><circle cx="18" cy="18" r="15.5" class="val" pathLength="100" stroke-dasharray="' + overall + ' 100"/></svg>';
     const rl = el('span', 'tr-ring-label'); rl.append(el('b', '', overall + '%'), el('span', '', 'overall')); ring.append(rl);
-    hero.append(hm, ring);
+    hero.append(hm, dailyPlay(), ring);
     const mini = el('div', 'tr-mini');
     const m = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); mini.append(d); };
     m(String(pz.solved), 'Solved'); m(acc, 'Accuracy'); m(lessonsDone + '/' + LESSONS.length, 'Lessons'); m(String(chDone), 'Challenges');
@@ -365,7 +365,7 @@
     const body = el('div', 'tr-more-body');
     body.append(el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
     more.append(mb, body);
-    hub.append(head, hero, mini, courseCard(), dailyCard());
+    hub.append(head, hero, mini, courseCard());
     if (top3.childNodes.length) hub.append(top3);
     hub.append(you, more);
     const info = el('div', 'tr-cards tr-about-row');
@@ -2277,6 +2277,15 @@
       : (D.streak ? D.streak + '-day streak · keep it alive' : 'Today: ' + t.label) + (D.streak ? ' · ' + t.label : '');
     c.querySelector('.tr-daily-go').textContent = D.done ? '✓' : 'Play';
     return c;
+  }
+  /* today's puzzle lives in the rating card: one tap on Play */
+  function dailyPlay() {
+    const D = dailyState(), w = el('div', 'tr-hero-daily' + (D.done ? ' done' : ''));
+    const b = btn(D.done ? '✓ Done' : 'Play', 'tr-hero-play', () => (D.done ? null : startDaily()));
+    if (D.done) b.disabled = true;
+    b.setAttribute('aria-label', D.done ? 'Daily puzzle done' : 'Play the daily puzzle');
+    w.append(el('span', 'tr-hero-daily-label', 'Daily puzzle'), b);
+    return w;
   }
   function startDaily() {
     const t = dailyTheme(), up = Math.max(0, Math.min(400, Math.round(P.puzzle.rating) - 1300));

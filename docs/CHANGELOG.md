@@ -24,6 +24,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ---
 
 
+
+## Unreleased
+### Improved
+- Daily puzzle row removed from Training; its Play button now sits in the puzzle rating card.
+
 ## 2026-11-28 — Your color on every button, friend colors, one-screen Training (deployed 12:51 PM)
 ### Improved
 - Daily puzzle card lost its gold glow; it matches the other rows and Play uses your color.
