@@ -24,3 +24,9 @@ test('reopening Your game, read closes the previous sheet with its Escape listen
   assert.match(s, /closeOpen\?\.\(\); document\.querySelector\('\.pl-ov'\)\?\.remove\(\);/);
   assert.match(s, /document\.removeEventListener\('keydown', esc\)/);
 });
+
+test('opening or closing the phone chat re-checks the side picker (it hides while the chat is open)', () => {
+  const html = read('index.html');
+  assert.match(html, /document\.body\.classList\.toggle\('chat2d', open && compact\);\n  renderSidePick\(\);/);
+  assert.match(html, /!review && !document\.body\.classList\.contains\('chat2d'\);/);
+});

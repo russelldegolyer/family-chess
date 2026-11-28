@@ -6307,6 +6307,7 @@ function setSheet(open) {
   window.familyChessChat?.opened?.();
   const was = document.body.classList.contains('chat2d');
   document.body.classList.toggle('chat2d', open && compact);
+  renderSidePick();   /* the side picker steps aside while the phone chat is open (it stayed up when the board was already flat) */
   if (open && compact) {
     // Reset previous pan/zoom before fitting the whole board into chat mode.
     if (!was) zoom2D(null);
