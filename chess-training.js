@@ -3592,7 +3592,7 @@
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     hub.append(backHead('Matches', openHub), el('p', 'tr-note', 'Every game that finished with a win, loss or draw. Games that were ended early never count.'));
     const segRow = el('div', 'tr-seg tr-match-seg');
-    for (const [v, label] of [['all', 'All'], ['human', 'Humans'], ['cpu', 'Computer']]) segRow.append(btn(label, MATCH_FILTER === v ? 'on' : '', () => openMatchesPage(v)));
+    for (const [v, label] of [['all', 'All'], ['human', 'Humans'], ['cpu', 'Computer']]) { const b = btn(label, MATCH_FILTER === v ? 'on' : '', () => openMatchesPage(v)); b.setAttribute('aria-pressed', String(MATCH_FILTER === v)); segRow.append(b); }
     hub.append(segRow);
     const body = el('div'); body.append(el('p', 'tr-about-foot', 'Loading…')); hub.append(body); hub.hidden = false; hub.scrollTop = 0;
     let human = [], err = null;
@@ -3604,33 +3604,40 @@
     if (err) body.append(el('p', 'tr-note', 'Couldn’t load online games: ' + (err.message || err)));
     const w = list.filter((g) => g.res === 'w').length, l = list.filter((g) => g.res === 'l').length, d = list.filter((g) => g.res === 'd').length, n = w + l + d;
     const accs = list.map((g) => g.acc).filter((v) => Number.isFinite(v));
-    const rec = el('div', 'tr-record');
-    const big = el('div', 'tr-record-big'); big.append(el('b', '', n ? Math.round(w / n * 100) + '%' : '–'), el('span', '', n ? 'won' : 'no games yet'));
+    /* the record: win rate beside the won / lost / drawn counts and the split as one bar; then the average
+       accuracy and the full stats pages as rows of the same card */
+    const rec = el('div', 'tr-record'), sum = el('div', 'tr-record-sum'), top2 = el('div', 'tr-record-top');
+    const big = el('div', 'tr-record-big'); big.append(el('b', '', n ? Math.round(w / n * 100) + '%' : '–'), el('span', '', n ? 'won of ' + n + (n === 1 ? ' game' : ' games') : 'no games yet'));
     const nums = el('div', 'tr-record-nums');
     for (const [v, k, c] of [[w, 'Won', 'w'], [l, 'Lost', 'l'], [d, 'Drawn', 'd']]) { const x = el('div', c); x.append(el('b', '', String(v)), el('span', '', k)); nums.append(x); }
-    const bar = el('div', 'tr-record-bar'); for (const [v, c] of [[w, 'w'], [d, 'd'], [l, 'l']]) { const i = el('i', c); i.style.flexGrow = String(n ? v : c === 'd' ? 1 : 0); bar.append(i); }
-    const top2 = el('div', 'tr-record-top'); top2.append(big, nums);
-    rec.append(el('span', 'tr-label', { all: 'All matches', human: 'vs Humans', cpu: 'vs Computer' }[MATCH_FILTER] + ' · ' + n + (n === 1 ? ' game' : ' games')), top2, bar);
-    if (accs.length) rec.append(el('span', 'tr-record-acc', (accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1) + ' average accuracy'));
-    const more = el('div', 'tr-record-more');
-    if (MATCH_FILTER !== 'cpu') more.append(btn('Full stats vs humans ›', 'tr-chip', () => { if (uid !== 'local') void window.familyChessStats?.openPlayers(api(), uid); }));
-    if (MATCH_FILTER !== 'human') more.append(btn('Full stats vs computer ›', 'tr-chip', () => window.familyChessStats?.openComputer(0)));
-    rec.append(more);
+    const bar = el('div', 'tr-record-bar'); for (const [v, c] of [[w, 'w'], [d, 'd'], [l, 'l']]) if (v) { const i = el('i', c); i.style.flexGrow = String(v); bar.append(i); }
+    bar.setAttribute('aria-hidden', 'true');
+    top2.append(big, nums); sum.append(top2, bar); rec.append(sum);
+    if (accs.length) { const a = el('div', 'tr-record-row'); a.append(el('span', '', 'Average accuracy'), el('b', '', (accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1))); rec.append(a); }
+    const go = (label, fn) => { const b = el('button', 'tr-record-row tr-record-link'); b.type = 'button'; const c = el('span', 'tr-chev', '›'); c.setAttribute('aria-hidden', 'true'); b.append(el('span', '', label), c); b.addEventListener('click', fn); rec.append(b); };
+    if (MATCH_FILTER !== 'cpu') go('Full stats vs humans', () => { if (uid !== 'local') void window.familyChessStats?.openPlayers(api(), uid); });
+    if (MATCH_FILTER !== 'human') go('Full stats vs computer', () => window.familyChessStats?.openComputer(0));
     body.append(rec);
     if (!list.length) { body.append(el('div', 'tr-empty', MATCH_FILTER === 'cpu' ? 'Finish a game against the computer and it shows up here.' : 'Finish a game against a friend and it shows up here.')); return; }
     const REASON = { checkmate: 'Checkmate', resignation: 'Resigned', timeout: 'On time', stalemate: 'Stalemate', agreement: 'Agreed draw', repetition: 'Repetition', 'insufficient material': 'Insufficient material' };
+    /* the games, newest first; accuracy is labelled once, over its column */
+    const head = el('div', 'tr-match-head'); head.append(el('span', '', list.length > 100 ? 'Last 100 games' : 'Games'));
+    if (accs.length) { const c = el('span', 'tr-chev', '›'); head.append(el('span', 'tr-match-acc', 'Accuracy'), c); }
+    head.setAttribute('aria-hidden', 'true'); body.append(head);
     const box = el('div', 'tr-list tr-matches');
     for (const g of list.slice(0, 100)) {
       const row = btn('', 'tr-item tr-match', () => {
         if (g.kind === 'human') { close(); setTimeout(() => window.familyChessOpenMatch?.(g.id, 'play'), 60); }
         else openCpuRead(g);
       });
-      row.innerHTML = '<span class="tr-match-badge"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-match-acc"></span><span class="tr-chev" aria-hidden="true">›</span>';
+      row.innerHTML = '<span class="tr-match-badge" aria-hidden="true"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-match-acc"></span><span class="tr-chev" aria-hidden="true">›</span>';
       const bdg = row.querySelector('.tr-match-badge'); bdg.textContent = g.res.toUpperCase(); bdg.classList.add(g.res);
       row.querySelector('b').textContent = g.title;
-      const dt = g.at ? new Date(g.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
-      row.querySelector('.tr-card-text span').textContent = [g.side === 'b' ? 'Black' : 'White', { w: 'Won', l: 'Lost', d: 'Draw' }[g.res] + (REASON[g.reason] ? ' · ' + REASON[g.reason] : ''), dt].filter(Boolean).join(' · ');
+      const dt = g.at ? new Date(g.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '', side = g.side === 'b' ? 'Black' : 'White', why = REASON[g.reason] || '';
+      /* the badge already says won, lost or drawn: the line under the name is your side, how it ended and when */
+      row.querySelector('.tr-card-text span').textContent = [side, why, dt].filter(Boolean).join(' · ');
       if (g.acc != null) row.querySelector('.tr-match-acc').textContent = g.acc.toFixed(1);
+      row.setAttribute('aria-label', [{ w: 'Won', l: 'Lost', d: 'Drew' }[g.res] + ' ' + g.title.replace(' · ', ' ') + ' as ' + side, why.toLowerCase(), dt, g.acc != null ? 'accuracy ' + g.acc.toFixed(1) : ''].filter(Boolean).join(', '));
       box.append(row);
     }
     body.append(box);

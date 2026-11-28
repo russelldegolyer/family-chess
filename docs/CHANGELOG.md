@@ -36,6 +36,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - The last three Training icons (Unlimited Puzzles, Endgame Academy, Endgame Challenges) are line icons like the rest.
 - Sliders like Brightness in the color picker use your color instead of system blue.
 - 3D pieces polished up close: the knight's eye is a clean round ball in a smooth socket, its ears and mane locks are smooth, the bishop's cut is crisp, the queen's crown points are clean, and the rook's and king's edges no longer show facets.
+- Matches page: the All / Humans / Computer filter is one even control; the record card is flatter (win rate, counts with colored dots, a segmented bar) with Average accuracy and the full stats as rows; Accuracy is labelled once over its column, and each game's line shows your side, how it ended and the date.
 - 3D pieces load faster: they are carved once per device and kept, so later visits skip the carving; the board also draws about a fifth fewer triangles and uses much less memory.
 ### Removed
 - The old Daily puzzle card code (its Play button lives in the rating card now).

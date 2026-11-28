@@ -473,7 +473,7 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-cards .tr-card.hot .tr-card-badge { min-width: 24px; padding: 3px 8px; border-radius: 999px; background: var(--tr-red); color: #fff; font-weight: 700; text-align: center; }
 .tr-item.static { cursor: default; }
 .tr-item.static:active { background: none; }
-.tr-empty { margin-top: 14px; padding: 18px 16px; border-radius: 16px; background: #1c1c1f; color: var(--tr-dim); font-size: 14px; text-align: center; }
+.tr-empty { margin-top: 14px; padding: 18px 16px; border-radius: 16px; background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); color: var(--tr-dim); font-size: 14px; text-align: center; }
 .tr-actions .tr-choice { flex: 1 1 40%; min-height: 50px; font-size: 16px; }
 .tr-actions .tr-choice.safe { background: rgba(48,209,88,.16); color: #6be38a; }
 .tr-actions .tr-choice.unsafe { background: rgba(255,69,58,.16); color: #ff6b63; }
@@ -519,24 +519,42 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-saved-row .tr-saved-go:active { background: #1b1b1e; }
 
 /* Matches: record + finished games (humans / computer / all) */
-.tr-match-seg { margin-top: 12px; }
-.tr-record { margin-top: 12px; padding: 14px; border-radius: 16px; background: #1c1c1f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); display: flex; flex-direction: column; gap: 10px; }
-.tr-record-top { display: flex; align-items: center; gap: 16px; }
-.tr-record-big { display: flex; flex-direction: column; }
-.tr-record-big b { font-size: 34px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.tr-record-big span { font-size: 12px; color: var(--tr-dim); }
-.tr-record-nums { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.tr-record-nums div { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 10px; background: #26262a; }
-.tr-record-nums b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.tr-record-nums span { font-size: 11px; color: var(--tr-dim); }
-.tr-record-nums .w b { color: #30d158; } .tr-record-nums .l b { color: #ff6b63; } .tr-record-nums .d b { color: #c7c7cc; }
-.tr-record-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #2c2c30; }
-.tr-record-bar i { display: block; } .tr-record-bar .w { background: #30d158; } .tr-record-bar .l { background: #ff453a; } .tr-record-bar .d { background: #8e8e93; }
-.tr-record-acc { font-size: 13px; color: #c7c7cc; }
-.tr-record-more { display: flex; flex-wrap: wrap; gap: 8px; }
-.tr-match-badge { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: #2c2c30; }
-.tr-match-badge.w { background: rgba(48,209,88,.18); color: #30d158; } .tr-match-badge.l { background: rgba(255,69,58,.18); color: #ff6b63; } .tr-match-badge.d { background: rgba(142,142,147,.2); color: #d1d1d6; }
-.tr-match-acc { flex: none; font-size: 14px; font-weight: 650; color: #c7c7cc; font-variant-numeric: tabular-nums; }
+/* filter: one track with three equal segments, the chosen one in your color */
+.tr-sheet .tr-match-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 16px; padding: 3px; border-radius: 13px; background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.tr-sheet .tr-match-seg .tr-btn, .tr-sheet .tr-match-seg .tr-btn:not(.on) { min-width: 0; min-height: 36px; padding: 0 8px; border-radius: 10px; background: none; box-shadow: none; color: #aeaeb2; font-size: 14px; font-weight: 600; }
+.tr-sheet .tr-match-seg .tr-btn.on { background: rgba(var(--accent-rgb), .2); color: var(--accent-hi); box-shadow: none; }
+/* the record card: win rate and counts, the split as one bar, then rows for the average and the full stats */
+.tr-record { margin-top: 12px; border-radius: 18px; overflow: hidden; background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.tr-record-sum { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px; }
+.tr-record-top { display: flex; align-items: center; gap: 10px; }
+.tr-record-big { flex: none; min-width: 108px; display: flex; flex-direction: column; gap: 4px; }
+.tr-record-big b { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #f2f2f7; font-variant-numeric: tabular-nums; }
+.tr-record-big span { font-size: 13px; color: #8e8e93; }
+.tr-record-nums { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tr-record-nums div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tr-record-nums b { font-size: 24px; font-weight: 650; line-height: 1; color: #f2f2f7; font-variant-numeric: tabular-nums; }
+.tr-record-nums span { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #8e8e93; }
+.tr-record-nums span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #636366; }
+.tr-record-nums .w span::before { background: #30d158; } .tr-record-nums .l span::before { background: #ff453a; }
+.tr-record-bar { display: flex; gap: 3px; height: 6px; }
+.tr-record-bar:empty { border-radius: 3px; background: #2c2c30; }
+.tr-record-bar i { display: block; min-width: 6px; border-radius: 3px; }
+.tr-record-bar .w { background: #30d158; } .tr-record-bar .l { background: #ff453a; } .tr-record-bar .d { background: #636366; }
+.tr-record-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; border: 0; background: none; box-shadow: inset 0 .5px 0 rgba(255,255,255,.1); color: #f2f2f7; font: inherit; font-size: 15px; text-align: left; }
+.tr-record-row > span:first-child { flex: 1; min-width: 0; }
+.tr-record-row > b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-record-link { cursor: pointer; transition: background-color .15s; }
+.tr-record-link:active { background: #222225; }
+/* the games: accuracy labelled once over its column, a quiet W / L / D badge on each row */
+.tr-match-head { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #8e8e93; }
+.tr-match-head > span:first-child { flex: 1; }
+.tr-match-head .tr-match-acc { font-size: 13px; font-weight: 600; color: #8e8e93; }
+.tr-match-head .tr-chev { visibility: hidden; line-height: 1; }
+.tr-sheet .tr-match-head + .tr-list { margin-top: 6px; }
+.tr-match-badge { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 15px; font-weight: 700; background: #252528; color: #aeaeb2; }
+.tr-match-badge.w { background: rgba(48,209,88,.15); color: #30d158; } .tr-match-badge.l { background: rgba(255,69,58,.15); color: #ff6961; }
+.tr-match-badge.d { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.tr-match-acc { flex: none; text-align: right; font-size: 15px; font-weight: 600; color: #e5e5ea; font-variant-numeric: tabular-nums; }
 .tr-match-acc:empty { display: none; }
 
 /* ---- Your style: summary, accuracy line, expandable rows, phase tiles ---- */

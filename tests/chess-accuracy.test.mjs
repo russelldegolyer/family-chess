@@ -17,7 +17,7 @@ test('accuracy shows on the end card, Your games and Matches, and is saved throu
  assert.match(page,/rpc\('chess_set_game_accuracy'/);
  assert.match(online,/accuracy_white,accuracy_black/);
  assert.match(online,/className='cgAcc'/);
- assert.match(readFileSync(new URL('../chess-training.js',import.meta.url),'utf8'),/average accuracy/);
+ assert.match(readFileSync(new URL('../chess-training.js',import.meta.url),'utf8'),/Average accuracy/);
  assert.match(sql,/security definer/);
  assert.match(sql,/coalesce\(accuracy_white, round\(p_white, 1\)\)/);
  assert.match(sql,/g\.status <> 'finished'/);
