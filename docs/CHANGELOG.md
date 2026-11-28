@@ -25,6 +25,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## Unreleased
+### Improved
+- Your path and the course day page: your color instead of green, cleaner Day badges, neutral lock icons, scrolling filter pills, shorter intro.
+
 ## 2026-11-28 — Daily puzzle Play in the rating card (deployed 1:00 PM)
 ### Improved
 - Daily puzzle row removed from Training; its Play button now sits at the right edge of the puzzle rating card.

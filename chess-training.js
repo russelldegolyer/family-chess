@@ -2169,7 +2169,7 @@
         if (!done) lockRest = true;
         const row = btn('', 'tr-step tr-course-row' + (done ? ' done' : '') + (isNext ? ' next' : '') + (locked ? ' locked' : ''), () => { if (!locked) startBlock(b); });
         row.innerHTML = '<span class="tr-step-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-course-prog"></span>';
-        row.querySelector('.tr-step-num').textContent = done ? '✓' : locked ? '🔒' : String(i + 1);
+        { const sn = row.querySelector('.tr-step-num'); if (locked && !done) { sn.classList.add('lock'); sn.innerHTML = LOCK_SVG; } else sn.textContent = done ? '✓' : String(i + 1); }
         row.querySelector('b').textContent = b.title;
         row.querySelector('.tr-card-text span').textContent = b.sub + ' · ~' + b.min + ' min';
         const prog = b.kind === 'exam' ? (S.streak || 0) + '/' + b.n : (b.kind === 'puzzles' || b.kind === 'review' || b.kind === 'threat' || b.kind === 'blunder') && !done && S.n ? Math.min(S.n, b.n) + '/' + b.n : '';
@@ -2320,11 +2320,12 @@
     e1: 'Win a rook ending by building a bridge for your king.', e2: 'Hold a rook ending a pawn down with the third-rank defense.',
     o4: 'Shut down an early attack on f7 and come out ahead in development.', e3: 'Stop a passed pawn with your king or by blocking it.',
   };
+  const LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const rec = recommended(), cd = courseDay();
-    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Every chapter in course order. Each one: learn the idea, practice it, then prove it. Chapters open as the 21-day course reaches them; 🛡 chapters train defense.'));
+    hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Each chapter: learn the idea, practice it, then prove it. Chapters open as the course reaches them. 🛡 marks defense.'));
     const seg = el('div', 'tr-seg tr-path-seg');
     for (const [v, label] of [['all', 'All'], ['openings', 'Openings'], ['tactics', 'Tactics'], ['mates', 'Mates'], ['endgames', 'Endings'], ['defense', 'Defense']])
       seg.append(btn(label, PATH_FILTER === v ? 'on' : '', () => { PATH_FILTER = v; openPath(); }));
@@ -2336,7 +2337,7 @@
       const b = btn('', 'tr-chap' + (chapterDone(ch) ? ' done' : '') + (ch === rec ? ' next' : '') + (open ? '' : ' locked'), () => (open ? openChapter(ch) : openCourse()));
       b.innerHTML = '<span class="tr-chap-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-dots"><i></i><i></i><i></i></span>';
       const cn = b.querySelector('.tr-chap-num');
-      if (chapterDone(ch)) cn.textContent = '✓'; else if (!open) cn.textContent = '🔒'; else if (TOPIC_DAY[ch.id] != null) { cn.classList.add('day'); cn.append(el('small', '', 'Day'), String(TOPIC_DAY[ch.id] + 1)); } else cn.textContent = '+';
+      if (chapterDone(ch)) cn.textContent = '✓'; else if (!open) { cn.classList.add('lock'); cn.innerHTML = LOCK_SVG; } else if (TOPIC_DAY[ch.id] != null) { cn.classList.add('day'); cn.append(el('small', '', 'Day'), String(TOPIC_DAY[ch.id] + 1)); } else cn.textContent = '+';
       b.querySelector('b').textContent = (ch.defend ? '🛡 ' : '') + ch.title;
       b.querySelector('.tr-card-text span').textContent = !open ? opensOn(TOPIC_DAY[ch.id]) : ch === rec ? (fromGames(ch) ? 'Recommended from your games · ' : 'Recommended next · ') + ch.blurb : ch.blurb;
       b.querySelectorAll('.tr-dots i').forEach((d, k) => d.classList.toggle('on', stepDone(ch, STEPS[k])));
