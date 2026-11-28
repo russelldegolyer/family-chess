@@ -27,7 +27,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
-- Daily puzzle row removed from Training; its Play button now sits in the puzzle rating card.
+- Daily puzzle row removed from Training; its Play button now sits at the right edge of the puzzle rating card.
 
 ## 2026-11-28 — Your color on every button, friend colors, one-screen Training (deployed 12:51 PM)
 ### Improved

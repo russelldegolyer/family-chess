@@ -65,7 +65,7 @@ test('21-day course: five units, locked days, morning and evening sessions, tick
   assert.match(t, /courseTick\('threat', clean\);/);
   assert.match(t, /courseTick\('blunder', clean\);/);
   assert.match(t, /courseTick\('speed', true\);/);
-  assert.match(t, /hub\.append\(head, hero, mini, courseCard\(\)\);/); assert.match(t, /hero\.append\(hm, dailyPlay\(\), ring\);/);
+  assert.match(t, /hub\.append\(head, hero, mini, courseCard\(\)\);/); assert.match(t, /hero\.append\(hm, ring, dailyPlay\(\)\);/);
   for (const id of ['o1', 'o2', 'o3', 'o4', 'm1', 'e1', 'e2', 'e3']) assert.match(t, new RegExp("\\{ id: '" + id + "', title"));
 });
 

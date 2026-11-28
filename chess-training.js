@@ -332,7 +332,7 @@
     const ring = el('div', 'tr-ring'); ring.style.setProperty('--p', overall);
     ring.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="trk"/><circle cx="18" cy="18" r="15.5" class="val" pathLength="100" stroke-dasharray="' + overall + ' 100"/></svg>';
     const rl = el('span', 'tr-ring-label'); rl.append(el('b', '', overall + '%'), el('span', '', 'overall')); ring.append(rl);
-    hero.append(hm, dailyPlay(), ring);
+    hero.append(hm, ring, dailyPlay());
     const mini = el('div', 'tr-mini');
     const m = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); mini.append(d); };
     m(String(pz.solved), 'Solved'); m(acc, 'Accuracy'); m(lessonsDone + '/' + LESSONS.length, 'Lessons'); m(String(chDone), 'Challenges');
@@ -2284,7 +2284,7 @@
     const b = btn(D.done ? '✓ Done' : 'Play', 'tr-hero-play', () => (D.done ? null : startDaily()));
     if (D.done) b.disabled = true;
     b.setAttribute('aria-label', D.done ? 'Daily puzzle done' : 'Play the daily puzzle');
-    w.append(el('span', 'tr-hero-daily-label', 'Daily puzzle'), b);
+    w.append(b);
     return w;
   }
   function startDaily() {
