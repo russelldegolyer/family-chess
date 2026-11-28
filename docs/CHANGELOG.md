@@ -28,6 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Flat visual pass across the whole app: no gloss, glows or gradients; quiet cards with hairline edges; sentence-case labels; lighter number weights; row actions and selections tinted in your color; line icons in Training; green, blue and gold leftovers (switches, running clock, chat bubble, side picker, end card) now use your color.
 - Your path and the course day page: your color instead of green, cleaner Day badges, neutral lock icons, scrolling filter pills, shorter intro.
 
 ## 2026-11-28 — Daily puzzle Play in the rating card (deployed 1:00 PM)

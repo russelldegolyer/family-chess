@@ -16,7 +16,7 @@ test('Your style: summary, filter, trends only with enough games, examples saved
 });
 
 test('Your style: hub line, tappable accuracy dots, one-line rows, a way into the weakest phase', () => {
-  assert.match(t, /card\('Your style', styleLine\(\), '◎'/);
+  assert.match(t, /card\('Your style', styleLine\(\), IC.style/);
   assert.match(t, /function focusPick\(S\)/);
   assert.match(t, /'focus: ' \+ \(F\.ch \? F\.ch\.title : F\.fix\.title\)\.toLowerCase\(\)/);
   assert.match(t, /const \[chart, cap\] = accSpark\(S\.series\);/);

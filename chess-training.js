@@ -312,6 +312,22 @@
       if (b) b.textContent = savedCount ? String(savedCount) : '';
     }).catch(() => {});
   }
+  /* line icons for the Training rows (a glyph like ⚡ turns into a yellow emoji on iPhones) */
+  const ICO = (d) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const IC = {
+    review: ICO('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.8h4.8"/>'),
+    threat: ICO('<path d="M12 4.2 3 19.5h18L12 4.2Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/>'),
+    blunder: ICO('<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 0 1 4.6.8c0 1.6-2.3 2.1-2.3 3.6"/><path d="M12 16.9h.01"/>'),
+    speed: ICO('<path d="M13.2 3.5 5.5 13.4h5.8l-.9 7.1 7.7-9.9h-5.8l.9-7.1Z"/>'),
+    saved: ICO('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/>'),
+    record: ICO('<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a2 2 0 0 0 0 4h3"/><path d="M16 6h3a2 2 0 0 1 0 4h-3"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4"/>'),
+    style: ICO('<circle cx="12" cy="8.2" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+    more: ICO('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
+    about: ICO('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>'),
+    plus: ICO('<path d="M12 5.5v13"/><path d="M5.5 12h13"/>'),
+  };
+  const LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  const LOCK_SM = LOCK_SVG.replace('width="15" height="15"', 'width="11" height="11" style="vertical-align:-1px"');
   function renderHub() {
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
     const head = el('div', 'tr-head');
@@ -331,7 +347,7 @@
       el('span', 'tr-hero-sub', 'Peak ' + Math.round(pz.peak) + (pz.streak ? ' · 🔥 ' + pz.streak + ' streak' : '')));
     const ring = el('div', 'tr-ring'); ring.style.setProperty('--p', overall);
     ring.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="trk"/><circle cx="18" cy="18" r="15.5" class="val" pathLength="100" stroke-dasharray="' + overall + ' 100"/></svg>';
-    const rl = el('span', 'tr-ring-label'); rl.append(el('b', '', overall + '%'), el('span', '', 'overall')); ring.append(rl);
+    const rl = el('span', 'tr-ring-label'); rl.append(el('b', '', overall + '%'), el('span', '', 'Overall')); ring.append(rl);
     hero.append(hm, ring, dailyPlay());
     const mini = el('div', 'tr-mini');
     const m = (v, l) => { const d = el('div'); d.append(el('b', '', v), el('span', '', l)); mini.append(d); };
@@ -341,18 +357,18 @@
     const due = reviewDue().length, D = P.drills || {};
     const sharp = el('div', 'tr-cards');
     const scard = (title, sub, icon, badge, fn, hot) => { card(title, sub, icon, badge, fn); const c = cards.lastChild; if (hot) c.classList.add('hot'); sharp.append(c); };
-    scard('Review', due ? due + (due === 1 ? ' card' : ' cards') + ' due today' : 'Misses come back after 1, 3 and 7 days', '↻', due ? String(due) : '', () => openReview(), due > 0);
-    scard('Spot the threat', 'Find their threat, then stop it', '⚠', D.threat?.streak ? '🔥 ' + D.threat.streak : '', () => { PATH = null; RETURN = null; startThreat(); });
-    scard('Blunder check', 'Safe move or blunder? Decide first', '?', D.blunder?.streak ? '🔥 ' + D.blunder.streak : '', () => { PATH = null; RETURN = null; startBlunder(); });
-    scard('Speed rounds', 'Five quick puzzles on one pattern', '⚡', '', () => openSpeed());
+    scard('Review', due ? due + (due === 1 ? ' card' : ' cards') + ' due today' : 'Misses come back after 1, 3 and 7 days', IC.review, due ? String(due) : '', () => openReview(), due > 0);
+    scard('Spot the threat', 'Find their threat, then stop it', IC.threat, D.threat?.streak ? '🔥 ' + D.threat.streak : '', () => { PATH = null; RETURN = null; startThreat(); });
+    scard('Blunder check', 'Safe move or blunder? Decide first', IC.blunder, D.blunder?.streak ? '🔥 ' + D.blunder.streak : '', () => { PATH = null; RETURN = null; startBlunder(); });
+    scard('Speed rounds', 'Five quick puzzles on one pattern', IC.speed, '', () => openSpeed());
     card('Unlimited Puzzles', 'Tactics by rating, with hints', '♞', pz.solved ? pz.solved + ' solved' : '', () => openPuzzles());
     card('Endgame Academy', 'From the basics to checkmate', '♚', lessonsDone + '/' + LESSONS.length, () => openAcademy());
     card('Endgame Challenges', 'Win against a defending computer', '♜', chDone ? chDone + ' won' : '', () => openChallenges());
-    card('Saved games', 'Pick up a game where you left off', '★', savedCount ? String(savedCount) : '', () => openSaved());
-    card('Matches', 'Your record vs humans and the computer', '⚔', '', () => void openMatchesPage());
+    card('Saved games', 'Pick up a game where you left off', IC.saved, savedCount ? String(savedCount) : '', () => openSaved());
+    card('Matches', 'Your record vs humans and the computer', IC.record, '', () => void openMatchesPage());
     const you = el('div', 'tr-cards');
     const ng = (P.games || []).length;
-    card('Your style', styleLine(), '◎', ng ? String(Math.min(ng, 20)) + (ng === 1 ? ' game' : ' games') : '', () => openStyle()); you.append(cards.lastChild);
+    card('Your style', styleLine(), IC.style, ng ? String(Math.min(ng, 20)) + (ng === 1 ? ' game' : ' games') : '', () => openStyle()); you.append(cards.lastChild);
     /* the course and today's puzzle lead; everything else waits under More practice (Review joins the top when cards are due) */
     const top3 = el('div', 'tr-cards tr-hub-due');
     if (due) top3.append(sharp.firstChild);
@@ -360,7 +376,7 @@
     const more = el('div', 'tr-more' + (moreOpen ? ' open' : ''));
     const mb = btn('', 'tr-more-btn', () => { const o = !more.classList.contains('open'); more.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); try { localStorage.setItem('chess.trainMore', o ? '1' : '0'); } catch { } });
     mb.setAttribute('aria-expanded', String(moreOpen));
-    mb.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">⋯</span><span class="tr-card-text"><b>More practice</b><span></span></span><span class="tr-more-chev" aria-hidden="true">›</span>';
+    mb.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">' + IC.more + '</span><span class="tr-card-text"><b>More practice</b><span></span></span><span class="tr-more-chev" aria-hidden="true">›</span>';
     mb.querySelector('.tr-card-text span').textContent = 'Drills, puzzles, endgames, saved games';
     const body = el('div', 'tr-more-body');
     body.append(el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
@@ -370,7 +386,7 @@
     hub.append(you, more);
     const info = el('div', 'tr-cards tr-about-row');
     const ab = btn('', 'tr-card', () => openAbout());
-    ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">i</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
+    ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">' + IC.about + '</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
     info.append(ab); hub.append(info);
     const back = btn('Back to the game', 'tr-link', close); hub.append(back);
   }
@@ -561,7 +577,7 @@
     loading.remove();
     if (rows === null) { const e = el('div', 'tr-saved-empty'); e.append(el('b', '', 'Sign in to use saved games'), el('p', '', 'Saved games live in your account so you can pick them up on any device.')); hub.append(e); return; }
     const create = btn('', 'tr-create', () => openEditor(null));
-    create.innerHTML = '<span class="tr-create-ico" aria-hidden="true">+</span><span class="tr-card-text"><b>Create game</b><span>Set up any position, then save it</span></span><span class="tr-chev" aria-hidden="true">›</span>';
+    create.innerHTML = '<span class="tr-create-ico" aria-hidden="true">' + IC.plus + '</span><span class="tr-card-text"><b>Create game</b><span>Set up any position, then save it</span></span><span class="tr-chev" aria-hidden="true">›</span>';
     hub.append(create);
     if (!rows.length) {
       const e = el('div', 'tr-saved-empty');
@@ -1511,7 +1527,7 @@
       b.innerHTML = '<span class="tr-num"></span><span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
       b.querySelector('.tr-num').textContent = String(i + 1); b.querySelector('b').textContent = l.title;
       b.querySelector('.tr-card-text span').textContent = !open ? opensOn(LESSON_DAY[l.id]) : (st.mastered ? 'Mastered' : st.stage ? 'In progress' : 'Not started') + (lessonSide(l) === 'b' ? ' · you defend' : '');
-      b.querySelector('.tr-badge').textContent = !open ? '🔒' : st.mastered ? '✓' : '';
+      if (!open) b.querySelector('.tr-badge').innerHTML = LOCK_SVG; else b.querySelector('.tr-badge').textContent = st.mastered ? '✓' : '';
       list.append(b);
     });
     hub.append(head, list); hub.hidden = false;
@@ -1817,7 +1833,7 @@
       b.innerHTML = '<span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
       b.querySelector('b').textContent = ch.title;
       b.querySelector('.tr-card-text span').textContent = !open ? opensOn(CHALLENGE_DAY[ch.id]) : st.attempts ? (st.wins || 0) + ' won of ' + st.attempts + (st.best ? ' · best ' + '★'.repeat(st.best) : '') : 'Not tried';
-      b.querySelector('.tr-badge').textContent = !open ? '🔒' : st.wins ? '✓' : '';
+      if (!open) b.querySelector('.tr-badge').innerHTML = LOCK_SVG; else b.querySelector('.tr-badge').textContent = st.wins ? '✓' : '';
       list.append(b);
     }
     hub.append(head, modes, el('p', 'tr-note', desc), list); hub.hidden = false;
@@ -2160,7 +2176,7 @@
     for (const [label, list, open] of [[names[0], pl.morning, d <= cd], [names[1], pl.evening, d <= cd && sessionDone(pl.morning)]]) {
       const sec = el('div', 'tr-course-session');
       const mins = list.reduce((a, b) => a + b.min, 0);
-      const h = el('div', 'tr-course-sec'); h.append(el('span', '', label), el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 30) / 2 + ' hours' : '🔒 after the morning'));
+      const h = el('div', 'tr-course-sec'); const em = el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 30) / 2 + ' hours' : ' after the morning'); if (!open && !sessionDone(list)) em.insertAdjacentHTML('afterbegin', LOCK_SM); h.append(el('span', '', label), em);
       sec.append(h);
       let lockRest = !open;
       list.forEach((b, i) => {
@@ -2194,7 +2210,7 @@
         const st = i < cd ? 'done' : i === cd ? 'now' : 'locked';
         const b = btn('', 'tr-course-day ' + st + (i === d ? ' on' : ''), () => { if (st !== 'locked') openCourse(i); });
         b.innerHTML = '<small></small><b></b>';
-        b.querySelector('small').textContent = (st === 'done' ? '✓ ' : st === 'locked' ? '🔒 ' : '') + 'Day ' + (i + 1);
+        b.querySelector('small').textContent = (st === 'done' ? '✓ ' : st === 'locked' ? ' ' : '') + 'Day ' + (i + 1); if (st === 'locked') b.querySelector('small').insertAdjacentHTML('afterbegin', LOCK_SM);
         b.querySelector('b').textContent = name;
         if (st === 'locked') b.setAttribute('aria-disabled', 'true');
         grid.append(b);
@@ -2320,7 +2336,6 @@
     e1: 'Win a rook ending by building a bridge for your king.', e2: 'Hold a rook ending a pawn down with the third-rank defense.',
     o4: 'Shut down an early attack on f7 and come out ahead in development.', e3: 'Stop a passed pawn with your king or by blocking it.',
   };
-  const LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
@@ -3530,7 +3545,7 @@
       else if (c.trend === 'up') r.querySelector('.tr-bar-meta').append(el('span', 'tr-pill-bad', 'More often lately'));
       const day = c.fix.chapter ? TOPIC_DAY[c.fix.chapter] : LESSON_DAY[c.fix.lesson];
       if (c.fix.chapter ? chapterOpen(CHAPTERS.find((x) => x.id === c.fix.chapter) || {}) : c.fix.lesson && lessonOpen(c.fix.lesson)) r.querySelector('.tr-bar-top').append(btn('Practice ›', 'tr-chip tr-mini-link', practiceFor(c)));
-      else if (c.fix.chapter || c.fix.lesson) r.querySelector('.tr-bar-top').append(el('span', 'tr-chip dim', day != null ? '🔒 Day ' + (day + 1) : '🔒 After the course'));
+      else if (c.fix.chapter || c.fix.lesson) r.querySelector('.tr-bar-top').append((() => { const x = el('span', 'tr-chip dim', day != null ? ' Day ' + (day + 1) : ' After the course'); x.insertAdjacentHTML('afterbegin', LOCK_SM); return x; })());
       expandable(r, (m) => {
         const ex = styleExample(c);
         m.append(el('span', 'tr-row-sub', 'Latest' + (c.last?.at ? ' · ' + shortDate(c.last.at) : '') + (c.last ? ' · ' + (c.last.mode === 'cpu' ? 'vs computer' : 'online') + ', ' + (c.last.res === 'win' ? 'won' : c.last.res === 'loss' ? 'lost' : 'drawn') : '')));

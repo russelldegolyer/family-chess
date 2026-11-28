@@ -141,7 +141,7 @@ test('Your style: tapping a dot on the accuracy line shows that game', async () 
 test('21-day course: day 1 opens, later chapters are locked, a puzzle block counts solved puzzles', async () => {
   const { page, ctx, errors } = await open({ width: 390, height: 844, store: { 'chess.trainView': '2d' } });
   await page.evaluate(() => familyChessTraining.open());
-  assert.match(await page.evaluate(() => document.querySelector('.tr-course-card')?.textContent || ''), /Day 1 of 21/);
+  assert.match(await page.evaluate(() => document.querySelector('.tr-course-card')?.textContent || ''), /Day 1\s*of 21/);
   /* locked: Skewers (day 7) sends you to the course instead */
   await page.evaluate(() => familyChessTraining.openChapterId('c9'));
   assert.ok(await page.evaluate(() => !!document.querySelector('.tr-course-hero')));

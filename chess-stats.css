@@ -1,5 +1,5 @@
 /* Stats sheets (Challenges → Matches → Full stats) */
-.st-wdl { display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: #2c2c30; gap: 1px; min-width: 0; }
+.st-wdl { display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.08); gap: 1px; min-width: 0; }
 .st-wdl i { display: block; flex-basis: 0; } .st-wdl .w { background: #30d158; } .st-wdl .d { background: #636366; } .st-wdl .l { background: #ff453a; }
 
 .st-sheet { position: fixed; inset: 0; z-index: 200; color: #f2f2f7; font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -9,18 +9,18 @@
 .st-loading { padding: 80px 20px; text-align: center; color: #8e8e93; }
 .st-head { display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
 .st-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--accent-lt); font: 500 16px/1 inherit; padding: 6px 2px; cursor: pointer; }
-.st-title h2 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.st-title h2 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.025em; }
 .st-title span { color: #8e8e93; font-size: 13px; }
-.st-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #1b1b1e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
-.st-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8e8e93; }
+.st-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 20px; background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.st-label { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #8e8e93; }
 .st-muted { color: #636366; font-size: 13px; }
 .st-rec-top { display: flex; align-items: center; gap: 14px; }
 .st-rec-big { display: flex; flex-direction: column; min-width: 92px; }
-.st-rec-big b { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-rec-big b { font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .st-rec-big span { font-size: 12px; color: #8e8e93; }
 .st-rec-nums { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.st-rec-nums div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: #242428; }
-.st-rec-nums b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.st-rec-nums div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.st-rec-nums b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-rec-nums span { font-size: 11px; color: #8e8e93; }
 .st-rec-nums .w b { color: #30d158; } .st-rec-nums .l b { color: #ff6961; } .st-rec-nums .d b { color: #aeaeb2; }
 .st-record .st-wdl { height: 7px; border-radius: 4px; }
@@ -29,8 +29,8 @@
 .st-side-name { font-size: 14px; color: #d1d1d6; }
 .st-dot { width: 14px; height: 14px; border-radius: 50%; } .st-dot.w { background: #f2f2f7; } .st-dot.b { background: #000; box-shadow: inset 0 0 0 1.5px #5a5a5f; }
 .st-endings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.st-end { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; background: #242428; font-size: 13px; color: #c7c7cc; min-width: 0; }
-.st-end > b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.st-end { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 13px; color: #c7c7cc; min-width: 0; }
+.st-end > b { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .st-end.w > b { color: #30d158; } .st-end.l > b { color: #ff6961; } .st-end.d > b { color: #aeaeb2; }
 .st-end span { display: flex; justify-content: space-between; gap: 4px; } .st-end span i { font-style: normal; font-weight: 600; color: #f2f2f7; }
 .st-pieces { display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 8px; }
@@ -48,18 +48,18 @@
 .st-row b { color: #f2f2f7; font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-q-body { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .st-acc { display: flex; flex-direction: column; min-width: 92px; }
-.st-acc b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-acc b { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .st-acc span { font-size: 12px; color: #8e8e93; }
 .st-qbars { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
 .st-qrow { display: grid; grid-template-columns: 88px 1fr 28px; align-items: center; gap: 8px; font-size: 13px; }
 .st-qrow b { text-align: right; font-variant-numeric: tabular-nums; }
 .st-qname { color: #c7c7cc; }
-.st-qtrack { height: 6px; border-radius: 3px; background: #2c2c30; overflow: hidden; } .st-qtrack i { display: block; height: 100%; border-radius: 3px; }
+.st-qtrack { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; } .st-qtrack i { display: block; height: 100%; border-radius: 3px; }
 .st-qrow.best i { background: #30d158; } .st-qrow.good i { background: #64d2ff; } .st-qrow.inaccuracy i { background: #ffd60a; } .st-qrow.mistake i { background: #ff9f0a; } .st-qrow.blunder i { background: #ff453a; }
 .st-worst { width: 100%; font-size: 13px; color: #ff9f0a; }
 .st-level { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: none; color: #f2f2f7; font: inherit; cursor: pointer; }
 .st-level.on { background: rgba(var(--accent-rgb),.14); }
-.st-lvnum { width: 26px; height: 26px; border-radius: 8px; background: #2a2a2e; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.st-lvnum { width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
 .st-level b { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
 .st-level .st-wdl { height: 7px; }
 .st-level { padding: 5px 4px; }
