@@ -95,10 +95,13 @@ body.tight .brand, body.compact .brand { display: none; }
 .orb.white { background: radial-gradient(circle at 34% 30%, #ffffff 0, #ccd1d8 36%, #6a717b 80%, #353a41 100%); }
 .pwrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pname { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-.picker-card { width: min(520px, 100%); }
+.picker-card { width: min(520px, 100%); background: #19191c; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 50px rgba(0,0,0,.5); }
+.card.picker-card h2 { font-size: 22px; }
+.card.picker-card .end-actions .btn { flex: 1; min-height: 50px; border-radius: 16px; font-weight: 600; }
+.card.picker-card .end-actions .btn.quiet { background: rgba(255,255,255,.07); color: #f2f2f7; }
 .color-wheel-btn .cw-dot { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(#ff3b3b, #ffb21e, #f4ef3a, #3fd16a, #2fc6e8, #3a66ff, #a64dff, #ff3fb4, #ff3b3b); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.35); }
-.pick-neutrals { display: flex; gap: 10px; justify-content: center; width: 100%; }
-.pick-neutrals .swatch { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
+.pick-neutrals { display: flex; gap: 12px; justify-content: center; width: 100%; }
+.pick-neutrals .swatch { width: 32px; height: 32px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 .pick-tabs { width: 100%; }
 .custom2d { margin-top: 14px; }
 /* the quick colour wheel slides up as a half-height sheet, the board still in view above it */
@@ -110,18 +113,20 @@ body.tight .brand, body.compact .brand { display: none; }
 .card.quick .pick-preview { display: none; }
 .card.quick .pick-row, .card.quick .set-warn { grid-column: 1 / -1; }
 .card.quick .pick-neutrals { display: grid; grid-template-columns: repeat(2, 34px); gap: 10px; justify-content: center; }
-.card.quick .pick-hex { display: none; }
 .card.quick .wheel-wrap { justify-self: center; max-width: 150px; }
 .card.quick .end-actions { margin-top: 0; }
 .picker { display: grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center; }
 .wheel-wrap { position: relative; width: 100%; max-width: 240px; aspect-ratio: 1; touch-action: none; }
-.wheel { width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; display: block; }
+.wheel { width: 100%; height: 100%; border-radius: 50%; cursor: crosshair; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
 .wheel-knob { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.6); pointer-events: none; }
 .pick-side { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .pick-preview img { width: 150px; height: 150px; display: block; }
-.pick-swatch { width: 100%; height: 14px; border-radius: 7px; }
-.pick-hex { font: 500 13px/1 ui-monospace, Menlo, monospace; color: var(--ink-3); }
-.pick-row { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font: 400 15px/1 var(--body); color: var(--ink-2); }
+.pick-swatch { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.pick-hexrow { display: flex; align-items: center; gap: 10px; width: min(190px, 100%); height: 44px; padding: 0 12px; border-radius: 14px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); cursor: text; transition: box-shadow .15s; }
+.pick-hexrow:focus-within { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.7); }
+.pick-hex { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: #f2f2f7; font: 600 17px/1 var(--body); letter-spacing: .06em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.pick-hex.bad { color: #ff6961; }
+.pick-row { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; width: 100%; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); font: 500 14px/1 var(--body); color: #8e8e93; }
 .picker .set-warn { grid-column: 1 / -1; }
 @media (max-width: 520px) { .picker { grid-template-columns: 1fr; justify-items: center; } }
 .set-group { margin-bottom: 14px; }
@@ -4029,21 +4034,25 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
   d.card.insertBefore(body, d.card.lastChild);
   const W = 240, wheel = document.createElement('canvas'); wheel.width = wheel.height = W * 2; wheel.className = 'wheel'; wheel.setAttribute('aria-label', 'Color wheel'); wheel.setAttribute('role', 'img');
   const knob = el('div', 'wheel-knob'), wrap = el('div', 'wheel-wrap'); wrap.append(wheel, knob);
-  const prev = el('div', 'pick-preview'), sw = el('div', 'pick-swatch'), hexT = el('div', 'pick-hex'), warnP = el('p', 'set-warn');
+  const prev = el('div', 'pick-preview'), sw = el('div', 'pick-swatch'), warnP = el('p', 'set-warn');
+  /* the hex code is a field: type any 6-digit code and it's what gets saved */
+  const hexT = el('input', 'pick-hex'); hexT.type = 'text'; hexT.maxLength = 7; hexT.spellcheck = false; hexT.autocomplete = 'off'; hexT.setAttribute('autocapitalize', 'characters'); hexT.setAttribute('aria-label', 'Hex color code');
+  const hexRow = el('label', 'pick-hexrow'); hexRow.append(sw, hexT);
+  let exact = '';   /* a typed code, kept as typed until the wheel moves */
   const slider = el('input'); slider.type = 'range'; slider.min = String(Math.round(COLOR_MIN.v * 100)); slider.max = '100'; slider.className = 'pick-v'; slider.setAttribute('aria-label', 'Brightness');
   const sl = el('label', 'pick-row'); const st = el('span'); st.textContent = 'Brightness'; sl.append(st, slider);
-  const side = el('div', 'pick-side'); side.append(prev, sw, hexT);
+  const side = el('div', 'pick-side'); side.append(prev, hexRow);
   /* neutrals the wheel can't reach in one tap */
   const neu = el('div', 'pick-neutrals');
-  for (const n of ['#ffffff', '#c8ccd2', '#6e7076', '#141414']) { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = n; b.setAttribute('aria-label', n === '#ffffff' ? 'White' : n === '#141414' ? 'Black' : 'Gray'); b.addEventListener('click', () => { [h, s, v] = hex2hsv(n); schedule(true); }); neu.append(b); }
+  for (const n of ['#ffffff', '#c8ccd2', '#6e7076', '#141414']) { const b = el('button', 'swatch'); b.type = 'button'; b.style.background = n; b.setAttribute('aria-label', n === '#ffffff' ? 'White' : n === '#141414' ? 'Black' : 'Gray'); b.addEventListener('click', () => { exact = ''; [h, s, v] = hex2hsv(n); schedule(true); }); neu.append(b); }
   if (tabs) {
     const seg = el('div', 'opt-group pick-tabs');
-    const load = () => { [h, s, v] = hex2hsv(tabs[tab].get()); againstHex = tabs[tab].against(); for (const [i, b] of [...seg.children].entries()) b.setAttribute('aria-checked', String(i === tab)); update(true); };
+    const load = () => { exact = ''; [h, s, v] = hex2hsv(tabs[tab].get()); againstHex = tabs[tab].against(); for (const [i, b] of [...seg.children].entries()) b.setAttribute('aria-checked', String(i === tab)); update(true); };
     tabs.forEach((t, i) => { const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = t.label; b.addEventListener('click', () => { tab = i; load(); }); seg.append(b); });
     body.append(seg); setTimeout(load, 0);
   }
   if (tabs) { side.append(neu); body.append(wrap, side, sl, warnP); } else body.append(wrap, side, sl, neu, warnP);
-  const cur = () => hsv2hex(h, s, v);
+  const cur = () => exact || hsv2hex(h, s, v);
   const paintWheel = () => {
     const g = wheel.getContext('2d'), R = W, img = g.createImageData(R * 2, R * 2);
     for (let y = 0; y < R * 2; y++) for (let x = 0; x < R * 2; x++) {
@@ -4057,20 +4066,27 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
     if (repaint) paintWheel();
     const hex = cur(), rr = (s - COLOR_MIN.s) / (1 - COLOR_MIN.s), a = h * Math.PI / 180;
     knob.style.left = (50 + Math.cos(a) * rr * 50) + '%'; knob.style.top = (50 + Math.sin(a) * rr * 50) + '%'; knob.style.background = hex;
-    sw.style.background = hex; hexT.textContent = hex.toUpperCase(); slider.value = String(Math.round(v * 100));
+    sw.style.background = hex; if (document.activeElement !== hexT) hexT.value = hex.toUpperCase(); hexT.classList.remove('bad'); slider.value = String(Math.round(v * 100));
     prev.replaceChildren(); const img = new Image(); img.alt = 'Preview of a queen and knight in this color'; img.src = piecePreview(hex).toDataURL(); prev.append(img);
     warnP.hidden = !(againstHex && tooSimilar(hex, againstHex)); warnP.textContent = 'These piece colors may be hard to tell apart.';
     if (tabs && !applying) { applying = true; tabs[tab].set(hex); applying = false; }
   };
   let applying = false;
   let raf = 0; const schedule = (rep) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update(rep)); };
-  const pick = (e) => { const b = wheel.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width * 2 - 1, dy = (e.clientY - b.top) / b.height * 2 - 1; const dist = Math.min(1, Math.hypot(dx, dy)); h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; s = COLOR_MIN.s + dist * (1 - COLOR_MIN.s); schedule(false); };
+  const pick = (e) => { exact = ''; const b = wheel.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width * 2 - 1, dy = (e.clientY - b.top) / b.height * 2 - 1; const dist = Math.min(1, Math.hypot(dx, dy)); h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; s = COLOR_MIN.s + dist * (1 - COLOR_MIN.s); schedule(false); };
   let down = false;
   wheel.addEventListener('pointerdown', (e) => { down = true; try { wheel.setPointerCapture(e.pointerId); } catch { /* ignore */ } pick(e); });
   wheel.addEventListener('pointermove', (e) => { if (down) pick(e); });
   wheel.addEventListener('pointerup', () => { down = false; });
   wheel.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  slider.addEventListener('input', () => { v = Number(slider.value) / 100; schedule(true); });
+  slider.addEventListener('input', () => { exact = ''; v = Number(slider.value) / 100; schedule(true); });
+  hexT.addEventListener('input', () => {
+    const t = hexT.value.trim().replace(/^#?/, '#');
+    if (!hexOk(t)) { hexT.classList.toggle('bad', t.length >= 7); return; }
+    [h, s, v] = hex2hsv(t); s = Math.max(s, COLOR_MIN.s); v = Math.max(v, COLOR_MIN.v); exact = t.toLowerCase(); schedule(true);
+  });
+  hexT.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hexT.blur(); } });
+  hexT.addEventListener('blur', () => { hexT.value = cur().toUpperCase(); hexT.classList.remove('bad'); });
   update(true);
 }
 function load2D() {

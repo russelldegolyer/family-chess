@@ -29,6 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Color picker: tap the hex code to type any 6-digit color and save exactly that; cleaner flat layout (color dot + code field, brightness row, even Cancel/Save buttons).
 - Game over bar has back/forward arrows, so you can step through the finished game right on the board (3D too) without opening the full review.
 - Play online has a color wheel next to your name to change your piece color.
 - The last three Training icons (Unlimited Puzzles, Endgame Academy, Endgame Challenges) are line icons like the rest.
