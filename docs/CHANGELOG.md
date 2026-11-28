@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 22 |
+| 2026-11-28 | 30 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -27,7 +27,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-28 — Polished 3D pieces, Matches page, color picker, cleanup (deployed 5:38 PM)
 ### Improved
 - Color picker: tap the hex code to type any 6-digit color and save exactly that; cleaner flat layout (color dot + code field, brightness row, even Cancel/Save buttons).
 - Game over bar has back/forward arrows, so you can step through the finished game right on the board (3D too) without opening the full review.
