@@ -8,16 +8,16 @@
 .pl-grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(255,255,255,.22); }
 .pl-title { flex: 1; min-width: 0; }
 .pl-title h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-.pl-sub { display: block; margin-top: 2px; color: #ff8a83; font-size: 13px; font-weight: 600; }
+.pl-sub { display: block; margin-top: 2px; color: var(--accent-hi); font-size: 13px; font-weight: 600; }
 .pl-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #c7c7cc; cursor: pointer; }
 .pl-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #8e8e93; }
-.pl-tip { margin: 2px 0 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(229,48,42,.18), rgba(229,48,42,.08)); border: 1px solid rgba(229,48,42,.28); }
-.pl-tip .pl-label { color: #ff8a83; }
+.pl-tip { margin: 2px 0 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(var(--accent-rgb),.18), rgba(var(--accent-rgb),.08)); border: 1px solid rgba(var(--accent-rgb),.28); }
+.pl-tip .pl-label { color: var(--accent-hi); }
 .pl-tip b { display: block; margin-top: 3px; font-size: 17px; }
 .pl-tip p { margin: 4px 0 0; color: #d1d1d6; font-size: 14px; }
 .pl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pl-btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.1); color: #f2f2f7; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.pl-btn.primary { background: #e5302a; color: #fff; }
+.pl-btn.primary { background: var(--accent); color: #fff; }
 .pl-btn:active, .pl-link:active, .pl-x:active { filter: brightness(1.2); }
 .pl-phase { margin-bottom: 10px; padding: 12px 14px; border-radius: 16px; background: #2c2c2e; border-left: 3px solid #8e8e93; }
 .pl-phase.good { border-left-color: #30d158; }

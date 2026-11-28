@@ -3637,8 +3637,8 @@
   function mountButton() {
     if (document.getElementById('btnTrain') || !document.body) return;
     const b = document.createElement('button');
-    b.className = 'train-top'; b.id = 'btnTrain'; b.type = 'button'; b.textContent = 'Challenges';
-    b.setAttribute('aria-label', 'Challenges: puzzles, endgame lessons and challenges');
+    b.className = 'train-top'; b.id = 'btnTrain'; b.type = 'button'; b.textContent = 'Training';
+    b.setAttribute('aria-label', 'Training: the course, puzzles, lessons and challenges');
     b.addEventListener('click', () => (root.hidden ? open() : close()));
     document.body.append(b);
   }

@@ -94,7 +94,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 - The pre-Supabase in-page live layer (seats, shared doc, archive, Claude feedback) — removed 2026-11-10.
 
 ## Requirements vs implementation (discrepancies)
-- **Visual identity:** requirement is black-and-red; current UI accent is iOS blue (#0a84ff) on buttons, slider, badges.
+- **Visual identity:** dark foundation; the accent is the player's own piece color (red `#e5302a` until they pick one). CSS uses `--accent`, `--accent-rgb`, `--accent-dk`, `--accent-lt`, `--accent-hi` (set by `applyAccent()` in index.html from `myColor()`, cached in `localStorage` `chess.accent` and restored before first paint). Green/red that mean win/loss, bad moves or warnings are fixed colors, not the accent. Online lobby links stay iOS blue.
 - **Custom colours:** requirement lists custom board and piece colours; pieces now allow only the White colour (by decision D-07). 2D board styles (green/bw/wood/custom) and 3D themes remain.
 - **60 s per move:** requirement describes the pawn timeout rules generally; `move60` uses sudden-death loss on timeout (per `database/chess-move60-sudden-death-2026-11-09.sql`); pawn rules apply to 10/12/15-min modes.
 - **Timeout rule:** opponent removes a pawn, timed-out side gets 3:00 (`180000`) — matches. Below 30 s, sacrifice a pawn for +1:30 — matches.

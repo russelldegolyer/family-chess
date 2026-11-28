@@ -36,7 +36,7 @@ async function startCpu(page) {
 }
 const FAST = { 'sg.view': '2d', 'sg.mode': 'instant', 'sg.cpuSpeed': 'instant' };
 
-test('home screen shows the Challenges and Online buttons', async () => {
+test('home screen shows the Training and Friends buttons', async () => {
   const { page, ctx, errors } = await open({ width: 390, height: 844 });
   const vis = await page.evaluate(() => ['.train-top', '#cgLaunch, .auth-account-toggle'].map((s) => [...document.querySelectorAll(s)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; })));
   assert.deepEqual(vis, [true, true]);

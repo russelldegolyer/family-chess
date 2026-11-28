@@ -33,6 +33,9 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - Your path badges read "Day 1"; shorter subtitles in More practice; saved games show opponents by their current name.
 - Training polish: cards have a soft top light, hairline edge and shadow; icon tiles and red buttons have a glassy highlight; the next step glows; rows dip slightly when pressed; section labels and numbers are tidier; Review on Training home reads "2 cards due today".
 
+- The app's main color follows your own piece color: buttons, icons, highlights, the course card and progress all switch to it, and change again the moment you pick a new color. Red until you choose one; very light or dark picks are adjusted so they stay readable. Win/loss and warning colors stay green and red.
+- Home buttons renamed: **Training** (puzzles & lessons) and **Friends** (play online).
+
 **Fixed**
 - By phase: a tie now says so ("Opening and middlegame tie at 75%, but the opening cost you more accuracy") instead of the broken sentence.
 - The Training home course card names the current session's chapter ("Morning: Checkmate basics"), not the whole day.
