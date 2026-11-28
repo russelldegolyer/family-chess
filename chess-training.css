@@ -657,3 +657,15 @@ body.training.view-2d #stage { opacity: 0 !important; }
 /* Spot the threat: finding the threat is a success, so its card is green (the bulb turns green too) */
 .tr-panel .tr-say.idea.win { background: rgba(48,209,88,.14); color: #a8f0bc; }
 .tr-panel .tr-say.idea.win.idea.idea.idea::before { background: #30d158; }
+
+/* Spot the threat: two-step tracker and plain-language setup */
+.tr-th-steps { display: flex; gap: 8px; margin: 2px 0 10px; }
+.tr-th-step { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); color: #8e8e93; font-size: 13px; font-weight: 600; }
+.tr-th-step.on { background: rgba(229,48,42,.16); color: #f2f2f7; box-shadow: inset 0 0 0 1px rgba(229,48,42,.45); }
+.tr-th-step.done { color: #7ee99a; }
+.tr-th-num { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.1); font-size: 12px; }
+.tr-th-step.on .tr-th-num { background: #e5302a; color: #fff; }
+.tr-th-step.done .tr-th-num { background: rgba(48,209,88,.22); }
+.tr-th-line { color: #c7c7cc; font-size: 15px; line-height: 1.4; }
+.tr-th-ask { display: block; margin: 8px 0 2px; color: #fff; font-size: 16px; }
+.tr-panel .tr-th-steps, .tr-panel .tr-say.idea, .tr-panel .tr-th-ask { flex: none; }

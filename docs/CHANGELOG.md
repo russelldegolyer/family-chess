@@ -24,8 +24,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 
+**Improved**
+- Spot the threat explains itself: a two-step tracker (1 Find their threat → 2 Your move: stop it), the setup in plain words ("You (White) just played Nf3. That gave Black a strong threat…"), and pieces named by color instead of "enemy". Once the threat is found it says clearly that it's your move.
+
 **Fixed**
-- Spot the threat: finding the threat now shows a green success card instead of the yellow hint card.
+- Spot the threat: finding the threat yourself shows a green success card (Show me stays yellow).
 
 ## 2026-11-27 — 21-day course, defense days (deployed 9:04 PM)
 

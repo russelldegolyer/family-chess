@@ -2647,16 +2647,32 @@
     const lastSan = sanOf(pos.p.fen, pos.last);
     const grey = [[pos.last.slice(0, 2), pos.last.slice(2, 4), 'rgba(170,170,180,.6)']];
     mark({ arrows: grey, legend: [['arrow grey', 'Gray arrow: your last move']] });
-    TD.msg = lessonPanel('You are ' + (pos.defender === 'w' ? 'White' : 'Black') + ' · what’s the threat?', [
+    TD.msg = lessonPanel('You’re playing ' + (pos.defender === 'w' ? 'White' : 'Black'), [
       btn('Hint', 'hint', () => threatHint(), 'hint'), btn('Show me', 'quiet', () => { TD.misses++; threatReveal('Here it is.'); }, 'eye'),
       btn(opts.review ? 'Next card' : 'Skip', 'quiet', () => { if (opts.review) { reviewResult(opts.review, false); return reviewNext(); } if (PATH && PATH.drill && PATH.step === 'prove') { pathState(PATH.ch).streak = 0; save(); } startThreat(); }, 'skip')],
-      'Your last move was ' + lastSan + ' (gray arrow). Now your opponent has a strong threat. Tap the enemy piece that would strike.');
+      '');
+    const me = pos.defender === 'w' ? 'White' : 'Black', them = pos.defender === 'w' ? 'Black' : 'White';
+    TD.me = me; TD.them = them;
+    TD.steps = threatSteps(1); TD.msg.before(TD.steps);
+    TD.msg.replaceChildren(
+      el('div', 'tr-th-line', 'You (' + me + ') just played ' + lastSan + ' — the gray arrow.'),
+      el('div', 'tr-th-line', 'That gave ' + them + ' a strong threat for their next move.'),
+      el('b', 'tr-th-ask', 'Tap the ' + them.toLowerCase() + ' piece that’s about to strike.'));
     B().onTap((sq) => threatTap(sq, my));
+  }
+  /* two steps, always on screen: find what they threaten, then stop it with your move */
+  function threatSteps(n) {
+    const box = el('div', 'tr-th-steps');
+    [['1', 'Find their threat'], ['2', 'Your move: stop it']].forEach(([k, t], i) => {
+      const s = el('div', 'tr-th-step' + (i + 1 === n ? ' on' : i + 1 < n ? ' done' : ''));
+      s.append(el('span', 'tr-th-num', i + 1 < n ? '✓' : k), el('span', '', t)); box.append(s);
+    });
+    return box;
   }
   function threatHint() {
     if (!TD) return; TD.hints++;
     if (TD.stage === 'spot') {
-      if (TD.hints === 1) say(TD.msg, 'Hint: for each enemy piece, ask what it could capture or check next move. Start with the piece that just moved.', 'idea');
+      if (TD.hints === 1) say(TD.msg, 'Hint: for each ' + TD.them.toLowerCase() + ' piece, ask what it could capture or check next move. Unprotected pieces and your king are the usual targets.', 'idea');
       else { mark({ rings: [TD.threat.slice(0, 2)], legend: [['ring', 'Ring: the dangerous piece']] }); say(TD.msg, 'Hint: the ringed piece is the danger. Tap it.'); }
     } else void (async () => { const e = await engine(TD.fen, 5, 900); if (e && e.move && TD) { mark({ arrows: [[TD.threat.slice(0, 2), TD.threat.slice(2, 4), 'rgba(255,69,58,.85)'], [e.move.slice(0, 2), e.move.slice(2, 4), 'rgba(255,214,10,.85)']], lift: e.move.slice(0, 2), legend: [['arrow red', 'Red: the threat'], ['arrow', 'Yellow: a move that stops it']] }); say(TD.msg, 'Hint: ' + sanOf(TD.fen, e.move) + ' stops it.'); } })();
   }
@@ -2667,7 +2683,7 @@
     if (sq === to) return threatReveal('Yes — that is the target. The danger comes from the piece behind the red arrow.');
     TD.taps++; if (TD.taps === 1) TD.misses++;
     const pc = B().chess().get(sq);
-    say(TD.msg, !pc ? 'That square is empty. Tap a piece.' : pc.color === TD.defender ? 'That is one of your pieces. Which ENEMY piece is dangerous?' : 'Not that one. Look at what each enemy piece could take or check.', 'warn');
+    say(TD.msg, !pc ? 'That square is empty. Tap a piece.' : pc.color === TD.defender ? 'That’s one of your pieces. Tap a ' + TD.them.toLowerCase() + ' piece — the danger comes from their side.' : 'Not that one. Look at what each ' + TD.them.toLowerCase() + ' piece could take or check.', 'warn');
     if (TD.taps >= 3) threatReveal('Here it is.');
   }
   function threatReveal(prefix) {
@@ -2676,7 +2692,9 @@
     const from = TD.threat.slice(0, 2), to = TD.threat.slice(2, 4), san = sanOf(TD.before, TD.threat);
     TD.idea = moveIdea(TD.before, TD.threat, themesList(TD.p.themes).concat(TD.p.themes.split(' ')), TD.p.moves.slice(1));
     mark({ arrows: [[from, to, 'rgba(255,69,58,.9)']], rings: [to], legend: [['arrow red', 'Red arrow: the threat']] });
-    say(TD.msg, prefix + ' The threat is ' + san + ' — ' + TD.idea + ' Now stop it: play a move that defends.', 'idea win');
+    TD.steps.replaceWith(TD.steps = threatSteps(2));
+    say(TD.msg, prefix + ' ' + TD.them + ' threatens ' + san + ' (red arrow) — ' + TD.idea, prefix === 'Here it is.' ? 'idea' : 'idea win');
+    TD.msg.append(el('b', 'tr-th-ask', 'Now it’s your move as ' + TD.me + ': play a move that stops it.'));
     B().busy(false); const my = TD.my; B().onMove((uci) => void threatDefend(uci, my));
   }
   async function threatDefend(uci, my) {
