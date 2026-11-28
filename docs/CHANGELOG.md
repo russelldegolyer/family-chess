@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 7 |
+| 2026-11-28 | 15 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -24,7 +24,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ---
 
 
-## Unreleased
+## 2026-11-28 — Your color on every button, friend colors, one-screen Training (deployed 12:51 PM)
 ### Improved
 - Daily puzzle card lost its gold glow; it matches the other rows and Play uses your color.
 - Training home icons are now matching dark neutral tiles in your color, lined up in one column.
