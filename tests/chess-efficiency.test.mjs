@@ -45,3 +45,16 @@ test('UI pass: More practice folds the tools away, course steps and days are joi
   assert.match(css, /\.tr-course-day \{ position: relative; flex: 0 0 calc\(\(100% - 16px\) \/ 2\.4\)/);
   assert.match(css, /\.tr-th-steps::before \{/);
 });
+
+test('walkthrough fixes: swipe opens on a short drag, day 16/18 lessons, By phase tie, course card, About', () => {
+  const t = read('chess-training.js');
+  assert.match(t, /if \(x < -56\) \{ open = true; row\.classList\.add\('open'\); set\(-REVEAL, true\); return; \}/);
+  assert.match(t, /const x = was\.dx, flick = was\.vx < -0\.6 && x < -40;/);
+  assert.match(t, /practice: \{ theme: 'defensiveMove', lo: 900, hi: 1700, count: 6 \}, prove: \{ theme: 'defensiveMove', lo: 1200, hi: 1900, count: 3 \} \},/);
+  assert.match(t, /learn: \{ lesson: 'p2' \}, practice: \{ drill: 'threat', theme: \['advancedPawn', 'promotion'\], count: 5 \}, prove: \{ challenge: 'hold' \} \},/);
+  assert.equal((t.match(/lesson: 'p2'/g) || []).length, 1);
+  assert.match(t, / tie at ' \+ Math\.round\(\(1 - W\.rate\) \* 100\) \+ '%, but ' \+ lo\(W\.key\) \+ ' cost you more accuracy\. '/);
+  assert.match(t, /\(morning \? 'Morning: ' : 'Evening: '\) \+ \(two \? two\[morning \? 0 : 1\] : pl\.title\)/);
+  assert.match(t, /sec\(COURSE_LEN \+ '-day course', \[/);
+  assert.doesNotMatch(t, /Every chapter is open/);
+});

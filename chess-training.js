@@ -593,7 +593,7 @@
     let d = null, open = false;
     const REVEAL = 104;
     const W = () => row.getBoundingClientRect().width || 300;
-    const set = (x, anim) => { go.style.transition = anim ? 'transform .22s ease' : 'none'; go.style.transform = x ? 'translateX(' + x + 'px)' : ''; row.dataset.dir = x < 0 ? 'del' : x > 0 && canSend ? 'send' : ''; row.classList.toggle('armed', x < -W() * 0.35 || (x > W() * 0.35 && canSend)); };
+    const set = (x, anim) => { go.style.transition = anim ? 'transform .22s ease' : 'none'; go.style.transform = x ? 'translateX(' + x + 'px)' : ''; row.dataset.dir = x < 0 ? 'del' : x > 0 && onSend ? 'send' : ''; row.classList.toggle('armed', x < -W() * 0.35 || (x > W() * 0.35 && canSend)); };
     const shut = () => { open = false; row.classList.remove('open'); set(0, true); };
     row.addEventListener('pointerdown', (e) => { if (e.button > 0 || row.dataset.busy) return; d = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, base: open ? -REVEAL : 0, t: e.timeStamp, vx: 0, lx: e.clientX, lt: e.timeStamp }; });
     row.addEventListener('pointermove', (e) => {
@@ -601,7 +601,7 @@
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; } if (Math.abs(dx) < 10) return; d.on = true; try { row.setPointerCapture(e.pointerId); } catch { } }
       const dt = e.timeStamp - d.lt; if (dt > 0) { d.vx = (e.clientX - d.lx) / dt; d.lx = e.clientX; d.lt = e.timeStamp; }
-      let x = d.base + dx; if (x > 0 && !canSend) x = 0;
+      let x = d.base + dx; if (x > 0 && !canSend) x = onSend ? Math.min(x, 60) * 0.5 : 0;   /* saved games hint 'Online games only'; Review rows don't move right */
       d.dx = x; set(x);
     });
     const end = (e) => {
