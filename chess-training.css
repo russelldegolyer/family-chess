@@ -714,3 +714,30 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 /* Your path: an open chapter's badge reads "Day 1", so two chapters on the same day don't look like a numbering slip */
 .tr-chap-num.day { display: flex; flex-direction: column; line-height: 1; gap: 1px; }
 .tr-chap-num.day small { font-size: 8px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+
+/* ---- Premium polish (same look, a little more depth and finish) ---- */
+/* grouped surfaces: a faint top light and a hairline edge, like iOS cards under a lamp */
+.tr-sheet .tr-cards, .tr-sheet .tr-list, .tr-sheet .tr-mini, .tr-more-btn, .tr-style-card, .tr-about,
+.tr-chap:not(.next), .tr-step:not(.next), .tr-course-day:not(.now) {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 46px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px rgba(255,255,255,.055), 0 6px 18px rgba(0,0,0,.22);
+}
+/* the next step glows a touch instead of just outlining */
+.tr-chap.next, .tr-step.next { box-shadow: inset 0 0 0 1.5px #30d158, 0 0 0 4px rgba(48,209,88,.10), 0 8px 22px rgba(48,209,88,.10); }
+/* icon tiles get a glassy top edge and a soft colored lift */
+.tr-sheet .tr-card-ico { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18), 0 4px 12px rgba(229,48,42,.22); }
+.tr-sheet .tr-card-ico.grey { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.3); }
+/* primary buttons: a gentle gradient, top highlight and red glow */
+.tr-btn.primary, .tr-actions .tr-btn.primary { background: linear-gradient(180deg, #ef3d35, #d9281f); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(229,48,42,.30); }
+/* section labels: quieter and evenly tracked */
+.tr-section { font-size: 12px; letter-spacing: .08em; color: #7c7c82; }
+/* numbers line up */
+.tr-mini b, .tr-hero-num, .tr-badge, .tr-course-prog, .tr-chap-num { font-variant-numeric: tabular-nums; }
+/* the hero cards: a deeper edge */
+.tr-hero { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 28px rgba(0,0,0,.35); }
+.tr-path-card, .tr-course-hero { filter: drop-shadow(0 10px 22px rgba(0,0,0,.3)); }
+/* press feedback: rows and cards dip slightly */
+.tr-chap, .tr-step, .tr-more-btn, .tr-path-card, .tr-course-day, .tr-btn { transition: transform .12s ease, filter .12s ease, background-color .15s; }
+.tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) { .tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: none; } }
+.tr-rv-list .tr-rv-row + .tr-rv-row::before { z-index: 1; }

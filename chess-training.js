@@ -341,7 +341,7 @@
     const due = reviewDue().length, D = P.drills || {};
     const sharp = el('div', 'tr-cards');
     const scard = (title, sub, icon, badge, fn, hot) => { card(title, sub, icon, badge, fn); const c = cards.lastChild; if (hot) c.classList.add('hot'); sharp.append(c); };
-    scard('Review', due ? due + ' due today — misses come back' : 'Misses come back after 1, 3 and 7 days', '↻', due ? String(due) : '', () => openReview(), due > 0);
+    scard('Review', due ? due + (due === 1 ? ' card' : ' cards') + ' due today' : 'Misses come back after 1, 3 and 7 days', '↻', due ? String(due) : '', () => openReview(), due > 0);
     scard('Spot the threat', 'Find their threat, then stop it', '⚠', D.threat?.streak ? '🔥 ' + D.threat.streak : '', () => { PATH = null; RETURN = null; startThreat(); });
     scard('Blunder check', 'Safe move or blunder? Decide first', '?', D.blunder?.streak ? '🔥 ' + D.blunder.streak : '', () => { PATH = null; RETURN = null; startBlunder(); });
     scard('Speed rounds', 'Five quick puzzles on one pattern', '⚡', '', () => openSpeed());

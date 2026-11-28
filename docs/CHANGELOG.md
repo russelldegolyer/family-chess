@@ -31,6 +31,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - About Training explains the 21-day course and that chapters, lessons and challenges open with it.
 - Spot the threat and Blunder check fade the board while a position loads, so it no longer looks like a new game.
 - Your path badges read "Day 1"; shorter subtitles in More practice; saved games show opponents by their current name.
+- Training polish: cards have a soft top light, hairline edge and shadow; icon tiles and red buttons have a glassy highlight; the next step glows; rows dip slightly when pressed; section labels and numbers are tidier; Review on Training home reads "2 cards due today".
 
 **Fixed**
 - By phase: a tie now says so ("Opening and middlegame tie at 75%, but the opening cost you more accuracy") instead of the broken sentence.
