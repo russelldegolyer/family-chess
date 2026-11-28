@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-27 | 9 |
+| 2026-11-27 | 18 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
 | 2026-11-18 | 4 |
@@ -22,7 +22,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-27 — Cleanup and performance audit (deployed 10:53 PM)
 
 **Improved**
 - The Play online lobby stops its every-3-seconds refresh while the app is in the background (it refreshes the moment you come back), and the friends list is only redrawn when something in it changes.
