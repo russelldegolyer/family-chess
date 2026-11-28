@@ -22,6 +22,21 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+**Improved**
+- The Play online lobby stops its every-3-seconds refresh while the app is in the background (it refreshes the moment you come back), and the friends list is only redrawn when something in it changes.
+- Online games sync faster: the game, its moves and the clock actions are read together, so each sync takes 2 trips to the server instead of 4.
+- App icons recompressed without any visible change (about 9 KB smaller).
+
+**Fixed**
+- The "Pick your side" panel now gets out of the way as soon as you open the chat on a phone, and comes back when you close it.
+- Remove → "Sure?" on a friend no longer flips back early (the list was being redrawn every few seconds).
+- Reopening "Your game, read" no longer leaves the previous sheet's Escape-key handler behind.
+
+**Removed**
+- 351 CSS declarations that never applied (always overridden by a later rule), three style rules no element uses, two unused animations, an unused icon, a setting that was saved but never read, and five unused entries on the app’s internal API. Nothing on screen changes.
+
 ## 2026-11-27 — Spot the threat upgrade (deployed 9:19 PM)
 
 **Improved**

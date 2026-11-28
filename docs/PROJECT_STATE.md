@@ -104,6 +104,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 - Endgame truth: built-in exact tables for K+Q/K+R/K+P vs K (offline); Lichess tablebase API for other ≤7-piece endings when reachable; otherwise the engine (two bishops, bishop+knight, multi-pawn).
 - Supabase advisor: leaked-password protection is off (Russell chose to leave it); League Lab functions flagged as executable by signed-in users (not Chess's to change).
 - Opening-screen swipe smoothness only checked in a slow headless browser; confirm on phone.
+- Live games are read twice: `chess-social.js` refreshData (every 3 s while visible) and `chess-online.js` refreshLive (every 30 s with the lobby open). Merging them would need the two modules to share data.
 
 ## Critical Dependencies
 - `index.html` game state `G` + `mySeat`/`viewSide` feed board, clocks, chat and review; `present()` in `familyChessNative` rebuilds `G` from server rows — keep its FEN/move-count checks.
@@ -116,3 +117,4 @@ Setup, deployment and secrets: see README.md (not repeated here).
 - Blunder check answers: `chess-blunder-check.json` (Stockfish 16.1, depth 18; rebuild with `tools/verify-blunder-check.py` when drill puzzles change). Puzzles not in it fall back to Stockfish in the browser.
 - `engine/` (Stockfish WASM, ~7 MB) must stay deployable (not in `.vercelignore`); bump `URL_SF ?v=` in `chess-stockfish.js` when replacing it.
 - Visual system: iOS look on near-black surfaces; `chess-skin.css` (loaded last) only darkens backgrounds and holds two layout fixes (D-36).
+- CSS cascade: later blocks (and `chess-skin.css` `!important` backgrounds) win; the 2026-11-27 audit removed every declaration they overrode. To restyle something, edit the rule that wins, not an earlier one. Stylesheets load in this order: inline `<style>` in `<head>`, auth, social, training, plan, stats, main inline `<style>`, skin, then CSS injected by chess-clock/online/chat/voice.
