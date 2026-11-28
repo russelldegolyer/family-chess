@@ -367,7 +367,7 @@
     more.append(mb, body);
     hub.append(head, hero, mini, courseCard(), dailyCard());
     if (top3.childNodes.length) hub.append(top3);
-    hub.append(more, el('div', 'tr-section', 'You'), you);
+    hub.append(you, more);
     const info = el('div', 'tr-cards tr-about-row');
     const ab = btn('', 'tr-card', () => openAbout());
     ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">i</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
@@ -2274,7 +2274,7 @@
     c.querySelector('.tr-daily-flame').textContent = D.streak ? '🔥' : '✦';
     c.querySelector('b').textContent = D.done ? 'Daily puzzle done' : 'Daily puzzle';
     c.querySelector('.tr-card-text span').textContent = D.done ? (D.streak > 1 ? D.streak + ' days in a row — back tomorrow' : 'Back tomorrow to start a streak')
-      : (D.streak ? D.streak + '-day streak · keep it alive' : 'One puzzle a day') + ' · ' + t.label;
+      : (D.streak ? D.streak + '-day streak · keep it alive' : 'Today: ' + t.label) + (D.streak ? ' · ' + t.label : '');
     c.querySelector('.tr-daily-go').textContent = D.done ? '✓' : 'Play';
     return c;
   }

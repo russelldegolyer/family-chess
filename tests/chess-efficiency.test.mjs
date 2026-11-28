@@ -39,7 +39,7 @@ test('Review rows swipe left to remove their cards, with Undo', () => {
 
 test('UI pass: More practice folds the tools away, course steps and days are joined by a line', () => {
   const t = read('chess-training.js'), css = read('chess-training.css');
-  assert.match(t, /hub\.append\(more, el\('div', 'tr-section', 'You'\), you\);/);
+  assert.match(t, /hub\.append\(you, more\);/);
   assert.match(t, /localStorage\.setItem\('chess\.trainMore'/);
   assert.match(css, /\.tr-course-row \+ \.tr-course-row::before \{/);
   assert.match(css, /\.tr-course-day \{ position: relative; flex: 0 0 calc\(\(100% - 16px\) \/ 2\.4\)/);

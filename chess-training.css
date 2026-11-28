@@ -749,3 +749,25 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: scale(.985); }
 @media (prefers-reduced-motion: reduce) { .tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: none; } }
 .tr-rv-list .tr-rv-row + .tr-rv-row::before { z-index: 1; }
+
+/* Training home fits one phone screen: tighter rhythm, same look (scoped to the hub, which is the only sheet with the hero) */
+.tr-sheet:has(> .tr-hero) { --gap: 10px; }
+.tr-sheet:has(> .tr-hero) > .tr-head { margin-bottom: 10px; }
+.tr-sheet:has(> .tr-hero) > .tr-head h2 { font-size: 28px; }
+.tr-sheet:has(> .tr-hero) > .tr-hero { padding: 14px 16px 14px 18px; border-radius: 20px; }
+.tr-sheet:has(> .tr-hero) .tr-hero-num { font-size: 44px; margin: 0; }
+.tr-sheet:has(> .tr-hero) .tr-ring { width: 70px; height: 70px; }
+.tr-sheet:has(> .tr-hero) .tr-ring-label b { font-size: 16px; }
+.tr-sheet:has(> .tr-hero) .tr-ring-label span { font-size: 8.5px; }
+.tr-sheet:has(> .tr-hero) > .tr-mini { margin-top: var(--gap); border-radius: 16px; }
+.tr-sheet:has(> .tr-hero) > .tr-mini div { padding: 9px 4px 8px; gap: 2px; }
+.tr-sheet:has(> .tr-hero) > .tr-mini b { font-size: 18px; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card { margin-top: var(--gap); padding: 14px 16px 13px; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card > .tr-path-bar { margin-top: 8px; }
+.tr-sheet:has(> .tr-hero) > .tr-daily { margin-top: var(--gap); padding: 10px 12px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards, .tr-sheet:has(> .tr-hero) > .tr-more { margin-top: var(--gap); }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card, .tr-sheet:has(> .tr-hero) .tr-more-btn { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card-ico, .tr-sheet:has(> .tr-hero) .tr-more-btn .tr-card-ico { width: 40px; height: 40px; border-radius: 11px; font-size: 22px; }
+.tr-sheet:has(> .tr-hero) > .tr-link { margin-top: 8px; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card > b { font-size: 18.5px; }
+.tr-sheet:has(> .tr-hero) > .tr-daily .tr-card-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
