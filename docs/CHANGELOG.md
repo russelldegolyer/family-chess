@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-27 | 6 |
+| 2026-11-27 | 9 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
 | 2026-11-18 | 4 |
@@ -22,7 +22,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-11-27 — Spot the threat upgrade (deployed 9:19 PM)
 
 **Improved**
 - Spot the threat explains itself: a two-step tracker (1 Find their threat → 2 Your move: stop it), the setup in plain words ("You (White) just played Nf3. That gave Black a strong threat…"), and pieces named by color instead of "enemy". Once the threat is found it says clearly that it's your move.
