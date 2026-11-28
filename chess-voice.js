@@ -362,5 +362,5 @@
     if (document.visibilityState === 'hidden') { pressEnd(null, true); awayTimer = setTimeout(() => { if (document.visibilityState === 'hidden') leave(true); }, 4000); }
     else if (lastView) update(lastView);
   });
-  window.familyChessVoice = { update, hangUp: () => leave(true), state: () => (S.local ? 'mic' : 'idle') };
+  window.familyChessVoice = { update, state: () => (S.local ? 'mic' : 'idle') };
 })();

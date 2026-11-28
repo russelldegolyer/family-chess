@@ -378,7 +378,7 @@
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden)opened();
   });
-  window.familyChessChat={ render, canSend, send, refresh, clear, opened, mode:()=>state.mode };
+  window.familyChessChat={ render, canSend, send, clear, opened, mode:()=>state.mode };
   window.addEventListener('familyChessMatchChanged',event=>{
     const detail=event.detail||{};
     if(detail.id&&detail.mode){begin(detail.id,detail.mode);}

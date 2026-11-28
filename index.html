@@ -49,8 +49,8 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=17"></script>
 <script defer src="./chess-online.js?v=35"></script>
-<script defer src="./chess-chat.js?v=10"></script>
-<script defer src="./chess-voice.js?v=9"></script>
+<script defer src="./chess-chat.js?v=11"></script>
+<script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=7">
@@ -5715,7 +5715,7 @@ function startComputerGame(side, level, openDelay = 340) {
   cpu.level = level;
   cpu.human = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
   cpuIntro = side === 'r' ? `Random side: you're playing ${SIDE[cpu.human]}${cpu.human === 'w' ? ' and move first' : '. The computer opens'}.` : '';
-  store.set('sg.level', level); store.set('sg.side', side);
+  store.set('sg.level', level);
   resetLocalGame('cpu', (G.mode === 'cpu' ? G.n : 0) + 1);
   if (cpuIntro) toast(cpuIntro, 4200);
   if (cpu.human === 'b') setTimeout(requestComputer, REDUCED ? 0 : openDelay);
@@ -6934,7 +6934,6 @@ window.familyChessBoard = Object.freeze({
   mark(m) { TRAIN.marks = m || {}; trainLift(TRAIN.marks.lift || null); updateMarkers(); },
   view: () => VIEW, setView(v) { if (v !== VIEW) { applyView(v, false); if (G.mode === 'train') { if (VIEW === '2d') draw2D(); syncBoard(G.pos, { animate: false }); updateMarkers(); trainLift(TRAIN.marks.lift || null); } } },
   Chess, engineSource: () => $('engineSrc').textContent, toast: (m, t) => toast(m, t),
-  playerName: () => cleanName(store.get('sg.name', '')) || 'You',
 });
 /* pawn-for-time: the player taps the pawn on the board instead of choosing from a list */
 let pawnPick=null;
@@ -7173,8 +7172,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const animating = stepTweens(now) | pgStep(now);
   const moved = VIEW === '3d' && controls.update();
-  const paused = false;
-  if (!paused && (animating || moved || needsRender)) {
+  if (animating || moved || needsRender) {
     needsRender = false;
     scaleCoordLabels();
     renderer.render(scene, camera);
@@ -7298,7 +7296,6 @@ function closePregame(side) {
   document.body.classList.remove('pregame');
   setTimeout(() => { el.hidden = true; el.classList.remove('leaving', 'dragging'); }, 460);
   if (side) {
-    store.set('sg.side', side);
     startComputerGame(side, cpu.level, 1250);
   } else fitCamera(true);
   setTimeout(() => { PG.swing = false; }, PG.swingDur + 150);

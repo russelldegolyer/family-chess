@@ -8,7 +8,6 @@
   const totalMs = (m) => /^(10|12|15)m$/.test(m) ? parseInt(m, 10) * 60000 : /^m\d+$/.test(m) ? +m.slice(1) * 60000 : null;
   const moveMs = (m) => m === 'move60' ? 60000 : /^s\d+$/.test(m) ? +m.slice(1) * 1000 : null;
   const tidy = (m) => m === 'move60' ? 's60' : /^(10|12|15)m$/.test(m) ? 'm' + parseInt(m, 10) : m;
-  const MODES = Object.freeze({ off:0, m10:600000, s60:60000 });
   const EXPIRY = new Set(['end','sec60','pawn']);
   const prefKey = 'sg.chessClock', expKey = 'sg.clockExpiry';
   const PAWN_AT = 10000;   /* minutes clocks: the pawn trade (+1:30) opens at 10 seconds left */
@@ -388,7 +387,7 @@
     if(Number.isInteger(ply))state.history[ply]={w:state.w,b:state.b,turn:state.turn};
     tick();return true;
   }
-  window.ChessClock=Object.freeze({relayout:()=>{if(!hud.hidden)redraw();},MODES,MODE_RE,totalMs,moveMs,pawnRule,pawnTerms,getPreference,setPreference,getExpiry,setExpiry,startLocal,resumeLocal,moveLocal,
+  window.ChessClock=Object.freeze({relayout:()=>{if(!hud.hidden)redraw();},MODE_RE,totalMs,moveMs,pawnRule,pawnTerms,getPreference,setPreference,getExpiry,setExpiry,startLocal,resumeLocal,moveLocal,
     undoLocal,stopLocal,showOnline,reset,remaining,check:tick,setPerspective,setHandlers,
     pauseLocal,resolveLocalPenalty,sacrificeLocal,endDecision,changeLocalMode,
     snapshot:()=>({...state,history:state.history.slice()})});

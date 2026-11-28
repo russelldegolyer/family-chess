@@ -24,7 +24,6 @@
     };
     window.addEventListener('error', (e) => report(e.message, e.filename ? e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '', e.error?.stack));
     window.addEventListener('unhandledrejection', (e) => { const r = e.reason; report(r?.message || String(r), 'promise', r?.stack); });
-    window.familyChessReportError = report;
   })();
   const style = document.createElement('style');
   style.textContent = `
