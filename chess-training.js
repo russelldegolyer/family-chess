@@ -359,7 +359,7 @@
     const more = el('div', 'tr-more' + (moreOpen ? ' open' : ''));
     const mb = btn('', 'tr-more-btn', () => { const o = !more.classList.contains('open'); more.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); try { localStorage.setItem('chess.trainMore', o ? '1' : '0'); } catch { } });
     mb.setAttribute('aria-expanded', String(moreOpen));
-    mb.innerHTML = '<span class="tr-card-text"><b>More practice</b><span></span></span><span class="tr-more-chev" aria-hidden="true">›</span>';
+    mb.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">⋯</span><span class="tr-card-text"><b>More practice</b><span></span></span><span class="tr-more-chev" aria-hidden="true">›</span>';
     mb.querySelector('.tr-card-text span').textContent = 'Drills, puzzles, endgames, saved games and matches';
     const body = el('div', 'tr-more-body');
     body.append(el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
