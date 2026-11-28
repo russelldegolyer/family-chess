@@ -26,6 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Training home icons are now matching dark neutral tiles, lined up in one column.
 - Training home fits on one phone screen: tighter spacing, "You" label removed, Your style now above More practice, shorter Daily puzzle line.
 - Course card on Training: dropped the "21-day course" label; the day now sits centered on the right, with cleaner spacing.
 - Blue buttons, links and highlights across the app now use your piece color; the Play online sheet got a polish pass (matching card surfaces, glossy buttons, neutral Waiting badge, "In Training → Matches").
