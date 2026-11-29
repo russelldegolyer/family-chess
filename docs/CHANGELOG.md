@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 8 |
+| 2026-11-29 | 10 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,7 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Play online polish (deployed 2:05 AM)
 ### Improved
 - Play online: tighter iOS layout — section titles line up with the card text, even spacing between groups, friend-list dividers start at the name like iOS, and the account email has room above Sign out.
 
