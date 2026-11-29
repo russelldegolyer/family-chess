@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 13 |
+| 2026-11-29 | 27 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,7 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Marble, wood and Training polish (deployed 3:24 AM)
 ### Improved
 - Training: swipe in from the left edge of the screen to go back a page, like Safari. The page follows your finger; on the Training home it closes back to the game.
 - About Training: paragraphs fill the full width on iPhone (Safari was breaking lines too early), and the note about saved progress at the bottom is gone.
