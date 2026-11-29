@@ -130,3 +130,6 @@ Russell: against the computer the White pieces are always your colour (3D and 2D
 
 ## D-47 The accent is your exact color (2026-11-28)
 Russell: the buttons and highlights must match the piece color you picked, faint colors included. The accent is the piece color itself (no brightening); only a color too dark to see on black is lifted. Text on accent buttons turns dark when the color is light; accent-colored text is lightened only as needed to read. The color picker shows the colour being picked on its own button and slider as you choose.
+
+## D-48 Hints against the computer (2026-11-28)
+Russell approved a hint button for computer games. Three hints per game; each shows one good move for your side as a green arrow (green = a good move, per D-45) and names it. Showing the same hint again is free. Hints exist only in games against the computer (never online; Training keeps its own hints) and nothing about them is saved or synced.

@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 30 |
+| 2026-11-28 | 39 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -27,14 +27,21 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-28 — Hints vs the computer, your exact color, stats look, faster start (deployed 10:05 PM)
+### Added
+- Hint button in games against the computer: shows one good move as a green arrow and says it ("Hint: Knight to f3"). Three per game; tap again to hide it or bring the same hint back for free. It floats at the bottom right of the board area (on phones level with your name plate), so the toolbar keeps its size.
 ### Improved
+- Full stats page matches the new Matches look: a segmented win/draw/loss bar, the record with colored dots, and flatter endings and sections.
+- Settings switches keep a thin edge on the knob, so it stays visible when your color is very light.
+- The app opens a little faster: Training's code loads the first time you open Training (or quietly in the background after the board is up), not at startup.
+- Online games check for your opponent's move less often while the app is in the background, saving battery, and catch up the moment you come back.
 - Your color now matches everywhere: buttons, sliders, badges and highlights use the exact color you picked (a faint color stays faint), with dark text on light colors so it stays readable. While picking, the Save button and slider show the color you're choosing.
 - Settings → Timer: cleaner layout with even margins; the amount reads "Minutes each … 10" with a tidy number field that lights up in your color while you type; the time-out rule's explanation sits right under its choices in smaller type.
 - Color picker: the # stays put while you type (only the six digits are editable, and anything that isn't a hex digit is ignored); the code and brightness sit in one clean group, no blue box around the field, and the gray shortcut you're on is ringed.
 - Vs the computer, the White pieces are always your color (even when you play Black), and the 2D board shows your color just like an online game.
 - Play online: the color wheel button sits a little further in from the left edge of the name field.
 ### Fixed
+- On iPhone-size screens (up to 400 px wide) the "…" button ran under the chat button once a game had moves (the Save button made the toolbar too wide); the toolbar's icons are a touch narrower there now.
 - The color picker's piece preview showed dark, nearly black pieces; it now shows the real color.
 - Settings no longer squeezes its rows on shorter screens (the timer amount slid under "When time runs out"); the card scrolls instead.
 ### Removed

@@ -37,7 +37,8 @@ contradiction can't be resolved.
 - Edge Functions have `verify_jwt=false` and validate the bearer token in code — keep those checks.
 - Practice games never write to Supabase. Online code paths are gated by `G.onlineProvider === 'supabase'`.
 - Keep the five numbered computer levels; never bring back the old three-level system.
-- Bump the `?v=` query on a script/style tag in `index.html` when its file changes (cache busting).
+- Bump the `?v=` query on a script/style tag in `index.html` when its file changes (cache busting;
+  `chess-training.js` loads on demand, so its `?v=` lives in `TRAINING_SRC`).
 
 ## Workflow (token-efficient)
 1. Read this file, then only the relevant section of PROJECT_STATE.md / DECISIONS.md.
