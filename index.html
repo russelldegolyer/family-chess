@@ -1057,17 +1057,19 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .pg-guide-pill { position: relative; display: flex; align-items: stretch; width: 100%; height: 60px; overflow: hidden; border-radius: 20px;
   background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); font: 600 17px/1 var(--body); letter-spacing: -.01em;
   transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .22s ease; }
-.pg-guide.ready-w .pg-guide-pill, .pg-guide.ready-b .pg-guide-pill { transform: scale(1.03); box-shadow: inset 0 0 0 .5px rgba(var(--accent-rgb),.6), 0 10px 30px rgba(var(--accent-rgb),.3); }
-.pg-fill { position: absolute; top: 0; bottom: 0; width: 50%; opacity: 0; pointer-events: none; transition: background .2s ease; }
-.pg-guide.live .pg-fill { opacity: 1; }
-.pg-fill.w { right: 50%; transform-origin: 100% 50%; transform: scaleX(var(--pw)); background: linear-gradient(270deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),.42));
-  -webkit-mask-image: linear-gradient(270deg, #000 70%, transparent); mask-image: linear-gradient(270deg, #000 70%, transparent); }
-.pg-fill.b { left: 50%; transform-origin: 0 50%; transform: scaleX(var(--pb)); background: linear-gradient(90deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),.42));
-  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
-.pg-guide.ready-w .pg-fill.w { -webkit-mask-image: none; mask-image: none; background: linear-gradient(270deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.85)); }
-.pg-guide.ready-b .pg-fill.b { -webkit-mask-image: none; mask-image: none; background: linear-gradient(90deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.85)); }
+.pg-guide.ready-w .pg-guide-pill, .pg-guide.ready-b .pg-guide-pill { transform: scale(1.025); box-shadow: inset 0 0 0 .5px rgba(var(--accent-rgb),.6), 0 10px 30px rgba(var(--accent-rgb),.3); }
+/* each side fills from its own end toward the middle as the board turns to it (--pw / --pb, 0 → 1 at a full turn),
+   deepening as it grows; the leading edge stays soft until the end, so it flows both ways with no jumps */
+.pg-fill { position: absolute; top: 0; bottom: 0; width: 0; opacity: 0; pointer-events: none; }
+.pg-fill.w { left: 0; width: calc(50% * var(--pw)); opacity: calc(.3 + .7 * var(--pw));
+  background: linear-gradient(90deg, rgba(var(--accent-rgb),.92), rgba(var(--accent-rgb),.5));
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(45% + 55% * var(--pw)), transparent); mask-image: linear-gradient(90deg, #000 calc(45% + 55% * var(--pw)), transparent); }
+.pg-fill.b { right: 0; width: calc(50% * var(--pb)); opacity: calc(.3 + .7 * var(--pb));
+  background: linear-gradient(270deg, rgba(var(--accent-rgb),.92), rgba(var(--accent-rgb),.5));
+  -webkit-mask-image: linear-gradient(270deg, #000 calc(45% + 55% * var(--pb)), transparent); mask-image: linear-gradient(270deg, #000 calc(45% + 55% * var(--pb)), transparent); }
+.pg-guide:not(.live) .pg-fill { opacity: 0; }
 .pg-arm { position: relative; flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 16px; border: 0; background: none; font: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: color .15s ease, background .15s ease; }
+  -webkit-tap-highlight-color: transparent; transition: background .15s ease; }
 .pg-arm.w { justify-content: flex-start; color: rgba(255,255,255, calc(.62 + .38 * var(--pw))); }
 .pg-arm.b { justify-content: flex-end; color: rgba(255,255,255, calc(.62 + .38 * var(--pb))); }
 .pg-arm:active { background: rgba(255,255,255,.07); }
@@ -1080,7 +1082,8 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .pg-guide.live .pg-arm.b i { transform: translateX(calc(var(--pb) * 6px)); }
 .pg-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; font: 600 13px/1 var(--body); letter-spacing: .01em;
   color: rgba(255,255,255,.5); opacity: calc(1 - 1.7 * (var(--pw) + var(--pb))); }
-.pg-guide.ready-w .pg-arm.w, .pg-guide.ready-b .pg-arm.b, .pg-guide.ready-w .pg-arm.w i, .pg-guide.ready-b .pg-arm.b i { color: #fff; }
+.pg-guide.live .pg-arm.w i { color: color-mix(in srgb, #fff calc(var(--pw) * 100%), var(--accent-hi)); }
+.pg-guide.live .pg-arm.b i { color: color-mix(in srgb, #fff calc(var(--pb) * 100%), var(--accent-hi)); }
 @media (prefers-reduced-motion: reduce) { .pg-guide i { animation: none !important; } }
 /* touch screens keep :hover after a tap, which left the 2D button (and others) looking selected */
 @media (hover: none) {
@@ -7909,7 +7912,7 @@ function pgPlace() {
 let pgHintEl = null;
 function pgHintSync() {
   const h = pgHintEl || (pgHintEl = $('pgHint')); if (!h) return;
-  const live = $('pregame').classList.contains('touched'), s = live ? clamp((PG_BASE - PG.az) / 0.4, -1, 1) : 0;
+  const live = $('pregame').classList.contains('touched'), s = live ? clamp((PG_BASE - PG.az) / (PG_BASE - 0.02), -1, 1) : 0;
   h.style.setProperty('--pw', Math.max(0, s).toFixed(3)); h.style.setProperty('--pb', Math.max(0, -s).toFixed(3));
   const d = PG.drag, far = !!d && Math.abs(d.lx - d.lx0) > 48;
   h.classList.toggle('live', Math.abs(s) > 0.01);
