@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 27 |
+| 2026-11-29 | 29 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,7 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Faster start-up and cleanup (deployed 11:31 AM)
 ### Improved
 - Faster start-up: three.js, its add-ons and chess.js now load as their minified builds (about 1.3 MB less code to download and parse on a first visit), and the marble board's painted stone is kept on the device after the first visit instead of being repainted on the graphics chip every time the app opens. Nothing looks different.
 ### Removed
