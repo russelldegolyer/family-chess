@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- Default board: pieces stand out more on the dark squares (a brighter edge light and stronger reflections), and the dark gray background is about 10% brighter.
+
 ## 2026-11-29 — Side chooser pill and Training tweaks (deployed 1:09 PM)
 ### Improved
 - Training home: About Training now sits right under Your style instead of at the bottom.

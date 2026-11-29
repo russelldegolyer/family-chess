@@ -424,7 +424,7 @@ body.theme-cats .orb { background: radial-gradient(circle at 34% 30%, #6a6a70 0,
 body.theme-cats .orb.white { background: radial-gradient(circle at 34% 30%, #ffd1a0 0, #e0802f 40%, #8c4210 100%); box-shadow: none; }
 body.theme-unnamed .orb { background: radial-gradient(circle at 34% 30%, #6a6a70 0, #141416 42%, #030304 100%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
 body.theme-unnamed .orb.white { background: radial-gradient(circle at 34% 30%, #ff6a76 0, #c60018 34%, #470006 100%); box-shadow: none; }
-body.theme-unnamed:not(.view-2d) { background: #232427; }
+body.theme-unnamed:not(.view-2d) { background: #27282b; }
 body.theme-unnamed .vignette { display: none; }
 /* Northern Lights, flat view: an aurora night sky over snow behind the board, dimmed a touch so the squares lead */
 body.theme-cats:not(.view-2d) { background: #46484d; }
@@ -4199,7 +4199,7 @@ const CHECK_TEX = { cats: MK.check.material.map, unnamed: radialTex('rgba(220,10
 /* Per-design presentation. Swapping never touches the game. */
 const THEMES = {
   cats: { geo: () => GEO_CATS, set: { get mat() { return CATS_SET.mat; }, get hi() { return CATS_SET.hi; }, get tray() { return CATS_SET.tray; } }, group: cats, bg: 0x1d1a17, env: () => ENV_STUDIO, envI: 0.75, hemi: [0.55, 0xfff1de, 0x2a1a0c], fill: 0.6, key: [2.1, 0xffe9cf], keyPos: [3.5, 13, 7], rim: [0.7, 0xffe2c0], rig: 0.25, blob: 0.55, shadows: true, last: 0xb06a2a, brand: ['Wooden', 'Hand-carved mahogany'], name: 'Wooden' },
-  unnamed: { geo: () => GEO_UNNAMED, set: { get mat() { return UNNAMED_SET.mat; }, get hi() { return UNNAMED_SET.hi; }, get tray() { return UNNAMED_SET.tray; } }, group: unnamed, bg: 0x232427, env: () => ENV_UNNAMED || ENV_GRAY, envI: 1.0, hemi: [0.1, 0xffffff, 0x2a2a2e], fill: 0.45, key: [2.4, 0xffffff], keyPos: [2, 14, 9], rim: [1.4, 0xffffff], rig: 0.6, blob: 0.7, shadows: true, last: 0xd8b0b4, camPolar: 0.8, brand: ['Default', 'Your colors'], name: 'Default' },
+  unnamed: { geo: () => GEO_UNNAMED, set: { get mat() { return UNNAMED_SET.mat; }, get hi() { return UNNAMED_SET.hi; }, get tray() { return UNNAMED_SET.tray; } }, group: unnamed, bg: 0x27282b, env: () => ENV_UNNAMED || ENV_GRAY, envI: 1.0, hemi: [0.1, 0xffffff, 0x2a2a2e], fill: 0.45, key: [2.4, 0xffffff], keyPos: [2, 14, 9], rim: [2.2, 0xffffff], rig: 0.6, blob: 0.7, shadows: true, last: 0xd8b0b4, camPolar: 0.8, brand: ['Default', 'Your colors'], name: 'Default' },
 };
 function applyTheme(t) {
   THEME = themeId(t);
@@ -4398,7 +4398,7 @@ const COLOR_THEMES = new Set(['unnamed']);
 /* a coloured piece material: a deep metallic base under a clear coat, with an edge light that keeps
    dark colours readable on black squares and pale ones on white */
 function colorPieceMat(hex, hi = false) {
-  const m = mPhys({ color: hex, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, envMapIntensity: 1.55 });
+  const m = mPhys({ color: hex, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, envMapIntensity: 1.9 });
   if (hi) { m.emissive.set(hex); m.emissiveIntensity = 0.18; m.userData.hi = true; }
   m.userData.rimC = new THREE.Color(0xffffff); m.userData.rimK = { value: 0.3 };
   m.onBeforeCompile = (sh) => {
@@ -4412,13 +4412,13 @@ function colorPieceMat(hex, hi = false) {
 }
 function tintPieceMat(m, hex, marked) {
   /* a touch deeper than the swatch, like lacquer over polished metal */
-  m.color.set(mixHex(hex, '#000000', 0.2));
+  m.color.set(mixHex(hex, '#000000', 0.08));
   if (m.userData.hi) m.emissive.set(hex);
   m.specularColor.set(mixHex(hex, '#ffffff', 0.55));
   const L = lum(hex);
   /* very dark colours get a lighter edge, very pale ones a deeper one; similar pairs get a gold edge on one side */
   if (marked) { m.userData.rimC.set(0xffc95a); m.userData.rimK.value = 0.85; }
-  else { m.userData.rimC.set(L < 0.06 ? mixHex(hex, '#ffffff', 0.7) : L > 0.55 ? mixHex(hex, '#000000', 0.55) : mixHex(hex, '#ffffff', 0.45)); m.userData.rimK.value = L < 0.06 ? 0.4 : 0.1; }
+  else { m.userData.rimC.set(L < 0.06 ? mixHex(hex, '#ffffff', 0.7) : L > 0.55 ? mixHex(hex, '#000000', 0.55) : mixHex(hex, '#ffffff', 0.45)); m.userData.rimK.value = L < 0.06 ? 0.75 : 0.3; }   /* a clear edge so pieces read on the dark squares */
 }
 let sideColorKey = '';
 /* The app's accent (buttons, icons, highlights) follows your own piece color; red until you pick one.
