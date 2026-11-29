@@ -7,8 +7,13 @@ import { spawnSync } from 'node:child_process';
 
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('index.html'), online=read('chess-online.js'),auth=read('auth-gate.js'),css=read('auth.css');
+test('every module script comes after the import map (older browsers drop a map that follows a module script)',()=>{
+ const map=html.indexOf('<script type="importmap">'), first=html.search(/<script\b[^>]*type="module"/);
+ assert.ok(map>0,'import map must exist');
+ assert.ok(first>map,'a module script sits above the import map');
+});
 test('Chess 3D/2D inline module has valid JavaScript syntax',()=>{
- const match=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].find(m=>/type="module"/.test(m[1]));
+ const match=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].find(m=>/type="module"/.test(m[1])&&/from 'three'/.test(m[2]));
  assert.ok(match,'Main chess module must exist');
  const dir=mkdtempSync(join(tmpdir(),'chess-inline-'));
  try {
