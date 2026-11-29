@@ -3061,7 +3061,7 @@ function woodFill(g, x0, y0, w, h, rnd, base, line, dir = 'h', density = 1) {
     const off = rnd() * L, amp = 1 + rnd() * 4, f = 0.004 + rnd() * 0.01, ph = rnd() * 6;
     g.beginPath();
     for (let t = 0; t <= (dir === 'h' ? w : h); t += 6) { const d = off + Math.sin(t * f + ph) * amp + Math.sin(t * f * 3.1) * amp * 0.3; const [px, py] = dir === 'h' ? [x0 + t, y0 + d] : [x0 + d, y0 + t]; t ? g.lineTo(px, py) : g.moveTo(px, py); }
-    g.strokeStyle = line; g.globalAlpha = rnd() < 0.2 ? 0.42 : 0.1 + rnd() * 0.14; g.lineWidth = rnd() < 0.18 ? 2 : 0.9; g.stroke();
+    g.strokeStyle = line; g.globalAlpha = rnd() < 0.12 ? 0.26 : 0.06 + rnd() * 0.1; g.lineWidth = rnd() < 0.12 ? 1.6 : 0.9; g.stroke();
   }
   /* broad figure: soft light and dark bands following the grain */
   for (let i = 0; i < 6; i++) { const off = rnd() * (dir === 'h' ? h : w), wd = 6 + rnd() * 22; const gr = dir === 'h' ? g.createLinearGradient(0, y0 + off - wd, 0, y0 + off + wd) : g.createLinearGradient(x0 + off - wd, 0, x0 + off + wd, 0); const c = rnd() < 0.5 ? '0,0,0' : '255,236,200'; gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.5, `rgba(${c},${0.08 + rnd() * 0.08})`); gr.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(x0, y0, w, h); }
@@ -3097,7 +3097,7 @@ function drawCatsTop() {
     const x = Math.round(o + f * k), y = Math.round(o + (7 - rr) * k), w = Math.round(o + (f + 1) * k) - x, h = Math.round(o + (8 - rr) * k) - y, light = (f + rr) % 2 === 1;
     const v = (rnd() - 0.5) * 14;
     const tone = (hex) => { const n = parseInt(hex.slice(1), 16); const c = (sh) => Math.max(0, Math.min(255, ((n >> sh) & 255) + v)); return `rgb(${c(16)},${c(8)},${c(0)})`; };
-    woodFill(b, x, y, w, h, rnd, light ? tone('#ecd0a2') : tone('#a8683a'), light ? 'rgba(150,98,48,1)' : 'rgba(70,34,12,1)', (f + rr) % 4 < 2 ? 'h' : 'v', 2.4);
+    woodFill(b, x, y, w, h, rnd, light ? tone('#ecd0a2') : tone('#a8683a'), light ? 'rgba(150,98,48,1)' : 'rgba(70,34,12,1)', (f + rr) % 4 < 2 ? 'h' : 'v', 1.1);
     b.strokeStyle = 'rgba(60,34,14,0.35)'; b.lineWidth = 1.5; b.strokeRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5);
   }
   const [cv, g] = mk();
@@ -3120,20 +3120,21 @@ function woodGrain(mat, light, dark, ringScale = 26, key = '') {
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 p = vWoodP;
   float warp = fxf(p * vec3(2.2, 0.45, 2.2)) * 0.9 + fxf(p * vec3(7.0, 1.2, 7.0)) * 0.18;
-  float rad = (length(p.xz - vec2(1.9, -1.35)) + warp * 0.11 + p.y * 0.02) * ${ringScale.toFixed(1)};
+  float rad = (length(p.xz - vec2(1.9, -1.35)) + warp * 0.16 + p.y * 0.02) * ${ringScale.toFixed(1)} + fxf(p * vec3(1.1, 0.25, 1.1)) * 2.5;
   float f = fract(rad);
   float late = smoothstep(0.74, 0.92, f) * (1.0 - smoothstep(0.95, 1.0, f));
   float band = fxf(p * vec3(1.3, 3.5, 1.3));
   float figure = fxf(p * vec3(3.0, 14.0, 3.0));
   woodPore = smoothstep(0.6, 0.78, fxf(p * vec3(150.0, 9.0, 150.0)));
-  vec3 wood = mix(uWL, uWD, clamp(late * 0.6 + (band - 0.42) * 0.7, 0.0, 1.0));
+  float fade = smoothstep(0.25, 0.7, fxf(p * vec3(2.4, 0.6, 2.4) + 3.1));   /* some rings fade out, so no two pieces repeat */
+  vec3 wood = mix(uWL, uWD, clamp(late * (0.22 + 0.3 * fade) + (band - 0.42) * 0.6, 0.0, 1.0));
   wood *= 0.94 + figure * 0.12;
   wood = mix(wood, uWD * 0.7, woodPore * 0.35);
   diffuseColor.rgb = wood; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = clamp(roughnessFactor + woodPore * 0.22, 0.05, 1.0);`);
   };
-  mat.customProgramCacheKey = () => 'wood2' + light + dark + ringScale + key + (mat.userData.rimKey || '');
+  mat.customProgramCacheKey = () => 'wood3' + light + dark + ringScale + key + (mat.userData.rimKey || '');
   return mat;
 }
 function ensureCats() {
@@ -3145,10 +3146,10 @@ function ensureCats() {
   /* polished boxwood (pale honey with amber latewood) and polished rosewood (deep red-brown with near-black lines) */
   const WOOD_L = [0xe3b77a, 0x9c5a24], WOOD_D = [0x8a3a1a, 0x2a0c04];
   const polish = (o) => mPhys({ color: 0xffffff, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.16, specularIntensity: 0.55, envMapIntensity: 0.9, sheen: 0.25, sheenRoughness: 0.45, ...o });
-  const pMaple = woodGrain(polish({ sheenColor: new THREE.Color(0xffd9a8) }), WOOD_L[0], WOOD_L[1], 30, 'l');
-  const pWalnut = woodGrain(polish({ roughness: 0.3, sheenColor: new THREE.Color(0xc8603a) }), WOOD_D[0], WOOD_D[1], 30, 'd');
+  const pMaple = woodGrain(polish({ sheenColor: new THREE.Color(0xffd9a8) }), WOOD_L[0], WOOD_L[1], 22, 'l');
+  const pWalnut = woodGrain(polish({ roughness: 0.3, sheenColor: new THREE.Color(0xc8603a) }), WOOD_D[0], WOOD_D[1], 22, 'd');
   const mapleTrim = woodGrain(polish({ roughness: 0.32 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.3 }), 0x6a2610, 0x1e0703, 32, 'dt');
-  const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, WOOD_L[0], WOOD_L[1], 30, 'lh') : woodGrain(c, WOOD_D[0], WOOD_D[1], 30, 'dh'); };
+  const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, WOOD_L[0], WOOD_L[1], 22, 'lh') : woodGrain(c, WOOD_D[0], WOOD_D[1], 22, 'dh'); };
   CATS_SET = { mat: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] }, hi: { w: [hiW(pMaple, 0x5a2a00, 0xa8723c), mapleTrim], b: [hiW(pWalnut, 0x2a1a10, 0x2a170b), walnutTrim] }, tray: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] } };
   catsTex = drawCatsTop();
   const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, roughness: 0.62, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.45, envMapIntensity: 0.55 }));
