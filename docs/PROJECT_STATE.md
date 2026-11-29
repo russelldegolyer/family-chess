@@ -33,7 +33,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | 2D board | `index.html` `draw2D`, `applyView`, `PREF2D` | |
 | Side chooser (start screen) | `index.html` `PG`, `openPregame`, `closePregame`, `pgStep`, `goHome`, `newGame` | swipe or tap White/Black + difficulty slider |
 | Piece colours | `index.html` `myColor`, `setMyColor`, `sideColors` (`BLACK_PIECES`), `openQuickColors`; sync in `chess-online.js` (`piece_color`) | one colour per account, paints White only |
-| Toolbar / chat header / ⋯ menu | `index.html` `.controls`, `.chat-tools`, `openMenu` | |
+| Toolbar / chat header / ⋯ menu | `index.html` `.controls`, `.chat-tools`, `openMenu`; phones: `placeGear` floats `#btnMenu` as a gear above `#chatFab` | |
 | Settings dialog | `index.html` `openSettings` | one compact list: segmented controls + switches, no help text |
 | Sound | `index.html` `Sound` (Web Audio), `fxForMove` | unlocked by any tap/key (document listeners); `navigator.audioSession.type='playback'` on iPhone |
 | Game review | `index.html` `startReview`, `reviewStep`, `renderHistory`; `chess-review-analysis.js` | key-moments stepping |
@@ -51,7 +51,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | Clocks, pause, pawn-for-time | `chess-clock.js` (practice stops at 0:30 for a choice: pawn +1:30 or play on to 3:00); pawns are picked by tapping the board (`pawnPick` in `index.html`); server `chess-clock-action` + `database/chess-pawn-time-*.sql`, `chess-move60-*.sql` | |
 | Saved games | Save button (`btnSave`/`btnChatSave`, `saveCurrentGame`, `loadSavedGame`, resume banner in `index.html`); list/detail and Create game position editor (`openEditor`) in `chess-training.js` (Training → Saved games); saved clock restored via `ChessClock.resumeLocal`; `chess-saved-game` Edge Function + `database/chess-saved-games-2026-11-12.sql` | |
 | Play online sheet, Your games, name (top), End game, finished-match query | `chess-online.js` (`show`, `refresh`, `refreshLive`, `startMatch`, `syncMatch`) | match poll every 3 s, every 15 s while the page is hidden, immediate sync on return |
-| Players, presence, challenges, push | `chess-social.js`, `chess-sw.js` | |
+| Players, presence, challenges, push | `chess-social.js`, `chess-sw.js` | a decline pushes the sender (`chess-notify-challenge` action `declined`, within 2 min of `responded_at`) |
 | Chat | `chess-chat.js` (+ `renderChat`/`sendChat` delegates in `index.html`) | |
 | Your plan / style | `chess-plan.js` / `.css` (`familyChessPlan.read/open`), `fillEndPlan` in `index.html`; profile + review deck in `chess-training.js` (`recordGame`, `styleStats`, `P.review`, `P.games`) | per-move drops come from `chess-stats.js` accuracy |
 | Voice chat (walkie-talkie) | `chess-voice.js` (WebRTC; `familyChessVoice.update` called from `renderChat`) | hold the mic to talk; background link while both are in the same online game (D-40) |

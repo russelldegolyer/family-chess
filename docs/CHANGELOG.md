@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-28 | 42 |
+| 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
 | 2026-11-19 | 15 |
@@ -27,7 +27,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-28 — Settings gear, declined-invite alerts (deployed 11:07 PM)
+### Added
+- When someone declines your invite, you get a push notification saying so.
+### Improved
+- Phones: Settings is now its own gear button right above the chat button (black, the gear in your color); the "…" left the toolbar and Hint sits just left of the gear.
 ### Fixed
 - Color picker: the last digit of the color code was slightly cut off; the field is a touch wider now.
 
