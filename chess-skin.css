@@ -127,3 +127,8 @@ html body #cgLobby .cgSettingsBody .cgLabel { margin: 18px 2px 8px !important; }
 html body #cgLobby #cgAccountEmail { display: block; margin: 0 2px 10px; font-size: 13px; color: #8e8e93; }
 html body #cgLobby .cgSocialSub#cgPushInfo { display: block; margin: 8px 4px 0; }
 html body #cgLobby .cgBack { margin-top: 18px !important; }
+/* chat button: the same dark glass as the gear, with the chat bubble in your color */
+html body.compact:not(.landscape) .fab { background: var(--glass) !important; color: var(--accent-hi) !important;
+  box-shadow: var(--glass-edge) !important; -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+html body.compact:not(.landscape) .fab svg { width: 24px; height: 24px; }
+html body.compact:not(.landscape) .fab:active { transform: scale(.94); }
