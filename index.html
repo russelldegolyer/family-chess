@@ -5139,8 +5139,8 @@ canvas.addEventListener('pointermove', (e) => {
   pinchD = d; pinchMid = m; pinchA = ang;
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e) => { pinch.delete(e.pointerId); pinchD = 0; pinchMid = null; pinchA = null; if (pinch.size === 2) { const [a, b] = [...pinch.values()]; pinchD = Math.hypot(a[0] - b[0], a[1] - b[1]); pinchA = angOf(); } });
-/* one finger (or the left mouse button) turns the board about the spot under it: that spot stays under the
-   finger while the view swings around it, instead of orbiting a fixed centre far away; a short glide on release */
+/* one finger (or the left mouse button) turns the board about a point at the depth you touched, on the view's
+   centre line, instead of orbiting a fixed centre far away; a short glide on release */
 controls.touches.ONE = -1; controls.mouseButtons.LEFT = -1;
 const spin = { id: null, x: 0, y: 0, t: 0, on: false, pivot: null, ty: 0, vx: 0, vy: 0, glide: 0 };
 const SPIN_UP = new THREE.Vector3(0, 1, 0), spinO = new THREE.Vector3(), spinAxis = new THREE.Vector3();
@@ -5167,7 +5167,10 @@ const stopGlide = () => { if (spin.glide) { cancelAnimationFrame(spin.glide); sp
 canvas.addEventListener('pointerdown', (e) => {
   stopGlide();
   if (VIEW !== '3d' || !controls.enabled || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) { spin.id = null; return; }
-  Object.assign(spin, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, pivot: groundPoint(e.clientX, e.clientY), vx: 0, vy: 0 });
+  /* the pivot sits at the depth you touched (your finger's height on screen) but on the view's centre line,
+     so the board swings evenly left and right instead of around the exact spot */
+  const r = canvas.getBoundingClientRect(), c = controls.target.clone().project(camera), cx = r.left + (c.x + 1) / 2 * r.width;
+  Object.assign(spin, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, pivot: groundPoint(cx, e.clientY), vx: 0, vy: 0 });
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId !== spin.id) return;

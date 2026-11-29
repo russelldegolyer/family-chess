@@ -114,7 +114,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 - `G.onlineProvider === 'supabase'` is the switch between practice and online behaviour in many functions.
 - `sideColors()` drives 3D materials, 2D drawing, plates and the colour wheel.
 - `fitCamera` handles both the opening screen (`PG.on`) and normal play; `viewYShift` must interpolate when it changes.
-- 3D camera input: one finger / left mouse turns the view about the board spot under it (`spinBy`, OrbitControls' own one-finger rotate is off); hold-then-drag pans; two fingers pan, pinch-zoom and twist about their midpoint; wheel zooms toward the cursor.
+- 3D camera input: one finger / left mouse turns the view about a board point at the touched depth on the view's centre line (`spinBy`, OrbitControls' own one-finger rotate is off); hold-then-drag pans; two fingers pan, pinch-zoom and twist about their midpoint; wheel zooms toward the cursor.
 - Clock state lives in `chess-clock.js`; local timeouts call back into `index.html`; online timeouts are settled only by the server.
 - Shared Supabase project: any SQL must target `public.chess_*` only.
 - Deploy contents: `.vercelignore` keeps database/, docs/, supabase/, tests/, tools/, .github/, README.md and CLAUDE.md out of Vercel deploys. A new runtime file must live at the repo root (or a folder not listed there).
