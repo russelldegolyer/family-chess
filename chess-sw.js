@@ -62,6 +62,11 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const k of await caches.keys())if(k.startsWith('family-chess-')&&k!==CACHE)await caches.delete(k);
+  /* the app now loads the minified three.js / chess.js builds; drop the full-size copies it no longer asks for */
+  try{
+   const c=await caches.open(CACHE);
+   for(const r of await c.keys()){const u=new URL(r.url);if(u.hostname==='cdn.jsdelivr.net'&&/^\/npm\/(?:three@0\.170\.0\/(?:build\/three\.module|examples\/jsm\/.+)|chess\.js@1\.4\.0\/dist\/esm\/chess)\.js$/.test(u.pathname)&&!u.pathname.endsWith('.min.js'))await c.delete(r);}
+  }catch{/* cache cleanup is optional */}
   await self.clients.claim();
  })());
 });

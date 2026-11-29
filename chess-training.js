@@ -2313,7 +2313,7 @@
     return w;
   }
   function startDaily() {
-    const t = dailyTheme(), up = Math.max(0, Math.min(400, Math.round(P.puzzle.rating) - 1300));
+    const t = dailyTheme();
     RETURN = withLabel(() => openHub(), 'Training');
     PATH = { daily: true, theme: t.theme, lo: t.lo, hi: t.hi, step: 'daily' };
     hub.hidden = true; screen = 'puzzle'; void startPuzzle();
@@ -2374,7 +2374,7 @@
     if (!chapterOpen(ch)) return openCourse();
     session++; screen = 'chapter'; PATH = null; RETURN = () => openChapter(ch); top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
     hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
-    const i = CHAPTERS.indexOf(ch), nx = nextStep(ch);
+    const nx = nextStep(ch);
     hub.append(subHead(ch.title, openPath, 'Path'), el('p', 'tr-note', (TOPIC_DAY[ch.id] != null ? 'Day ' + (TOPIC_DAY[ch.id] + 1) + ' of the course' : 'After the course') + ' · ' + ch.blurb));
     const list = el('div', 'tr-steps');
     STEPS.forEach((k, j) => {

@@ -28,6 +28,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- Faster start-up: three.js, its add-ons and chess.js now load as their minified builds (about 1.3 MB less code to download and parse on a first visit), and the marble board's painted stone is kept on the device after the first visit instead of being repainted on the graphics chip every time the app opens. Nothing looks different.
+### Removed
+- Leftover code: an unused function, two unused variables and 39 style declarations that were always overridden by later rules. The offline cache drops the old full-size library copies.
+
 ## 2026-11-29 — Marble, wood and Training polish (deployed 3:24 AM)
 ### Improved
 - Training: swipe in from the left edge of the screen to go back a page, like Safari. The page follows your finger; on the Training home it closes back to the game.

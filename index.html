@@ -57,7 +57,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=11">
 <script defer src="./chess-social.js?v=32"></script>
-<link rel="stylesheet" href="./chess-training.css?v=67">
+<link rel="stylesheet" href="./chess-training.css?v=68">
 <link rel="stylesheet" href="./chess-plan.css?v=6">
 <link rel="stylesheet" href="./chess-stats.css?v=8">
 <script defer src="./chess-stats.js?v=9"></script>
@@ -793,11 +793,7 @@ body.compact.chat2d.view-2d #stage{opacity:0!important}
     color-mix(in srgb,var(--plate-accent,#888) 62%,black))!important;
   box-shadow:inset 0 0 0 1px #ffffff25,inset 0 -2px 4px #0008;
 }
-#plateTop.turn,#plateBottom.turn{
-  outline:0!important;
-  box-shadow:0 0 0 2px color-mix(in srgb,var(--plate-ring) 27%,transparent),
-    0 8px 24px #0009!important;
-}
+#plateTop.turn,#plateBottom.turn{ outline: 0 !important; }
 /* Keep normal turn status available to assistive technology, not on the board.
    Notices are the only separate statuses worth consuming board space. */
 #status:not(.notice){
@@ -1482,7 +1478,7 @@ body.clock-in-chat #plateTop .chess-clock, body.clock-in-plate #plateTop .chess-
 body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 </style>
 
-<link rel="stylesheet" href="./chess-skin.css?v=19">
+<link rel="stylesheet" href="./chess-skin.css?v=20">
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Three-dimensional chess board"></canvas>
@@ -2682,7 +2678,7 @@ for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) if (t === 'k' || ONLY.includes(t
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
@@ -2693,7 +2689,7 @@ for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) if (t === 'k' || ONLY.includes(t
    Training, a link into it, a finished game being recorded, or quietly a moment after start-up so it's ready (and
    cached for offline). Until then this stand-in puts the Training button up exactly as Training does and passes
    every call through. Inline modules run in page order, so the button arrives at the same point as before. */
-const TRAINING_SRC = './chess-training.js?v=70';
+const TRAINING_SRC = './chess-training.js?v=71';
 let trainingLoad = null;
 const loadTraining = () => trainingLoad || (trainingLoad = new Promise((ok, fail) => {
   const s = document.createElement('script'); s.src = TRAINING_SRC;
@@ -2723,11 +2719,11 @@ addEventListener('load', () => {
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
-import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.min.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.min.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.min.js';
+import { Reflector } from 'three/addons/objects/Reflector.min.js';
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.min.js';
 
 window.__sgBooted = true;
 
@@ -2929,7 +2925,7 @@ const MASTER = { plain: {}, split: {}, ready: false, source: '' };
 /* every 3D board uses the sculpted Master Staunton set; it is filled in when the sculpts finish building */
 const GEO_STD = MASTER.plain;
 function masterModule(tail, head = '') {
-  const three = new URL('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js', location.href).href;
+  const three = new URL('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', location.href).href;
   return URL.createObjectURL(new Blob([`import * as THREE from ${JSON.stringify(three)};\n${head}\n${$('masterSrc').textContent}\n${tail}`], { type: 'text/javascript' }));
 }
 /* the carved arrays for one piece -> an indexed geometry (with material groups) and a plain twin sharing it */
@@ -2963,12 +2959,14 @@ const masterFromWorkers = () => Promise.all([['n'], ['p', 'b', 'r', 'q', 'k']].m
 /* The carved set is kept on this device after the first build, keyed by the sculpting code itself, so later
    visits skip the carving. Any change to #masterSrc gives a new key, builds fresh and replaces the old copy.
    No storage (private browsing, an old browser) just means building every time, as before. */
-const MASTER_CACHE = 'chess-pieces', masterKey = (() => {
-  const s = $('masterSrc').textContent + '|three@0.170.0|v1'; let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+/* a short fingerprint of some text (cache keys that change whenever the code that makes the content changes) */
+function textHash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return '/__pieces/' + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16) + '.bin';
-})();
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+const MASTER_CACHE = 'chess-pieces', masterKey = '/__pieces/' + textHash($('masterSrc').textContent + '|three@0.170.0|v1') + '.bin';
 async function masterFromCache() {
   try {
     if (!self.caches) return null;
@@ -3213,7 +3211,33 @@ void main(){
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5)*0.014;
   gl_FragColor = vec4(c, 1.0);
 }`;
+/* The marble is painted on the GPU and read back, which is the slowest step of start-up. Each painted sheet is kept
+   on this device as a lossless PNG, keyed by the shader and its settings, so later visits just decode it. No storage
+   (private browsing, an old browser) just means painting every time, as before. */
+const MARBLE_CACHE = 'chess-marble', MARBLE_HIT = new Map(), MARBLE_USED = new Set();
+const marbleKey = (size, seed, spec) => '/__marble/' + textHash(MARBLE_FRAG + JSON.stringify([size, seed, spec])) + '.png';
+const marbleReady = (async () => {
+  if (!self.caches || !self.createImageBitmap) return;
+  const c = await caches.open(MARBLE_CACHE);
+  await Promise.all((await c.keys()).map(async (req) => {
+    const r = await c.match(req); if (!r) return;
+    MARBLE_HIT.set(new URL(req.url).pathname, await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }));
+  }));
+})().catch(() => {});
+/* keep only the sheets this version painted */
+function marblePrune() {
+  if (!self.caches) return;
+  caches.open(MARBLE_CACHE).then(async (c) => { for (const k of await c.keys()) if (!MARBLE_USED.has(new URL(k.url).pathname)) await c.delete(k); }).catch(() => {});
+  for (const b of MARBLE_HIT.values()) b.close?.(); MARBLE_HIT.clear();
+}
 function marbleGPU(size, seed, spec) {
+  const key = marbleKey(size, seed, spec), hit = MARBLE_HIT.get(key); MARBLE_USED.add(key);
+  if (hit && hit.width === size && hit.height === size) { const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(hit, 0, 0); return c; }
+  const c = marblePaint(size, seed, spec);
+  if (self.caches && c.toBlob && !c.plain) c.toBlob((b) => { if (b) caches.open(MARBLE_CACHE).then((cc) => cc.put(key, new Response(b, { headers: { 'content-type': 'image/png' } }))).catch(() => {}); }, 'image/png');
+  return c;
+}
+function marblePaint(size, seed, spec) {
   const v3 = (hex) => { const n = parseInt(hex.slice(1), 16); return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
   const rnd = mulberry(seed);
   const mat = new THREE.ShaderMaterial({
@@ -3226,7 +3250,7 @@ function marbleGPU(size, seed, spec) {
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
   const rt = new THREE.WebGLRenderTarget(size, size), prev = renderer.getRenderTarget(), px = new Uint8Array(size * size * 4);
   try { renderer.setRenderTarget(rt); renderer.render(sc, new THREE.Camera()); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); }
-  catch { g.fillStyle = spec.base; g.fillRect(0, 0, size, size); return c; }   /* plain stone if the GPU can't paint it */
+  catch { g.fillStyle = spec.base; g.fillRect(0, 0, size, size); c.plain = true; return c; }   /* plain stone if the GPU can't paint it */
   finally { renderer.setRenderTarget(prev); rt.dispose(); mat.dispose(); }
   const img = g.createImageData(size, size);
   for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
@@ -3335,6 +3359,7 @@ function ensureUnnamed() {
   /* the frame slabs (below) and the hidden core */
   const mk = (src) => { const t = new THREE.CanvasTexture(src); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return mPhys({ map: t, roughnessMap: unnamedTex.rough, roughness: 0.26, clearcoat: 0.6, clearcoatRoughness: 0.1, specularIntensity: 0.4, envMapIntensity: 0.45 }); };
   const stoneB = mk(marbleGPU(1024, 53, { ...UN_BLACK, coreA: 0.1, haloA: 0.05, hair: 0.12 }));   /* the frame: quiet black stone, no bright veins */
+  setTimeout(marblePrune, 4000);
   const blocksB = [], blocksW = [], rnd = mulberry(91);
   const block = (w, d, x, z, white) => {
     const g = new RoundedBoxGeometry(w, UN_H, d, 2, 0.006);
@@ -4445,7 +4470,6 @@ function piecePreview(hex) {
   PREVIEW.r.render(PREVIEW.sc, PREVIEW.cam);
   return PREVIEW.cv;
 }
-function ensureUnnamedEnv() { if (!ENV_UNNAMED) ENV_UNNAMED = buildUnnamedStudio(); return ENV_UNNAMED; }
 /* the colour wheel: hue round the ring, saturation outward, brightness on a slider; neutral greys are left out */
 /* live: the colour being picked is also the picker's own accent (Save button, slider, rings) as you choose it */
 function openColorPicker(title, start, onSave, againstHex, tabs = null, live = false) {
@@ -7799,6 +7823,7 @@ function goLocal(reason) {
 }
 async function boot() {
   await masterReady;
+  await Promise.race([marbleReady, new Promise((r) => setTimeout(r, 1500))]);
   if (!MASTER.ready) { const f = $('fatal'); if (f) { f.textContent = "The chess pieces didn't load. Check your connection, then reload the page."; f.hidden = false; } }
   document.body.classList.add('booting');
   setTimeout(() => document.body.classList.remove('booting'), 800);
