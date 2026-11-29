@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-11-29 | 2 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -26,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-11-29 — Calmer Your style page (deployed 1:50 AM)
+### Improved
+- Your style: the sliders and bars are plain neutral sliders now instead of your color, the weakest phase is marked in red, and the tabs are neutral. Green and red still mean good and bad.
 
 ## 2026-11-28 — Settings gear, declined-invite alerts (deployed 11:07 PM)
 ### Added
