@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 2 |
+| 2026-11-29 | 4 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -27,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-11-29 — Your style, second polish (deployed 1:47 AM)
+### Improved
+- Your style: the action button under By phase is a quiet gray pill, more room between traits, softer section titles, smoother sliders.
 
 ## 2026-11-29 — Calmer Your style page (deployed 1:50 AM)
 ### Improved
