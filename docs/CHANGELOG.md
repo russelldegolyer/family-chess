@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- Your style no longer uses your color anywhere: it has its own calm silver palette with softer greens and corals. The accuracy chart is a smooth line over a soft fade with ringed dots, Focus next is a quiet card with a white button, and the bars have a subtle depth.
+
 ## 2026-11-29 — Play online polish (deployed 2:05 AM)
 ### Improved
 - Play online: tighter iOS layout — section titles line up with the card text, even spacing between groups, friend-list dividers start at the name like iOS, and the account email has room above Sign out.

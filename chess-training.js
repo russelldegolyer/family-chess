@@ -334,7 +334,7 @@
   const LOCK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   const LOCK_SM = LOCK_SVG.replace('width="15" height="15"', 'width="11" height="11" style="vertical-align:-1px"');
   function renderHub() {
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const head = el('div', 'tr-head');
     head.append(el('h2', '', 'Training'));
     const x = btn('', 'tr-x', close); x.setAttribute('aria-label', 'Close training');
@@ -475,7 +475,7 @@
     return null;
   }
   function openEditor(src) {
-    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     hub.classList.add('tr-ed-page');
     let { board, turn } = parseFen(src ? src.fen : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
     let editing = src || null, tool = 'move', from = null, flip = false;
@@ -575,7 +575,7 @@
     }
   }
   async function openSaved() {
-    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren(); hub.append(subHead('Saved games', () => openHub()));
+    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren(); hub.append(subHead('Saved games', () => openHub()));
     const loading = el('p', 'tr-about-foot', 'Loading…'); hub.append(loading);
     let rows;
     try { rows = await loadSavedRows(); } catch (e) { loading.textContent = 'Couldn’t load saved games. ' + (e?.message || ''); return; }
@@ -665,7 +665,7 @@
     });
   }
   function openSavedGame(g) {
-    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren(); hub.append(subHead(savedTitle(g), () => openSaved(), 'Saved games'));
+    session++; hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren(); hub.append(subHead(savedTitle(g), () => openSaved(), 'Saved games'));
     const top = el('div', 'tr-sg-top');
     const board = el('div', 'tr-sg-board'); board.innerHTML = miniBoard(g);
     const info = el('div', 'tr-sg-info');
@@ -756,7 +756,7 @@
     } catch (e) { say(e.message || 'Couldn’t send.', true); }
   }
   function openAbout() {
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const head = el('div', 'tr-head'); const back = btn('', 'tr-back', () => openHub());
     back.innerHTML = '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Training';
     head.append(back, el('h2', '', 'About'));
@@ -1518,7 +1518,7 @@
   const LESSONS = ALL_LESSONS.filter((l) => l.id);
   function openAcademy() {
     session++; screen = 'academy'; top.hidden = true; panel.hidden = true; B().onMove(null);
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const head = el('div', 'tr-head'); const back = btn('', 'tr-back', () => openHub());
     back.innerHTML = BACK_TRAINING;
     head.append(back, el('h2', '', 'Endgame Academy'));
@@ -1820,7 +1820,7 @@
   }
   function openChallenges() {
     session++; screen = 'challenges'; top.hidden = true; panel.hidden = true; B().onMove(null);
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const head = el('div', 'tr-head'); const back = btn('', 'tr-back', () => openHub());
     back.innerHTML = BACK_TRAINING;
     head.append(back, el('h2', '', 'Endgame Challenges'));
@@ -2161,7 +2161,7 @@
   }
   function openCourse(view) {
     session++; screen = 'course'; PATH = null; ACTIVE = null; RETURN = null; RV = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const cd = courseDay(), d = Math.min(view ?? cd, DAYS.length - 1), D = DAYS[d], pl = dayPlan(d);
     hub.append(subHead(COURSE_LEN + '-day course', openHub, 'Training'));
     hub.append(el('p', 'tr-note', cd >= DAYS.length ? 'Course complete — every chapter, lesson and challenge is open.' : 'One topic a day: learn it in the morning, make it stick in the evening. Finish a day to open the next one.'));
@@ -2329,7 +2329,7 @@
   };
   function openPath() {
     session++; screen = 'path'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const rec = recommended(), cd = courseDay();
     hub.append(subHead('Your path', openHub), el('p', 'tr-note', 'Each chapter: learn the idea, practice it, then prove it. Chapters open as the course reaches them. 🛡 marks defense.'));
     const seg = el('div', 'tr-seg tr-path-seg');
@@ -2355,7 +2355,7 @@
   function openChapter(ch) {
     if (!chapterOpen(ch)) return openCourse();
     session++; screen = 'chapter'; PATH = null; RETURN = () => openChapter(ch); top.hidden = true; panel.hidden = true; B().onMove(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const i = CHAPTERS.indexOf(ch), nx = nextStep(ch);
     hub.append(subHead(ch.title, openPath, 'Path'), el('p', 'tr-note', (TOPIC_DAY[ch.id] != null ? 'Day ' + (TOPIC_DAY[ch.id] + 1) + ' of the course' : 'After the course') + ' · ' + ch.blurb));
     const list = el('div', 'tr-steps');
@@ -2390,7 +2390,7 @@
   }
   function openLearn(ch) {
     session++; screen = 'learn'; top.hidden = true; panel.hidden = true; B().onMove(null);
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const back = LEARN_BACK || (() => openChapter(ch));
     hub.append(subHead('The idea', back, back.label || ch.title));
     const card = el('div', 'tr-learn');
@@ -2468,7 +2468,7 @@
   let RV = null;
   function openReview() {
     session++; screen = 'review'; PATH = null; RETURN = null; RV = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const due = reviewDue(), all = P.review || [], soon = all.filter((x) => x.due === addDays(1)).length;
     hub.append(backHead('Review', openHub), el('p', 'tr-note', 'Everything you miss comes back: the next day, then after 3 days, then after a week. Get it right three times in a row and it counts as learned.'));
     const mini = el('div', 'tr-mini');
@@ -2926,7 +2926,7 @@
   const SPEED_N = 5, PACE = 15000;
   function openSpeed() {
     session++; screen = 'speed'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     hub.append(backHead('Speed rounds', openHub), el('p', 'tr-note', 'Five easy puzzles on one pattern. The clock is soft — nothing fails on time — but aim for under 15 seconds each. Fast, correct and often: that is how patterns stick.'));
     const list = el('div', 'tr-list');
     for (const [th, label] of SPEED) {
@@ -3401,23 +3401,40 @@
   /* accuracy, game by game: a small line chart with one dot per game, colored by the result.
      Tap (or focus and press Enter on) a dot to see that game underneath, with a way to open it. -> [chart, caption] */
   function accSpark(series) {
-    const W = 300, H = 64, pad = 6, n = series.length;
+    const W = 300, H = 76, pad = 8, n = series.length;
     const lo = Math.max(0, Math.min(...series.map((s) => s.acc)) - 4), hi = Math.min(100, Math.max(...series.map((s) => s.acc)) + 4);
     const x = (i) => pad + (n === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (n - 1)), y = (v) => H - pad - (v - lo) / Math.max(1, hi - lo) * (H - 2 * pad);
     const avg = series.reduce((a, s) => a + s.acc, 0) / n;
-    const pts = series.map((s, i) => x(i).toFixed(1) + ',' + y(s.acc).toFixed(1)).join(' ');
+    /* a smooth line that never overshoots the dots (monotone cubic), with a soft fade underneath */
+    const P = series.map((s, i) => [x(i), y(s.acc)]), f = (v) => v.toFixed(1);
+    const slope = [], m = [];
+    for (let i = 0; i < n - 1; i++) slope[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]);
+    for (let i = 0; i < n; i++) m[i] = i === 0 ? slope[0] : i === n - 1 ? slope[n - 2] : slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (!slope[i]) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / slope[i], c = m[i + 1] / slope[i], q = a * a + c * c;
+      if (q > 9) { const t = 3 / Math.sqrt(q); m[i] = t * a * slope[i]; m[i + 1] = t * c * slope[i]; }
+    }
+    let line = n > 1 ? 'M' + f(P[0][0]) + ' ' + f(P[0][1]) : '';
+    for (let i = 0; i < n - 1; i++) {
+      const h = (P[i + 1][0] - P[i][0]) / 3;
+      line += ' C' + f(P[i][0] + h) + ' ' + f(P[i][1] + m[i] * h) + ' ' + f(P[i + 1][0] - h) + ' ' + f(P[i + 1][1] - m[i + 1] * h) + ' ' + f(P[i + 1][0]) + ' ' + f(P[i + 1][1]);
+    }
+    const area = n > 1 ? line + ' L' + f(P[n - 1][0]) + ' ' + H + ' L' + f(P[0][0]) + ' ' + H + ' Z' : '';
     const what = (s) => [shortDate(s.at), s.g?.mode === 'cpu' ? 'vs computer' : s.g?.mode === 'live' ? 'online' : '', s.res === 'win' ? 'won' : s.res === 'loss' ? 'lost' : 'drawn', 'accuracy ' + Math.round(s.acc)].filter(Boolean).join(' · ');
     const at = (s, i) => 'cx="' + x(i).toFixed(1) + '" cy="' + y(s.acc).toFixed(1) + '"';
-    const dots = series.map((s, i) => '<circle ' + at(s, i) + ' r="3.6" class="dot ' + (s.res === 'win' ? 'w' : s.res === 'loss' ? 'l' : 'd') + '"/>').join('');
+    const dots = series.map((s, i) => '<circle ' + at(s, i) + ' r="4" class="dot ' + (s.res === 'win' ? 'w' : s.res === 'loss' ? 'l' : 'd') + '"/>').join('');
     const hits = series.map((s, i) => '<circle ' + at(s, i) + ' r="12" class="hit" tabindex="0" role="button" aria-label="' + what(s) + '"/>').join('');
     const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="group" aria-label="Accuracy in each of your last ' + n + ' games, average ' + avg.toFixed(1) + '">' +
+      '<defs><linearGradient id="trSparkFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+      (n > 1 ? '<path d="' + area + '" class="area" fill="url(#trSparkFade)"/>' : '') +
       '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(avg).toFixed(1) + '" y2="' + y(avg).toFixed(1) + '" class="avg"/>' +
-      (n > 1 ? '<polyline points="' + pts + '" class="ln"/>' : '') + dots + hits + '</svg>';
+      (n > 1 ? '<path d="' + line + '" class="ln"/>' : '') + dots + hits + '</svg>';
     const box = el('div', 'tr-spark'); box.innerHTML = svg;
     const cap = el('div', 'tr-spark-pick', 'Tap a dot to see that game.');
     const dotEls = [...box.querySelectorAll('circle.dot')];
     const pick = (i) => {
-      dotEls.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('r', k === i ? '5.4' : '3.6'); });
+      dotEls.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('r', k === i ? '5.6' : '4'); });
       const s = series[i]; cap.replaceChildren(el('span', '', what(s))); cap.classList.add('on');
       if (canOpen(s.g)) cap.append(btn('Open ›', 'tr-chip tr-mini-link', () => openStyleGame(s.g)));
     };
@@ -3430,7 +3447,8 @@
   function openStyle() {
     session++; screen = 'style'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
     try { backfillGames(); fillFinish(); } catch { /* history is optional */ }
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
+    hub.classList.add('tr-style-page');   /* its own calm palette: your color stays out of this page */
     let S = styleStats(STYLE_FILTER);
     if (STYLE_FILTER !== 'all' && S.N < 3) { STYLE_FILTER = 'all'; S = styleStats('all'); }
     hub.append(backHead('Your style', openHub), el('p', 'tr-note', S.N ? 'Read from your last ' + S.N + (S.N === 1 ? ' game' : ' games') + (STYLE_FILTER === 'cpu' ? ' against the computer' : STYLE_FILTER === 'online' ? ' online' : ' — online and against the computer') + '. Every finished game adds to it.' : 'Your style builds up from your games. After each game, the end card reads your plan — it all collects here.'));
@@ -3591,7 +3609,7 @@
   async function openMatchesPage(filter) {
     if (filter) MATCH_FILTER = filter;
     session++; const my = session; screen = 'matches'; PATH = null; RETURN = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
-    hub.classList.remove('tr-sg-page', 'tr-ed-page'); hub.replaceChildren();
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     hub.append(backHead('Matches', openHub), el('p', 'tr-note', 'Every game that finished with a win, loss or draw. Games that were ended early never count.'));
     const segRow = el('div', 'tr-seg tr-match-seg');
     for (const [v, label] of [['all', 'All'], ['human', 'Humans'], ['cpu', 'Computer']]) { const b = btn(label, MATCH_FILTER === v ? 'on' : '', () => openMatchesPage(v)); b.setAttribute('aria-pressed', String(MATCH_FILTER === v)); segRow.append(b); }

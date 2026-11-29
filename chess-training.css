@@ -812,3 +812,31 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-phase-tile { padding: 12px 11px 11px; }
 .tr-phase-tile .tr-bar { background: rgba(255,255,255,.08); }
 @media (prefers-reduced-motion: reduce) { .tr-axis-track em, .tr-axis-track i { transition: none; } }
+
+/* Your style has its own calm palette: your color never reaches this page. Silver replaces the accent,
+   and good/bad use softer greens and corals so the data reads without shouting. */
+.tr-style-page { --accent: #d1d1d6; --accent-rgb: 209,209,214; --accent-hi: #f2f2f7; --accent-lt: #e5e5ea; --accent-dk: #aeaeb2; --on-accent: #111114;
+  --tr-good: #63d18c; --tr-red: #ff8077; --tr-red-soft: rgba(255,128,119,.14); --sty-bad: #ff8077; }
+.tr-style-page .tr-back, .tr-style-page .tr-link { color: #d1d1d6 !important; }
+.tr-style-page .tr-axis-track em.bad, .tr-style-page .tr-spark circle.l, .tr-style-page .tr-spark-key i.l { background: var(--sty-bad); fill: var(--sty-bad); }
+.tr-style-page .tr-axis-ends b.on.bad, .tr-style-page .tr-spark-head em.down, .tr-style-page .tr-phase-tile.weak b { color: var(--sty-bad); }
+.tr-style-page .tr-trait.bad { background: rgba(255,128,119,.13); color: var(--sty-bad); }
+.tr-style-page .tr-trait.good { background: rgba(99,209,140,.13); color: var(--tr-good); }
+.tr-style-page .tr-phase-tile.weak { background: rgba(255,128,119,.07); box-shadow: inset 0 0 0 1px rgba(255,128,119,.28); }
+.tr-style-page .tr-phase-tile em { color: var(--sty-bad); }
+.tr-style-page .tr-bar-row.warn .tr-bar i, .tr-style-page .tr-phase-tile.weak .tr-bar i { background: linear-gradient(90deg, rgba(255,128,119,.75), #ff8077); }
+.tr-style-page .tr-style-card .tr-bar i { background: linear-gradient(90deg, #8e8e93, #c7c7cc); }
+.tr-style-page .tr-style-card .tr-bar, .tr-style-page .tr-axis-track span { box-shadow: inset 0 .5px 0 rgba(0,0,0,.35); }
+/* Focus next: a quiet card with a coral title and a white button (no color wash) */
+.tr-style-page .tr-focus { background: #1f1f22; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.05); }
+.tr-style-page .tr-focus .tr-label { color: var(--sty-bad); }
+.tr-style-page .tr-focus .tr-btn { background: #f2f2f7 !important; color: #111114 !important; box-shadow: none !important; }
+/* accuracy chart: smooth silver line over a soft fade, dots ringed in the card color */
+.tr-style-page .tr-spark svg { height: 76px; }
+.tr-style-page .tr-spark .ln { fill: none; stroke: rgba(242,242,247,.9); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tr-style-page .tr-spark .area { stroke: none; }
+.tr-style-page .tr-spark .avg { stroke: rgba(255,255,255,.18); stroke-dasharray: 2 4; }
+.tr-style-page .tr-spark circle.dot { stroke: #1c1c1f; stroke-width: 2.25; }
+.tr-style-page .tr-spark circle.dot.on { stroke: #f2f2f7; stroke-width: 2; }
+.tr-style-page .tr-spark circle.d { fill: #a1a1a8; }
+.tr-style-page .tr-spark-key i { width: 6px; height: 6px; }
