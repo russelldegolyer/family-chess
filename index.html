@@ -1159,7 +1159,7 @@ body.compact .bottom-bar, body.compact .bottom-bar .mine, body.compact .bottom-b
 body.compact .bottom-bar .controls .ctl.icon-only, body.compact .bottom-bar .controls #btnResign, body.compact .bottom-bar .controls #btnPause, body.compact .bottom-bar .mine .icon-btn.round { width: 31px !important; min-width: 31px !important; }
 body.compact .bottom-bar .controls #btnNew, body.compact .bottom-bar .controls #btnUndo { width: auto !important; min-width: 0 !important; padding: 0 4px !important; }
 body.compact .bottom-bar .mine .view2d-btn { width: 44px !important; min-width: 44px !important; }
-@media (max-width: 385px) { body.compact .bottom-bar, body.compact .bottom-bar .mine, body.compact .bottom-bar .controls { gap: 2px !important; } body.compact .bottom-bar .controls .ctl.icon-only, body.compact .bottom-bar .controls #btnResign, body.compact .bottom-bar .controls #btnPause, body.compact .bottom-bar .mine .icon-btn.round { width: 29px !important; min-width: 29px !important; } body.compact .bottom-bar .mine .view2d-btn { width: 40px !important; min-width: 40px !important; } body.compact .bottom-bar .controls #btnNew, body.compact .bottom-bar .controls #btnUndo { padding: 0 3px !important; } }
+@media (max-width: 400px) { body.compact .bottom-bar, body.compact .bottom-bar .mine, body.compact .bottom-bar .controls { gap: 2px !important; } body.compact .bottom-bar .controls .ctl.icon-only, body.compact .bottom-bar .controls #btnResign, body.compact .bottom-bar .controls #btnPause, body.compact .bottom-bar .mine .icon-btn.round { width: 29px !important; min-width: 29px !important; } body.compact .bottom-bar .mine .view2d-btn { width: 40px !important; min-width: 40px !important; } body.compact .bottom-bar .controls #btnNew, body.compact .bottom-bar .controls #btnUndo { padding: 0 3px !important; } }
 .bottom-bar .view2d-btn span { display: inline !important; font: 700 14px/1 var(--body) !important; letter-spacing: .02em; }
 body.compact .bottom-bar .mine .view2d-btn { height: 40px !important; min-height: 40px !important; margin-left: 0; }
 /* chat header: everything on one line, collapse arrow at the far right */
@@ -1306,7 +1306,8 @@ body.compact:not(.landscape) .bottom-bar { justify-content: space-evenly !import
 body.compact:not(.landscape) .bottom-bar .controls, body.compact:not(.landscape) .bottom-bar .mine { display: contents !important; }
 body.compact:not(.landscape) .bottom-bar .controls > * { order: 1; }
 body.compact:not(.landscape) .bottom-bar .mine > * { order: 2; }
-@media (max-width: 385px) { body.compact:not(.landscape) .bottom-bar .controls #btnSave, body.compact:not(.landscape) .bottom-bar .controls #btnResign, body.compact:not(.landscape) .bottom-bar .controls #btnPause, body.compact:not(.landscape) .bottom-bar .controls .ctl.icon-only { width: 27px !important; min-width: 27px !important; } body.compact:not(.landscape) .bottom-bar .controls .ctl:has(.ctl-word) { padding-left: 3px !important; padding-right: 3px !important; } }
+/* up to 400px wide (iPhone 12-16 included): with Save showing, the full toolbar would run under the chat button */
+@media (max-width: 400px) { body.compact:not(.landscape) .bottom-bar .controls #btnSave, body.compact:not(.landscape) .bottom-bar .controls #btnResign, body.compact:not(.landscape) .bottom-bar .controls #btnPause, body.compact:not(.landscape) .bottom-bar .controls .ctl.icon-only { width: 27px !important; min-width: 27px !important; } body.compact:not(.landscape) .bottom-bar .controls .ctl:has(.ctl-word) { padding-left: 3px !important; padding-right: 3px !important; } }
 @media (max-width: 400px) { body.compact .panel-head .chat-tools .chat-tool:not(.chat-word), body.compact .panel-head #btnChatResign, body.compact .panel-head #btnChatPause, body.compact .panel-head #btnChatSave { width: 27px !important; min-width: 27px !important; padding: 0 !important; } body.compact .panel-head .chat-tools .chat-tool.chat-word { padding: 0 5px !important; font-size: 14.5px !important; } body.compact .panel-head .chat-tools { gap: 0 !important; } body.compact .panel-head .chat-title { font-size: 16px !important; } }
 
 /* resumed saved game: who played what last */
@@ -1415,6 +1416,30 @@ body.compact #plateBottom.plate-floating .chess-clock.low .chess-clock-time { co
 body.pregame #plateBottom.plate-floating, body.training #plateBottom.plate-floating, body.reviewing #plateBottom.plate-floating .chess-clock { visibility: hidden !important; }
 @media (max-width: 400px) { body.compact #plateBottom.plate-floating .orb { display: none !important; }
   body.compact #plateBottom.plate-floating .pname, body.clock-in-plate #plateTop .pname { font-size: 16px !important; } }
+/* Hint (games against the computer): a bulb, the word and how many are left. Green, like the arrow it draws.
+   Floats at the bottom right of the play area (phones: level with your plate); phone landscape: in the control grid. */
+#btnHint { --hint: #30d158; gap: 6px; }
+#btnHint .hint-bulb { flex: none; color: var(--hint); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#btnHint .hint-bulb .bulb { fill: currentColor; fill-opacity: 0; transition: fill-opacity .2s ease; }
+#btnHint.on .hint-bulb .bulb { fill-opacity: .3; }
+#btnHint.busy .hint-bulb { animation: hintThink 1s ease-in-out infinite; }
+@keyframes hintThink { 50% { opacity: .35; } }
+#btnHint .ctl-word, body.compact #btnHint .ctl-word, body.tight:not(.compact) .controls #btnHint .ctl-word { display: inline !important; font: 600 15px/1 var(--body); letter-spacing: -.01em; }
+#btnHint .hint-n { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 999px;
+  font: 700 12px/1 var(--body); font-variant-numeric: tabular-nums; color: var(--hint); background: rgba(48,209,88,.16); }
+#btnHint.none .hint-n { color: #8e8e93; background: rgba(255,255,255,.08); }
+.bottom-bar #btnHint:not(.on) { border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+.bottom-bar #btnHint { width: auto !important; min-width: 0 !important; padding: 0 9px !important; border-radius: 999px; }
+#btnHint.on { background: rgba(48,209,88,.14) !important; box-shadow: inset 0 0 0 1px rgba(48,209,88,.45) !important; }
+body.short .bottom-bar .controls #btnHint .ctl-word { display: none !important; }
+#btnHint.hint-floating { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); z-index: 31; width: auto !important; min-width: 0 !important; height: 44px; padding: 0 11px 0 10px !important; gap: 7px;
+  color: #f2f2f6; background: rgba(12,12,14,.92) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 8px 22px rgba(0,0,0,.4) !important; }
+#btnHint.hint-floating.on { background: rgba(14,36,22,.94) !important; box-shadow: inset 0 0 0 1.5px rgba(48,209,88,.6), 0 8px 22px rgba(0,0,0,.4) !important; }
+#btnHint.hint-floating:disabled { opacity: 1; }
+#btnHint.hint-floating:disabled > * { opacity: .4; }
+body.pregame #btnHint.hint-floating, body.training #btnHint.hint-floating, body:has(#endCard:not([hidden])) #btnHint.hint-floating,
+body:has(#ui > .overlay:not([hidden])) #btnHint.hint-floating, body:has(#collection:not([hidden])) #btnHint.hint-floating { visibility: hidden !important; }
+@media (prefers-reduced-motion: reduce) { #btnHint.busy .hint-bulb { animation: none; opacity: .6; } #btnHint .hint-bulb .bulb { transition: none; } }
 .side-pick { position: fixed; z-index: 35; left: 50%; transform: translateX(-50%); top: calc(max(19px, env(safe-area-inset-top, 0px) + 7px) + 62px); width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 14px 12px; border-radius: 22px; background: rgba(22,22,25,.95);
   box-shadow: inset 0 0 0 1px var(--hair), 0 14px 36px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
@@ -1528,6 +1553,7 @@ body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
     <div class="controls" role="group" aria-label="Game controls">
       <button class="ctl" id="btnNew" type="button" aria-label="Home"><span class="ctl-word">Home</span></button>
       <button class="ctl" id="btnUndo" type="button" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" disabled><span class="ctl-word">Undo</span></button>
+      <button class="ctl hint-btn" id="btnHint" type="button" aria-label="Hint: show a good move" title="Show a good move" hidden><svg class="hint-bulb" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path class="bulb" d="M12 3.1a5.9 5.9 0 0 0-3.5 10.65c.62.46.95 1.13.95 1.9v.55h5.1v-.55c0-.77.33-1.44.95-1.9A5.9 5.9 0 0 0 12 3.1z"/><path d="M9.7 18.9h4.6M10.7 21.3h2.6"/></svg><span class="ctl-word">Hint</span><b class="hint-n" aria-hidden="true">3</b></button>
       <button class="ctl" id="btnResign" type="button" aria-label="Resign" title="Resign" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Resign</span></button>
       <button class="ctl save-btn" id="btnSave" type="button" aria-label="Save game" title="Save game" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
       <button class="ctl game-pause" id="btnPause" type="button" aria-label="Pause game" title="Pause game" hidden><svg class="pause-symbol" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><g class="pause-bars"><rect x="6" y="4.5" width="4" height="15" rx="1.3" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.3" fill="currentColor"/></g><path class="resume-triangle" d="M8 5.1a1 1 0 0 1 1.55-.85l10 6.9a1.05 1.05 0 0 1 0 1.7l-10 6.9A1 1 0 0 1 8 18.9Z" fill="currentColor"/></svg><span class="pause-label">Pause</span></button>
@@ -3506,6 +3532,30 @@ const ringShadowMat = basic({ color: 0x120c08, opacity: 0.5 });
 const dotGeo = new THREE.PlaneGeometry(0.2, 0.2), ringGeo = new THREE.RingGeometry(0.43, 0.465, 64), ringShadowGeo = new THREE.RingGeometry(0.465, 0.49, 64);
 for (let i = 0; i < 28; i++) MK.dots.push(flatMesh(dotGeo, dotMat, 0.006));
 MK.resume = [0xffffff,0xffffff,0,0].map((_, i) => flatMesh(sqGeo, basic({ color: i < 2 ? 0x64d2ff : 0xff9f0a, opacity: i % 2 ? 0.5 : 0.3 }), 0.0049));
+/* hint: the two squares in green, plus a flat arrow with a dark edge (built when a hint shows) */
+const HINT_HEX = 0x30d158, HINT_COL = '#30d158';
+MK.hint = [0.2, 0.34].map((o) => flatMesh(sqGeo, basic({ color: HINT_HEX, opacity: o }), 0.0049));
+const hintArrow3D = { key: '', meshes: [], mats: [basic({ color: 0x000000, opacity: 0.5 }), basic({ color: HINT_HEX, opacity: 0.92 })] };
+function arrowShape3D(from, to, grow) {
+  const [x1, z1] = sqXZ(from), [x2, z2] = sqXZ(to), L = Math.hypot(x2 - x1, z2 - z1) || 1, ux = (x2 - x1) / L, uz = (z2 - z1) / L;
+  const nx = -uz, nz = ux, ax = x1 + ux * (0.22 - grow), az = z1 + uz * (0.22 - grow), bx = x2 - ux * 0.38, bz = z2 - uz * 0.38;
+  const hw = 0.085 + grow, hh = 0.3 + grow * 1.6, tip = 0.4 + grow * 1.8;
+  const P = (x, z) => new THREE.Vector2(x, -z);   /* flatMesh lies the shape down: shape y becomes -z */
+  return new THREE.Shape([P(ax + nx * hw, az + nz * hw), P(bx + nx * hw, bz + nz * hw), P(bx + nx * hh, bz + nz * hh), P(bx + ux * tip, bz + uz * tip),
+    P(bx - nx * hh, bz - nz * hh), P(bx - nx * hw, bz - nz * hw), P(ax - nx * hw, az - nz * hw)]);
+}
+function placeHintArrow3D(h) {
+  const key = h ? h.from + h.to : '';
+  if (key === hintArrow3D.key) return;
+  hintArrow3D.key = key;
+  for (const m of hintArrow3D.meshes) { markers.remove(m); m.geometry.dispose(); }
+  hintArrow3D.meshes = [];
+  if (!h) return;
+  hintArrow3D.meshes = [0.055, 0].map((grow, i) => {
+    const m = flatMesh(new THREE.ShapeGeometry(arrowShape3D(h.from, h.to, grow)), hintArrow3D.mats[i], 0.0062 + i * 0.0002);
+    m.renderOrder = 5 + i; m.position.set(0, m.userData.y, 0); m.visible = true; return m;
+  });
+}
 MK.zone = []; const zoneMat = basic({ color: 0xff3b30, opacity: 0.38 }), zoneGeo = new THREE.PlaneGeometry(0.94, 0.94);
 for (let i = 0; i < 64; i++) MK.zone.push(flatMesh(zoneGeo, zoneMat, 0.0047));
 for (let i = 0; i < 12; i++) MK.rings.push([flatMesh(ringGeo, ringMat, 0.006), flatMesh(ringShadowGeo, ringShadowMat, 0.0058)]);
@@ -3530,6 +3580,9 @@ const LEVEL_NAME = { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' };
 const cpu = { human: 'w', level: clamp(Number(store.get('sg.level', 2)) || 2, 1, 5) };
 let thinking = null;
 let lockUntil = 0;
+const HINTS_PER_GAME = 3;   /* hints against the computer, per game (see askHint) */
+const hint = { key: null, left: HINTS_PER_GAME, uci: null, version: -1, on: false, busy: false, seq: 0, job: 0 };
+let hintWorker = null;
 
 let mySeat = null;
 let viewSide = 'w';
@@ -3711,6 +3764,7 @@ function updateMarkers() {
   for (; ri < MK.rings.length; ri++) { MK.rings[ri][0].visible = false; MK.rings[ri][1].visible = false; }
   placeSq(MK.hover, live && VIEW === '3d' ? (pending ? pending.to : hoverSq) : null);
   MK.hover.material.opacity = pending ? 0.3 : 0.12;
+  { const h = hintMove(); placeSq(MK.hint[0], h && h.from); placeSq(MK.hint[1], h && h.to); placeHintArrow3D(h); }
   markers2D();
   requestRender();
 }
@@ -3809,6 +3863,7 @@ function updateStatus() {
   s.classList.toggle('notice',notice);
   s.classList.toggle('alert',alert||penalty);
   $('btnUndo').disabled=$('btnChatUndo').disabled=!canUndo();
+  updateHint();
 }
 function updatePlates() { fillPlate($('plateTop'), other(viewSide)); fillPlate($('plateBottom'), viewSide); updateStatus(); updateCapStrips(); renderSidePick(); }
 /* Phones: captured pieces and the material lead (+N), like chess.com. The opponent's line sits under their
@@ -3850,6 +3905,33 @@ function placeMyPlate() {
   }
   return float ? pl : null;
 }
+/* The Hint button floats at the bottom right of the play area, so the toolbar never gets wider: on phones level with
+   your plate, on larger screens just above the toolbar's height beside the board (stepping above the "Picking up
+   where you left off" card while it shows). Phone landscape keeps it in the control grid, its home. */
+let hintHome = null;
+function placeHint(plate) {
+  const btn = $('btnHint'); if (!btn) return null;
+  if (!hintHome) { hintHome = document.createComment('btnHint'); btn.before(hintHome); }
+  const b = document.body.classList, bar = document.querySelector('.bottom-bar')?.getBoundingClientRect();
+  if (btn.hidden || b.contains('short') || b.contains('chat2d') || !bar || !bar.height) {
+    if (btn.classList.contains('hint-floating')) { hintHome.after(btn); btn.classList.remove('hint-floating'); btn.style.bottom = btn.style.right = ''; }
+    return null;
+  }
+  if (btn.parentNode !== document.body) document.body.append(btn);
+  btn.classList.add('hint-floating');
+  const h = btn.offsetHeight || 44, w = btn.offsetWidth || 100, pr = plate ? plate.getBoundingClientRect() : null;
+  if (pr && pr.height) {
+    btn.style.right = '';
+    btn.style.bottom = Math.round(window.innerHeight - (pr.top + pr.height / 2) - h / 2) + 'px';
+    return btn;
+  }
+  const right = Math.round(Math.max(16, (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--area-r')) || 0) + 10));
+  let bottom = window.innerHeight - bar.top + 10;
+  const rb = $('resumeBanner'), rr = rb && !rb.hidden && rb.getClientRects().length ? rb.getBoundingClientRect() : null;
+  if (rr && rr.height && rr.right > window.innerWidth - right - w && rr.top < window.innerHeight - bottom) bottom = window.innerHeight - rr.top + 8;
+  btn.style.right = right + 'px'; btn.style.bottom = Math.round(bottom) + 'px';
+  return btn;
+}
 /* Online, before the first move: a simple White / Black picker for both players. Tapping the other side switches
    seats for both of you (server checks nothing has been played yet). */
 function renderSidePick() {
@@ -3880,7 +3962,7 @@ function updateCapStrips() {
   const top = capStrip('capTop'), bot = capStrip('capBottom');
   const b = document.body.classList;
   const show = ((compact && !b.contains('landscape')) || b.contains('short')) && !b.contains('pregame') && !b.contains('training') && !review && G.mode !== 'connecting' && $('endCard')?.hidden !== false;
-  if (!show) { top.hidden = bot.hidden = true; placeMyPlate(); return; }
+  if (!show) { top.hidden = bot.hidden = true; placeHint(placeMyPlate()); return; }
   const pos = displayPos();
   const tHas = fillCapStrip(top, other(viewSide), pos), bHas = fillCapStrip(bot, viewSide, pos);
   const pr = $('plateTop').getBoundingClientRect(), bar = document.querySelector('.bottom-bar')?.getBoundingClientRect();
@@ -3889,6 +3971,7 @@ function updateCapStrips() {
     const rb = document.querySelector('.resume-banner'), rr = rb && !rb.hidden && rb.getClientRects().length ? rb.getBoundingClientRect() : null;
     const chat = b.contains('chat2d') ? $('panel')?.getBoundingClientRect() : null;
     const mine = placeMyPlate(), mp = mine && !document.body.classList.contains('pregame') ? mine.getBoundingClientRect() : null;
+    const hb = placeHint(mine), hr = hb ? hb.getBoundingClientRect() : null;
     const rail = b.contains('short') ? document.querySelector('.bottom-bar .controls')?.getBoundingClientRect() : null;
     if (rail && rail.height) {        /* phone landscape: just above the control column */
       bot.style.left = Math.round(rail.left) + 'px'; bot.style.bottom = Math.round(window.innerHeight - rail.top + 6) + 'px';
@@ -3897,7 +3980,8 @@ function updateCapStrips() {
     } else if (mp && mp.width) {      /* beside your plate, or above it when there is no room */
       const sw = bot.getBoundingClientRect().width || 120;
       const vb = $('voiceBox'), vr = vb && vb.classList.contains('show') && !vb.classList.contains('inline') ? vb.getBoundingClientRect() : null;
-      const roomRight = vr && vr.width && vr.bottom > mp.top - 4 && vr.top < mp.bottom + 4 ? vr.left - 8 : window.innerWidth - 8;   /* never under the mic */
+      let roomRight = vr && vr.width && vr.bottom > mp.top - 4 && vr.top < mp.bottom + 4 ? vr.left - 8 : window.innerWidth - 8;   /* never under the mic */
+      if (hr && hr.width && hr.bottom > mp.top - 4 && hr.top < mp.bottom + 4) roomRight = Math.min(roomRight, hr.left - 8);   /* nor under Hint */
       if (mp.right + 8 + sw <= roomRight) { bot.style.left = Math.round(mp.right + 8) + 'px'; bot.style.bottom = Math.round(window.innerHeight - (mp.top + mp.height / 2) - 13) + 'px'; }
       else { bot.style.left = Math.round(mp.left + 6) + 'px'; bot.style.bottom = Math.round(window.innerHeight - mp.top + 8) + 'px'; }
     } else { bot.style.left = Math.round(bar.left + 10) + 'px'; bot.style.bottom = Math.round(window.innerHeight - bar.top + 10) + 'px'; }
@@ -4785,6 +4869,7 @@ function markers2D() {
       cell(m.from, { fill: color, opacity: 0.22 }); cell(m.to, { fill: color, opacity: 0.38 });
       arrow2D(m.from, m.to, color, 0.26, 0.15);
     } }
+  { const h = hintMove(); if (h) { cell(h.from, { fill: HINT_COL, opacity: 0.22 }); cell(h.to, { fill: HINT_COL, opacity: 0.38 }); arrow2D(h.from, h.to, HINT_COL, 0.28, 0.17); } }
   if (pawnPick) for (const sq of pawnPick.squares) { const [c, r] = sqCR(sq); sv('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.45, fill: 'none', stroke: '#ff453a', 'stroke-width': 0.08 }, g); }
 }
 function layout2D() {
@@ -5377,6 +5462,79 @@ function scheduleComputerApply(t) {
     updateAll();
   }, wait);
 }
+
+/* ------------------------------------------------------------------ hints (games against the computer)
+   Three per game. A hint shows one good move for your side as a green arrow and names it. Tapping again hides it
+   or shows the same hint again for free; your move, Undo or a new game clears it. Stockfish when this browser runs
+   it, otherwise the built-in engine at full strength. Practice only: nothing is saved anywhere. */
+function hintEngine(fen) {
+  let jsP = null;
+  const js = () => jsP || (jsP = new Promise((done) => {
+    try { hintWorker = hintWorker || new Worker(URL.createObjectURL(new Blob([$('engineSrc').textContent], { type: 'text/javascript' }))); }
+    catch { done(null); return; }
+    const w = hintWorker, id = ++hint.job;
+    const t = setTimeout(() => { if (hintWorker === w) { w.terminate(); hintWorker = null; } done(null); }, 6000);
+    w.onmessage = (e) => { if (e.data?.id !== id) return; clearTimeout(t); done(e.data.move || null); };
+    w.postMessage({ id, fen, level: 5, budget: 900 });
+  }));
+  const SF = window.ChessStockfish;
+  if (!SF || !SF.available()) return js();
+  return new Promise((done) => {
+    let over = false;
+    const finish = (m) => { if (!over) { over = true; clearTimeout(slow); done(m); } };
+    const slow = setTimeout(() => js().then(finish), 6000);   /* Stockfish still loading on a slow line: the built-in engine answers */
+    SF.search({ fen, ms: 700 }).then((r) => (r?.move ? finish(r.move) : js().then(finish)), () => js().then(finish));
+  });
+}
+function pregameUp() { return document.body.classList.contains('pregame'); }
+function hintReady() {
+  return G.mode === 'cpu' && G.status === 'active' && !review && !pregameUp() && !thinking && G.pos.chess.turn() === cpu.human
+    && window.ChessClock?.snapshot?.().clockState === 'running';
+}
+function hintMove() {
+  if (!hint.on || !hint.uci || hint.version !== G.version || review || G.mode !== 'cpu' || G.status !== 'active') return null;
+  return { from: hint.uci.slice(0, 2), to: hint.uci.slice(2, 4) };
+}
+function updateHint() {
+  const btn = $('btnHint'); if (!btn) return;
+  if (hint.key !== G.key) Object.assign(hint, { key: G.key, left: HINTS_PER_GAME, uci: null, version: -1, on: false, busy: false, seq: hint.seq + 1 });
+  const show = G.mode === 'cpu' && G.status === 'active' && !review && !pregameUp();
+  if (btn.hidden !== !show) btn.hidden = !show;
+  if (!show) return;
+  const has = !!hint.uci && hint.version === G.version, on = has && hint.on;
+  btn.disabled = !hintReady() || (!has && hint.left <= 0);
+  btn.classList.toggle('on', on);
+  btn.classList.toggle('busy', hint.busy);
+  btn.classList.toggle('none', hint.left <= 0);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-busy', String(hint.busy));
+  const n = btn.querySelector('.hint-n'); if (n.textContent !== String(hint.left)) n.textContent = hint.left;
+  const left = hint.left === 1 ? '1 hint left' : hint.left + ' hints left';
+  const label = on ? 'Hide the hint' : has ? 'Show the hint again' : hint.left ? 'Hint: show a good move (' + left + ')' : 'No hints left this game';
+  if (btn.title !== label) { btn.title = label; btn.setAttribute('aria-label', label); }
+}
+async function askHint() {
+  if (!hintReady() || hint.busy) return;
+  if (hint.uci && hint.version === G.version) { hint.on = !hint.on; updateMarkers(); updateHint(); return; }   /* same position: free */
+  if (hint.left <= 0) return;
+  if (pending) cancelPreview();   /* a half-made two-tap move goes back, so the hint reads against the real board */
+  const version = G.version, job = ++hint.seq;
+  hint.busy = true; updateHint();
+  const uci = await hintEngine(G.pos.chess.fen());
+  if (hint.seq !== job) return;   /* a new game started meanwhile */
+  hint.busy = false;
+  if (G.version !== version || !hintReady()) { updateHint(); return; }   /* you moved first: nothing spent */
+  const legal = G.pos.chess.moves({ verbose: true }), key = (m) => m.from + m.to + (m.promotion || '');
+  let mv = uci && legal.find((m) => key(m) === uci);
+  if (!mv) { const f = fallbackMove(G.pos.chess); mv = f && legal.find((m) => key(m) === f); }
+  if (!mv) { updateHint(); return; }
+  Object.assign(hint, { left: hint.left - 1, uci: key(mv), version, on: true });
+  updateMarkers(); updateHint();
+  const words = spoken(mv);
+  toast('Hint: ' + words[0].toUpperCase() + words.slice(1), 3200);
+  announce('Hint: ' + words + '. ' + (hint.left === 1 ? '1 hint left.' : hint.left + ' hints left.'));
+}
+$('btnHint').addEventListener('click', () => void askHint());
 
 /* ------------------------------------------------------------------ undo */
 function undoPlan() {
@@ -6201,7 +6359,7 @@ const RESUME_COL = { w: '#64d2ff', b: '#ff9f0a' };
 function renderResumeBanner() {
   const el = $('resumeBanner'); if (!el) return;
   const rm = resumeMoves();
-  if (!rm || !rm.length) { el.hidden = true; return; }
+  if (!rm || !rm.length) { if (!el.hidden) { el.hidden = true; placeHint(placeMyPlate()); } return; }
   el.replaceChildren();
   const head = document.createElement('b'); head.textContent = 'Picking up where you left off'; el.append(head);
   const row = document.createElement('div'); row.className = 'rb-row';
@@ -6216,6 +6374,7 @@ function renderResumeBanner() {
   turn.textContent = (G.pos.chess.turn() === 'w' ? 'White' : 'Black') + ' to move' + (G.status === 'waiting' ? ' · waiting for your opponent to join' : '');
   el.append(turn);
   el.hidden = false;
+  placeHint(placeMyPlate());
 }
 window.familyChessSaved = Object.freeze({ load: loadSavedGame });
 window.familyChessToast = (m, ms) => toast(m, ms || 3600);

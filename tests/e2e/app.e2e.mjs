@@ -65,6 +65,30 @@ test('a premove plays as soon as it is your turn', async () => {
   await ctx.close();
 });
 
+test('a hint against the computer shows one good move; playing it clears the arrow; three per game', async () => {
+  const { page, ctx, errors } = await open({ width: 390, height: 844, store: FAST });   /* phone size: the floating Hint button */
+  const click = await startCpu(page);
+  const state = () => page.evaluate(() => { const e = document.getElementById('btnHint'); return { hidden: e.hidden, disabled: e.disabled, on: e.classList.contains('on'), left: e.querySelector('.hint-n').textContent }; });
+  const marks = () => page.evaluate(() => [...document.querySelectorAll('#board2d rect[fill="#30d158"]')].map((r) => ({ sq: 'abcdefgh'[+r.getAttribute('x')] + (8 - +r.getAttribute('y')), o: r.getAttribute('opacity') })));
+  assert.deepEqual(await state(), { hidden: false, disabled: false, on: false, left: '3' });
+  for (let i = 1; i <= 3; i++) {
+    await page.evaluate(() => document.getElementById('btnHint').click());
+    await page.waitForFunction(() => document.getElementById('btnHint').classList.contains('on'), null, { timeout: 20000 });
+    assert.equal((await state()).left, String(3 - i));
+    const m = await marks(), from = m.find((x) => x.o === '0.22')?.sq, to = m.find((x) => x.o === '0.38')?.sq;
+    assert.ok(from && to, 'hint squares drawn');
+    const n = await page.evaluate(() => familyChessBoard.moves().length);
+    await click(from); await click(to);
+    await page.waitForFunction((n) => familyChessBoard.moves().length >= n + 2, n, { timeout: 15000, polling: 200 });
+    assert.equal((await page.evaluate(() => familyChessBoard.moves()))[n], from + to);
+    assert.deepEqual(await marks(), []);
+  }
+  await page.waitForTimeout(300);
+  assert.deepEqual(await state(), { hidden: false, disabled: true, on: false, left: '0' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('settings open and close; a PGN can be set up and copied back', async () => {
   const { page, ctx, errors } = await open({ store: FAST });
   await startCpu(page);
