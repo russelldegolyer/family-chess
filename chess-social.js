@@ -266,7 +266,7 @@ function paintAv(el,p){
     await window.familyChessOpenMatch(data,'play');
     openedGameIds.add(data);
     lobby.hidden=true;message('Game started against '+nameFor(c.challenger_id)+'.');
-   } else message('Invite declined.');
+   } else {message('Invite declined.');void Promise.resolve(api.functions.invoke('chess-notify-challenge',{body:{action:'declined',challenge_id:c.id}})).catch(()=>{});}
    await refreshData();
   }catch(e){$('cgAlertError').textContent=e.message||'Couldn’t respond.';}
   finally{requesting=false;$('cgAccept').disabled=false;$('cgDecline').disabled=false;}

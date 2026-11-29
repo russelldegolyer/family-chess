@@ -1,4 +1,5 @@
-// Secure best-effort web push for a Chess invite (60 s), a saved-game invite (10 min) or a friend request.
+// Secure best-effort web push for a Chess invite (60 s), a saved-game invite (10 min), a friend request,
+// or (action "declined") telling the sender their invite was declined.
 // (Voice chat is a walkie-talkie inside a shared game since D-40, so there is no call notification.)
 // Secrets CHESS_VAPID_PRIVATE_KEY + CHESS_VAPID_PUBLIC_KEY live ONLY in Supabase Edge Secrets.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -33,6 +34,7 @@ Deno.serve(async req=>{
   const body=await req.json().catch(()=>({}));
   const isTest=body?.action==="self_test";
   const isFriend=body?.action==="friend_request";
+  const isDeclined=body?.action==="declined";
   const challengeId=body?.challenge_id;
   if(isFriend&&!uuid(body?.target_id))return respond(400,{error:"Invalid player"});
   if(!isTest&&!isFriend&&!uuid(challengeId))return respond(400,{error:"Invalid challenge ID"});
@@ -50,6 +52,15 @@ Deno.serve(async req=>{
   } else if(isTest){
    c={id:null,challenger_id:user.id,target_id:user.id,status:"pending",kind:"play",
       expires_at:new Date(Date.now()+60000).toISOString(),push_sent_at:null};
+  } else if(isDeclined){
+   // Only the invited player, only for an invite they declined in the last 2 minutes; the push goes to the sender.
+   const {data:ch}=await admin.from("chess_challenges")
+    .select("id,challenger_id,target_id,status,kind,responded_at").eq("id",challengeId).maybeSingle();
+   if(!ch||ch.target_id!==user.id)return respond(403,{error:"Not your invite"});
+   if(ch.status!=="declined"||!ch.responded_at||Date.now()-Date.parse(ch.responded_at)>120000)
+    return respond(409,{error:"Invite was not just declined"});
+   c={id:ch.id,challenger_id:user.id,target_id:ch.challenger_id,status:"declined",kind:ch.kind==="saved"?"saved":"play",
+      expires_at:new Date(Date.now()+600000).toISOString(),push_sent_at:null};
   } else {
    const {data:challenge,error:challengeError}=await admin.from("chess_challenges")
     .select("id,challenger_id,target_id,status,expires_at,push_sent_at,kind")
@@ -79,7 +90,7 @@ Deno.serve(async req=>{
   if(subsError)return respond(500,{error:"Push subscriptions unavailable"});
   if(!subs?.length)return respond(200,{configured:true,sent:0});
   // An atomic update prevents repeated push spam if the client retries the request.
-  if(!isTest&&!isFriend){
+  if(!isTest&&!isFriend&&!isDeclined){
    const {data:claimed,error:claimError}=await admin.from("chess_challenges")
     .update({push_sent_at:new Date().toISOString()}).eq("id",c.id)
     .is("push_sent_at",null).eq("status","pending")
@@ -92,7 +103,11 @@ Deno.serve(async req=>{
   const name=String(sender?.display_name||"A family member").slice(0,40);
   const saved=c.kind==="saved",friend=c.kind==="friend";
   webpush.setVapidDetails("mailto:no-reply@auth.allseasonpestllc.com",publicKey,privateKey);
-  const message=JSON.stringify({
+  const message=JSON.stringify(isDeclined?{
+   title:"Invite declined",
+   body:name+(c.kind==="saved"?" declined your saved game. It’s still in Saved games.":" declined your invite to play."),
+   url:"/",tag:"chess-declined-"+c.id
+  }:{
    title:isTest?"Chess test":friend?"Friend request":saved?"Pick up your saved game":"Chess invite",
    body:isTest?"Notifications are working on this device.":friend?name+" wants to be friends on Chess. Tap Online to accept.":saved
     ?name+" wants to continue your saved game. Accept within 10 minutes."
@@ -100,7 +115,7 @@ Deno.serve(async req=>{
    url:isTest||friend?"/":"/?challenge="+c.id,
    tag:isTest?"chess-push-self-test":friend?"chess-friend-"+c.id:"chess-challenge-"+c.id
   });
-  const ttl=friend?86400:Math.max(1,Math.min(saved?600:60,Math.ceil((Date.parse(c.expires_at)-Date.now())/1000)));
+  const ttl=isDeclined?600:friend?86400:Math.max(1,Math.min(saved?600:60,Math.ceil((Date.parse(c.expires_at)-Date.now())/1000)));
   let sent=0,failed=0;
   const failureCodes: string[]=[];
   await Promise.all(subs.map(async sub=>{
@@ -124,7 +139,7 @@ Deno.serve(async req=>{
   // If the provider rejected every delivery, do not permanently consume
   // the one notification attempt. This allows a retry within the window.
   if(isFriend&&sent===0&&failed>0)await admin.from("chess_friendships").update({push_sent_at:null}).eq("id",c.id);
-  if(!isTest&&!isFriend&&sent===0&&failed>0){
+  if(!isTest&&!isFriend&&!isDeclined&&sent===0&&failed>0){
    await admin.from("chess_challenges").update({push_sent_at:null})
      .eq("id",c.id).eq("status","pending");
   }
