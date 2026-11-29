@@ -252,6 +252,37 @@
   /* the board re-fits around the lesson panel whenever it opens, closes or changes height */
   { let last = -1; new ResizeObserver(() => { const h = panel.hidden ? 0 : panel.offsetHeight; if (h !== last) { last = h; window.dispatchEvent(new Event('resize')); } }).observe(panel); }
   root.append(hub, top, panel);
+  /* swipe in from the left edge to go back a page, like Safari: the page follows the finger, then goes back (or closes Training from its home) */
+  {
+    const EDGE = 24; let sx = 0, sy = 0, st = 0, dx = 0, on = false, locked = false;
+    const backOf = () => hub.querySelector(':scope > .tr-head .tr-back') || hub.querySelector(':scope > .tr-head .tr-x');
+    hub.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; on = false; locked = false;
+      if (e.touches.length !== 1 || t.clientX > EDGE || !backOf()) return;
+      e.preventDefault(); /* keeps Safari's own back swipe from leaving the app */
+      sx = t.clientX; sy = t.clientY; st = performance.now(); dx = 0; on = true; hub.style.transition = 'none';
+    }, { passive: false });
+    hub.addEventListener('touchmove', (e) => {
+      if (!on) return; const t = e.touches[0]; const mx = t.clientX - sx, my = t.clientY - sy;
+      if (!locked) { if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) { on = false; hub.style.transform = ''; return; } if (mx > 6) locked = true; else return; }
+      e.preventDefault(); dx = Math.max(0, mx);
+      hub.style.transform = 'translateX(' + dx + 'px)'; hub.style.boxShadow = '-10px 0 30px rgba(0,0,0,.45)';
+    }, { passive: false });
+    const end = () => {
+      if (!on) return; on = false;
+      const w = hub.clientWidth || innerWidth, v = dx / Math.max(1, performance.now() - st);
+      const go = dx > w * 0.33 || (v > 0.5 && dx > 40);
+      hub.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+      if (!go) { hub.style.transform = ''; setTimeout(() => { hub.style.boxShadow = ''; hub.style.transition = ''; }, 230); return; }
+      hub.style.transform = 'translateX(' + w + 'px)';
+      setTimeout(() => {
+        const b = backOf(); hub.style.transition = 'none'; hub.style.transform = 'translateX(-8%)'; hub.style.opacity = '0'; hub.style.boxShadow = '';
+        b?.click(); hub.scrollTop = 0;
+        requestAnimationFrame(() => { hub.style.transition = 'transform .2s ease, opacity .2s ease'; hub.style.transform = ''; hub.style.opacity = ''; setTimeout(() => { hub.style.transition = ''; }, 220); });
+      }, 200);
+    };
+    hub.addEventListener('touchend', end); hub.addEventListener('touchcancel', end);
+  }
   document.addEventListener('DOMContentLoaded', () => document.body.append(root));
   if (document.body) document.body.append(root);
 

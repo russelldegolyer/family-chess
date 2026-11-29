@@ -78,3 +78,9 @@ test('course launch: lesson, challenge and chapter progress reset once; steps st
   assert.match(t, /const backName = \(\) => \(RETURN && RETURN\.label === 'Today' \? 'Back to today' : 'Back to chapter'\);/);
   assert.match(t, /g\.at > \(S\.base \|\| cstate\(b\.after\)\.at \|\| Infinity\)/);
 });
+
+test('Training pages: swipe in from the left edge goes back a page', () => {
+  const t = readFileSync(new URL('../chess-training.js', import.meta.url), 'utf8');
+  assert.match(t, /swipe in from the left edge to go back a page/);
+  assert.match(t, /hub\.addEventListener\('touchstart', [\s\S]*?\{ passive: false \}\);/);
+});
