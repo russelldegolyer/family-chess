@@ -29,6 +29,9 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 ## Unreleased
+### Improved
+- About Training is rewritten and redesigned. It opens with your own numbers: your rating on the five difficulty bands, how settled it is, and your chance of solving a puzzle below, at and above your level with exactly what a solve or a miss would do to your rating right now. Each section now explains why things work the way they do (Elo, where Lichess puzzles come from, spaced review, Lucena and Philidor) in a quieter line under the row, and shows your Review deck.
+- Swiping in from the left edge now also works on puzzle, drill, lesson and challenge screens: a round back arrow follows your finger and letting go goes back one step (to the chapter or list you came from), not out to the board.
 ### Fixed
 - Choosing a side: touching or swiping on the White / Black pill no longer lights up a big gray box over half of it; it looks the same as swiping the board.
 

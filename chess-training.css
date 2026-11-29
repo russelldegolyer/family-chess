@@ -879,3 +879,35 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-sheet:has(> .tr-about) .tr-about-item b { font-size: 16.5px; font-weight: 590; letter-spacing: -.012em; color: var(--tr-fg); }
 .tr-sheet:has(> .tr-about) .tr-about-item p { font-size: 14.5px; line-height: 1.42; letter-spacing: -.005em; color: #98989d; text-wrap: wrap; max-width: none; }
 .tr-sheet:has(> .tr-about) > .tr-about-foot { margin: 22px auto 0; padding: 0 12px; white-space: normal; font-size: 13px; line-height: 1.4; color: #6e6e73; text-wrap: balance; }
+/* About: your numbers (rating on the five bands, what the next puzzle is worth) and a quieter "why" line under rows */
+.tr-sheet:has(> .tr-about) > .tr-ab-hero { margin-top: 10px; padding: 18px 18px 16px; border-radius: 22px; background: #1c1c1e; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 16px; }
+.tr-ab-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.tr-ab-big { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tr-ab-big b { font-size: 44px; font-weight: 650; letter-spacing: -.035em; line-height: .95; color: var(--tr-fg); font-variant-numeric: tabular-nums; }
+.tr-ab-big span { font-size: 13.5px; color: #98989d; }
+.tr-ab-settle { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; padding-bottom: 2px; }
+.tr-ab-settle b { font-size: 17px; font-weight: 600; color: var(--tr-fg); font-variant-numeric: tabular-nums; }
+.tr-ab-settle span { font-size: 12px; color: #8e8e93; }
+.tr-ab-scale { position: relative; display: flex; gap: 3px; padding-top: 2px; }
+.tr-ab-seg { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.tr-ab-seg::before { content: ""; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); }
+.tr-ab-seg.on::before { background: rgba(var(--accent-rgb),.55); }
+.tr-ab-seg span { font-size: 10.5px; color: #6e6e73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-ab-seg.on span { color: var(--accent-hi); font-weight: 600; }
+.tr-ab-mark { position: absolute; top: -2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #1c1c1e, 0 2px 6px rgba(0,0,0,.5); }
+.tr-ab-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tr-ab-odd { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; row-gap: 6px; padding: 11px 12px; border-radius: 14px; background: rgba(255,255,255,.05); }
+.tr-ab-odd.mid { background: rgba(var(--accent-rgb),.12); box-shadow: inset 0 0 0 .5px rgba(var(--accent-rgb),.35); }
+.tr-ab-odd span { grid-column: 1 / -1; font-size: 11.5px; color: #8e8e93; white-space: nowrap; }
+.tr-ab-odd b { grid-column: 1 / -1; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--tr-fg); font-variant-numeric: tabular-nums; }
+.tr-ab-odd em { font-style: normal; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-ab-odd em.up { color: #63d18c; }
+.tr-ab-odd em.dn { color: #ff8077; text-align: right; }
+.tr-ab-note { margin: -4px 0 0; font-size: 12.5px; line-height: 1.4; color: #8e8e93; }
+.tr-sheet:has(> .tr-about) .tr-about-item p.tr-about-why { margin-top: 4px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.045); font-size: 13.5px; line-height: 1.42; color: #b4b4ba; }
+/* the back arrow that follows a left-edge swipe on puzzle, lesson and challenge screens */
+.tr-edge-back { position: fixed; left: 0; z-index: 2000; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; pointer-events: none;
+  color: #fff; background: rgba(44,44,46,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16), 0 8px 22px rgba(0,0,0,.45);
+  transition: background .15s ease, opacity .2s ease; }
+.tr-edge-back.go { background: rgba(var(--accent-rgb),.92); }
+.tr-edge-back svg { margin-left: -2px; }

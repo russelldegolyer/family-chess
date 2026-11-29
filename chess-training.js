@@ -283,6 +283,36 @@
     };
     hub.addEventListener('touchend', end); hub.addEventListener('touchcancel', end);
   }
+  /* the same swipe on a puzzle, lesson or challenge (the board fills the screen there, so nothing slides): a round back
+     arrow follows your finger in from the edge, and letting go once it's out goes back one step, the same as the top bar's back */
+  {
+    const EDGE = 22, GO = 70; let sx = 0, sy = 0, dx = 0, on = false, locked = false, tip = null;
+    const backBtn = () => (hub.hidden && !top.hidden && root.isConnected ? top.querySelector('.tr-back') : null);
+    const show = (x) => {
+      if (!tip) { tip = el('div', 'tr-edge-back'); tip.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; document.body.append(tip); }
+      const p = Math.min(1, x / GO);
+      tip.style.top = sy + 'px'; tip.style.opacity = String(p); tip.style.transform = 'translate(' + (Math.min(x, GO * 1.3) * 0.75 - 46) + 'px, -50%) scale(' + (0.7 + 0.3 * p) + ')';
+      tip.classList.toggle('go', x >= GO);
+    };
+    const hideTip = () => { if (!tip) return; tip.classList.add('out'); tip.style.opacity = '0'; const t = tip; tip = null; setTimeout(() => t.remove(), 220); };
+    document.addEventListener('touchstart', (e) => {
+      on = false; locked = false;
+      const t = e.touches[0];
+      if (e.touches.length !== 1 || t.clientX > EDGE || !backBtn()) return;
+      sx = t.clientX; sy = t.clientY; dx = 0; on = true;
+    }, { capture: true, passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!on) return; const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+      if (!locked) { if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx)) { on = false; return; } if (mx > 10) locked = true; else return; }
+      dx = Math.max(0, mx); show(dx);
+    }, { capture: true, passive: true });
+    const end = () => {
+      if (!on) return; on = false;
+      const b = locked && dx >= GO ? backBtn() : null; hideTip();
+      if (b) b.click();
+    };
+    document.addEventListener('touchend', end, true); document.addEventListener('touchcancel', () => { on = false; hideTip(); }, true);
+  }
   document.addEventListener('DOMContentLoaded', () => document.body.append(root));
   if (document.body) document.body.append(root);
 
@@ -779,48 +809,79 @@
     back.innerHTML = '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Training';
     head.append(back, el('h2', '', 'About'));
     hub.append(head);
+    /* a row: title, what it does, and (optionally) why it works, set apart in a quieter line */
     const sec = (title, rows) => {
       hub.append(el('div', 'tr-section', title));
       const box = el('div', 'tr-about');
-      for (const [t, d] of rows) { const r = el('div', 'tr-about-item'); r.append(el('b', '', t), el('p', '', d)); box.append(r); }
+      for (const [t, d, why] of rows) {
+        const r = el('div', 'tr-about-item'); r.append(el('b', '', t), el('p', '', d));
+        if (why) r.append(el('p', 'tr-about-why', why));
+        box.append(r);
+      }
       hub.append(box);
     };
-    const n = Math.round(P.puzzle.rating);
-    sec(COURSE_LEN + '-day course', [
-      ['Two sessions a day', 'Each day has a morning and an evening session of about two hours. The morning teaches an idea; the evening makes it stick. On two-chapter days the morning is the attack and the evening is how to stop it. Each unit ends with a test.'],
-      ['Opens as you go', 'Finish a day to open the next one. Chapters, Endgame Academy lessons and Endgame Challenges open on the day the course uses them; the rest open when the course is done.'],
-      ['Your path', CHAPTERS.length + ' chapters in course order, including ' + CHAPTERS.filter((c) => c.defend).length + ' defense chapters (🛡). Each one: learn the idea, practice it (puzzles, a drill or a lesson), then prove it (in a row with no help, or a challenge). The first open, unfinished chapter is recommended next — or, once your style profile has enough games, the open chapter that fixes what keeps costing you.'],
-    ]);
-    sec('Puzzle rating', [
-      ['Starts at 1200', 'Everyone starts at 1200, a common starting rating (Chess.com uses 400–1200 depending on skill; Lichess uses 1500). That puts your first puzzles in the Easy range. You are at ' + n + ' now.'],
-      ['Comparable to Lichess', 'Every puzzle comes from the Lichess database and carries its official difficulty, measured from millions of attempts, so your number lines up roughly with Lichess puzzle ratings.'],
+    const pz = P.puzzle, n = Math.round(pz.rating), peak = Math.round(pz.peak), tried = pz.attempted;
+    const band = Object.values(BANDS).find(([lo, hi]) => n >= lo && n <= hi) || (n < 400 ? BANDS[1] : BANDS[5]);
+    const K = tried < 20 ? 40 : 24, odds = (gap) => 1 / (1 + Math.pow(10, gap / 400));
+    const gain = (gap) => Math.round(K * (1 - odds(gap))), loss = (gap) => Math.round(K * odds(gap));
+    /* your numbers: rating on the five-band scale, and what the next puzzle is worth at three difficulties */
+    const me = el('div', 'tr-ab-hero');
+    const top1 = el('div', 'tr-ab-top');
+    const big = el('div', 'tr-ab-big'); big.append(el('b', '', String(n)), el('span', '', band[2] + ' · peak ' + peak));
+    const settle = el('div', 'tr-ab-settle');
+    if (tried < 20) settle.append(el('b', '', tried + '/20'), el('span', '', 'settling in'));
+    else settle.append(el('b', '', String(tried)), el('span', '', 'puzzles rated'));
+    top1.append(big, settle);
+    const scale = el('div', 'tr-ab-scale'), lo = 400, hi = 2600;
+    for (const [a1, b1, name] of Object.values(BANDS)) {
+      const seg = el('div', 'tr-ab-seg' + (band[2] === name ? ' on' : ''));
+      seg.style.flex = String(Math.min(b1, hi) - a1 + 1); seg.append(el('span', '', band[2] === name ? name : String(a1))); seg.title = name; scale.append(seg);
+    }
+    const mark = el('i', 'tr-ab-mark'); mark.style.left = ((Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo) * 100).toFixed(1) + '%'; scale.append(mark);
+    const tbl = el('div', 'tr-ab-odds');
+    for (const [label, gap] of [['200 below you', -200], ['Your level', 0], ['200 above you', 200]]) {
+      const c = el('div', 'tr-ab-odd' + (gap === 0 ? ' mid' : ''));
+      c.append(el('span', '', label), el('b', '', Math.round(odds(gap) * 100) + '%'), el('em', 'up', '+' + gain(gap)), el('em', 'dn', '−' + loss(gap)));
+      tbl.append(c);
+    }
+    me.append(top1, scale, tbl, el('p', 'tr-ab-note', 'Your chance of solving a puzzle at each level, and what a clean solve or a miss would do to your rating right now.'));
+    hub.append(me);
+
+    sec('How your rating moves', [
+      ['It’s Elo', 'Before each puzzle the app works out how likely you are to solve it from the gap between your rating and the puzzle’s. Solve it and you gain the part you weren’t expected to get; miss it and you lose the part you were. That’s why the numbers above aren’t the same both ways.', 'It’s the same idea chess federations have used for players since the 1960s, so an easy solve barely moves you and an upset moves you a lot.'],
+      ['Settles in', 'For your first 20 puzzles a result can move you up to 40 points, so your rating finds your level quickly. After that the most it moves is 24.' + (tried < 20 ? ' You have ' + (20 - tried) + ' to go.' : '')],
+      ['Hints and solutions', 'A hint, the solution or a retry makes that puzzle unrated. It still counts as practice and still goes to Review if you missed it.'],
       ['Peak', 'Your highest rating so far. It never goes down.'],
     ]);
-    sec('How it changes', [
-      ['Solve it clean', 'Solve a puzzle without hints and your rating goes up. Beating a puzzle rated above you is worth more.'],
-      ['Miss it', 'A wrong first move lowers your rating. Missing an easy puzzle costs more than missing a hard one.'],
-      ['Hints and solutions', 'Using a hint, showing the solution or retrying a miss makes that puzzle unrated. It still counts as practice.'],
-      ['Settles in', 'Your first 20 puzzles move your rating faster so it finds your level quickly. After that, changes get smaller.'],
+    sec('Where the puzzles come from', [
+      ['Real games', 'Every puzzle is a moment from a game people played on Lichess, where one side had a winning shot. An engine checks that there is exactly one move that works at each step, so if you find a different winning move you’re told it also wins and asked to look for the most forcing one.'],
+      ['Rated by players', 'A puzzle’s rating comes from how real players did on it: when strong players keep missing it, its rating climbs. Because of that, your number lines up roughly with Lichess puzzle ratings.', 'Everyone starts at 1200 here (Lichess starts players at 1500), which puts your first puzzles in the Easy band.'],
     ]);
     sec('Difficulty', [
-      ['Adaptive', 'Picks puzzles within 150 points of your rating, so they get harder as you improve. Every third one comes from the theme you miss most.'],
-      ['Fixed levels', 'Beginner 400–999 · Easy 1000–1399 · Intermediate 1400–1799 · Advanced 1800–2199 · Expert 2200+.'],
-      ['Categories', 'Mixed gives every theme. Pick one (mates, forks, pins and more) to drill a single idea.'],
+      ['Adaptive', 'Picks puzzles within 150 points of your rating, so they get harder as you improve. Every third one comes from the theme you miss most.', 'Within 150 points you\u2019ll solve somewhere between a third and two thirds of what you\u2019re given: hard enough to teach you something, not so hard it turns into guessing.'],
+      ['Fixed levels', 'Beginner 400–999 · Easy 1000–1399 · Intermediate 1400–1799 · Advanced 1800–2199 · Expert 2200+. You’re in ' + band[2] + '.'],
+      ['Categories', 'Mixed gives every theme. Pick one (mates, forks, pins and more) to drill a single idea until you see it without looking for it.'],
     ]);
+    const deck = (P.review || []).length, due = reviewDue().length;
     sec('Sharpen', [
-      ['Review', 'Every puzzle, drill or game move you miss comes back: the next day, then after 3 days, then after a week. Get it right three times in a row and it counts as learned. Review cards never change your rating. On the Review page, swipe a row left to remove cards you don’t want.'],
-      ['Spot the threat', 'Your opponent has a tactic ready. Tap the piece that would strike, then play a move that stops it. This trains you to spot the threats being set up against you.'],
-      ['Blunder check', 'You’re shown a move you might play. Decide whether it’s safe or loses something. If it loses something, show why by tapping the piece that punishes it.'],
-      ['Speed rounds', 'Five easy puzzles on one pattern with a soft clock (aim for under 15 seconds each). Quick, correct repetition is what makes a pattern automatic. Unrated.'],
+      ['Review', 'Every puzzle, drill or game move you miss comes back the next day, then after 3 days, then after a week. Get it right three times in a row and it counts as learned. Review never changes your rating; swipe a row left on the Review page to drop a card.' + (deck ? ' Your deck has ' + deck + (deck === 1 ? ' card' : ' cards') + (due ? ', ' + due + ' due today.' : ', none due today.') : ''), 'Each return lands just as you’d start to forget it. Pulling a pattern back from memory at that point fixes it far better than seeing it again the same day.'],
+      ['Spot the threat', 'Your opponent has a tactic ready. Tap the piece that would strike, then play a move that stops it.', 'Most puzzles train your attacks. This trains the other half: noticing what the other side is setting up before it happens.'],
+      ['Blunder check', 'You’re shown a move you might play. Decide whether it’s safe or loses something; if it loses something, tap the piece that punishes it.', 'This is the check strong players run before every move: what does this allow?'],
+      ['Speed rounds', 'Five easy puzzles on one pattern with a soft clock: aim for under 15 seconds each. Unrated.', 'Quick, correct repetition is what turns a pattern you can work out into one you simply see.'],
     ]);
     sec('Endgames', [
-      ['Endgame Academy', LESSONS.length + ' lessons: check and stalemate, the basic mates, pawn endings, queen and rook endings (Lucena and Philidor), pawn structure, and the defender\'s side. A lesson is mastered when you pass its final test. Lessons open on the course day that uses them.'],
-      ['Endgame Challenges', 'Win a set ending (basic mates, stalemate traps, pawn endings) against a computer that fights back. Several use exact endgame tables, so only precise play wins.'],
+      ['Endgame Academy', LESSONS.length + ' lessons: check and stalemate, the basic mates, pawn endings, queen and rook endings and the defender’s side. A lesson is mastered when you pass its final test.', 'Two rook-ending positions carry a lot of weight: Lucena, where the stronger side wins by building a bridge with the rook to shelter the king, and Philidor, where the defender holds the draw by keeping the rook on the third rank, then checking from behind once the pawn advances.'],
+      ['Endgame Challenges', 'Win a set ending (basic mates, stalemate traps, pawn endings) against a computer that fights back.', 'King and queen, king and rook, and king and pawn against a lone king use exact tables built into the app, so the computer always makes the best defense and only precise play wins.'],
       ['Overall', 'The ring on the Training page averages three things: puzzles solved (up to 100), lessons mastered and challenges won (up to 20).'],
     ]);
+    sec(COURSE_LEN + '-day course', [
+      ['Two sessions a day', 'A morning and an evening session of about two hours. The morning teaches an idea; the evening makes it stick. On two-chapter days the morning is the attack and the evening is how to stop it. Each unit ends with a test.', 'Coming back to an idea hours later, after a break, makes it stick far better than the same time spent in one sitting.'],
+      ['Opens as you go', 'Finish a day to open the next one. Chapters, Endgame Academy lessons and Endgame Challenges open on the day the course uses them; the rest open when the course is done.'],
+      ['Your path', CHAPTERS.length + ' chapters in course order, including ' + CHAPTERS.filter((c) => c.defend).length + ' defense chapters (🛡). Each one: learn the idea, practice it, then prove it in a row with no help. The first open, unfinished chapter is recommended next, or once your style profile has enough games, the open chapter that fixes what keeps costing you.'],
+    ]);
     sec('Your games', [
-      ['Your plan', 'After each game the end card reads it from your side: what you were trying to do in the opening, middlegame and endgame, how it went, and one way to do it better — with a link to the drill that fixes it.'],
-      ['Your style', 'Collects those reads from your recent games: the plans you go for, the mistakes that keep costing you, and your weakest phase. Positions where you missed a much better move go into your review deck.'],
+      ['Your plan', 'After each game the end card reads it from your side: what you were trying to do in the opening, middlegame and endgame, how it went, and one way to do it better, with a link to the drill that fixes it.'],
+      ['Your style', 'Collects those reads from your recent games: the plans you go for, the mistakes that keep costing you, and your weakest phase. Positions where you missed a much better move go into your Review deck.'],
     ]);
     hub.scrollTop = 0;
   }
