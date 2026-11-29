@@ -77,3 +77,29 @@ html body:has(#ui > .overlay:not([hidden])) .train-top, html body:has(#ui > .ove
 /* while a pop-up is open, the side picker (before an online game's first move) and the mic step back too */
 html body:has(#ui > .overlay:not([hidden])) #sidePick, html body:has(#ui > .overlay:not([hidden])) #voiceBox:not(.inline),
 html body:has(#collection:not([hidden])) #sidePick, html body:has(#collection:not([hidden])) #voiceBox:not(.inline) { visibility: hidden !important; }
+
+/* Phone dock (portrait): one glass language for the toolbar, chat, gear and Hint, like iOS Safari's bottom bar.
+   Same 12px gutters on both sides, one 52px height for the toolbar and the round buttons, an 8px gap between them,
+   evenly spaced controls, and a soft top highlight on every piece of glass. */
+html body.compact:not(.landscape) { --dock-h: 52px; --dock-gap: 8px; --gl: max(12px, env(safe-area-inset-left, 0px)); --gr: max(12px, env(safe-area-inset-right, 0px)); --glass: rgba(30, 30, 34, .74);
+  --glass-edge: inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 0 .5px rgba(255,255,255,.14), 0 10px 28px rgba(0,0,0,.38); }
+html body.compact:not(.landscape) .bottom-bar { left: var(--gl) !important; right: calc(var(--gr) + var(--dock-h) + var(--dock-gap)) !important;
+  height: var(--dock-h) !important; min-height: var(--dock-h) !important; padding: 0 6px !important; border-radius: 999px !important;
+  justify-content: space-between !important; background: var(--glass) !important; border: 0 !important; box-shadow: var(--glass-edge) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important; backdrop-filter: blur(24px) saturate(170%) !important; }
+html body.compact:not(.landscape) .bottom-bar .ctl, html body.compact:not(.landscape) .bottom-bar .icon-btn.round {
+  flex: 0 1 30px !important; width: 30px !important; min-width: 24px !important; height: 40px !important; min-height: 40px !important; border-radius: 999px !important; }
+html body.compact:not(.landscape) .bottom-bar #btnNew, html body.compact:not(.landscape) .bottom-bar #btnUndo {
+  flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 0 6px !important; }
+html body.compact:not(.landscape) .bottom-bar #btnNew .ctl-word, html body.compact:not(.landscape) .bottom-bar #btnUndo .ctl-word { font-size: 15px !important; font-weight: 600 !important; letter-spacing: -.01em; }
+html body.compact:not(.landscape) .bottom-bar .view2d-btn { flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important; height: 40px !important; border-radius: 999px !important; }
+html body.compact:not(.landscape) .fab { right: var(--gr) !important; width: var(--dock-h) !important; height: var(--dock-h) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.2), 0 10px 28px rgba(0,0,0,.38) !important; }
+html body.compact:not(.landscape) .fab, html body.compact:not(.landscape) .bottom-bar { bottom: var(--gb) !important; }
+html body #btnMenu.menu-floating { width: var(--dock-h, 48px) !important; min-width: var(--dock-h, 48px) !important; height: var(--dock-h, 48px) !important;
+  background: var(--glass, rgba(12,12,14,.92)) !important; box-shadow: var(--glass-edge) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+html body #btnHint.hint-floating { background: var(--glass, rgba(12,12,14,.92)) !important; box-shadow: var(--glass-edge) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+html body #btnHint.hint-floating.on { background: rgba(20,48,30,.82) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 0 1.5px rgba(48,209,88,.6), 0 10px 28px rgba(0,0,0,.38) !important; }
+html body.compact:not(.landscape) #plateBottom.plate-floating { left: var(--gl) !important; }
