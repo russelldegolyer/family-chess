@@ -3105,26 +3105,35 @@ function drawCatsTop() {
   g.drawImage(base, 0, 0);
   return { color: tex };
 }
+/* turned wood, as it really grows through a Staunton piece: the billet stands upright with its heart well
+   off to one side, so the growth rings cross the piece as long, gently waving lines (flat-sawn figure on the
+   sides, arcs on the crowns); each ring is a wide pale earlywood band and a thin dark latewood line; fine
+   pores run with the grain, and a little chatoyant figure shifts along the length. Finished in a hard
+   polish, so the clear coat catches the light while the grain stays deep underneath. */
 function woodGrain(mat, light, dark, ringScale = 26, key = '') {
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     sh.uniforms.uWL = { value: new THREE.Color(light) }; sh.uniforms.uWD = { value: new THREE.Color(dark) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWoodP = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; uniform vec3 uWL; uniform vec3 uWD;' + NOISE_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; uniform vec3 uWL; uniform vec3 uWD; float woodPore;' + NOISE_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
-{ vec3 p = vWoodP; float warp = fxf(p * vec3(3.0, 0.8, 3.0)) * 1.6 + fxf(p * 9.0) * 0.25;
-  float rad = length(p.xz + vec2(0.13, -0.07)) * ${ringScale.toFixed(1)} + warp * 2.2 + p.y * 1.4;
-  float ring = smoothstep(0.0, 0.55, fract(rad)) * (1.0 - smoothstep(0.55, 1.0, fract(rad)));
-  float fleck = smoothstep(0.72, 0.9, fxf(p * vec3(60.0, 6.0, 60.0)));
-  float pore = smoothstep(0.62, 0.8, fxf(p * vec3(140.0, 24.0, 140.0)));
-  vec3 wood = mix(uWD, uWL, 0.35 + ring * 0.35 + fxf(p * 4.0) * 0.3);
-  wood = mix(wood, uWL * 1.15, fleck * 0.18) * (1.0 - pore * 0.22);
+{ vec3 p = vWoodP;
+  float warp = fxf(p * vec3(2.2, 0.45, 2.2)) * 0.9 + fxf(p * vec3(7.0, 1.2, 7.0)) * 0.18;
+  float rad = (length(p.xz - vec2(1.9, -1.35)) + warp * 0.11 + p.y * 0.02) * ${ringScale.toFixed(1)};
+  float f = fract(rad);
+  float late = smoothstep(0.74, 0.92, f) * (1.0 - smoothstep(0.95, 1.0, f));
+  float band = fxf(p * vec3(1.3, 3.5, 1.3));
+  float figure = fxf(p * vec3(3.0, 14.0, 3.0));
+  woodPore = smoothstep(0.6, 0.78, fxf(p * vec3(150.0, 9.0, 150.0)));
+  vec3 wood = mix(uWL, uWD, clamp(late * 0.6 + (band - 0.42) * 0.7, 0.0, 1.0));
+  wood *= 0.94 + figure * 0.12;
+  wood = mix(wood, uWD * 0.7, woodPore * 0.35);
   diffuseColor.rgb = wood; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-{ float g = fxf(vWoodP * vec3(140.0, 24.0, 140.0)); roughnessFactor = clamp(roughnessFactor + (g - 0.5) * 0.25, 0.05, 1.0); }`);
+roughnessFactor = clamp(roughnessFactor + woodPore * 0.22, 0.05, 1.0);`);
   };
-  mat.customProgramCacheKey = () => 'wood' + light + dark + ringScale + key + (mat.userData.rimKey || '');
+  mat.customProgramCacheKey = () => 'wood2' + light + dark + ringScale + key + (mat.userData.rimKey || '');
   return mat;
 }
 function ensureCats() {
@@ -3133,10 +3142,13 @@ function ensureCats() {
   /* the standard Staunton pieces turned in polished maple and walnut, with a grain running through each */
   GEO_CATS = MASTER.split;
   /* oiled, hand-carved timber: satin sheen, open grain, no plastic gloss */
-  const pMaple = woodGrain(mPhys({ color: 0xffffff, roughness: 0.48, clearcoat: 0.22, clearcoatRoughness: 0.42, specularIntensity: 0.45, envMapIntensity: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0xffcf9a), sheenRoughness: 0.55 }), 0xd9a56c, 0xa4622f, 9, 'l');
-  const pWalnut = woodGrain(mPhys({ color: 0xffffff, roughness: 0.44, clearcoat: 0.28, clearcoatRoughness: 0.38, specularIntensity: 0.5, envMapIntensity: 0.65, sheen: 0.45, sheenColor: new THREE.Color(0xc0502a), sheenRoughness: 0.5 }), 0x8a3a1e, 0x3a1006, 9, 'd');
-  const mapleTrim = woodGrain(mPhys({ color: 0xffffff, roughness: 0.4, clearcoat: 0.3, envMapIntensity: 0.6 }), 0xc8915a, 0x7a4220, 11, 'lt'), walnutTrim = woodGrain(mPhys({ color: 0xffffff, roughness: 0.4, clearcoat: 0.3, envMapIntensity: 0.65 }), 0x5a1e0c, 0x240804, 11, 'dt');
-  const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, 0xe0b07a, 0x9a5a2c, 9, 'lh') : woodGrain(c, 0x8a3a1e, 0x3a1006, 9, 'dh'); };
+  /* polished boxwood (pale honey with amber latewood) and polished rosewood (deep red-brown with near-black lines) */
+  const WOOD_L = [0xe3b77a, 0x9c5a24], WOOD_D = [0x8a3a1a, 0x2a0c04];
+  const polish = (o) => mPhys({ color: 0xffffff, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.16, specularIntensity: 0.55, envMapIntensity: 0.9, sheen: 0.25, sheenRoughness: 0.45, ...o });
+  const pMaple = woodGrain(polish({ sheenColor: new THREE.Color(0xffd9a8) }), WOOD_L[0], WOOD_L[1], 30, 'l');
+  const pWalnut = woodGrain(polish({ roughness: 0.3, sheenColor: new THREE.Color(0xc8603a) }), WOOD_D[0], WOOD_D[1], 30, 'd');
+  const mapleTrim = woodGrain(polish({ roughness: 0.32 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.3 }), 0x6a2610, 0x1e0703, 32, 'dt');
+  const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, WOOD_L[0], WOOD_L[1], 30, 'lh') : woodGrain(c, WOOD_D[0], WOOD_D[1], 30, 'dh'); };
   CATS_SET = { mat: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] }, hi: { w: [hiW(pMaple, 0x5a2a00, 0xa8723c), mapleTrim], b: [hiW(pWalnut, 0x2a1a10, 0x2a170b), walnutTrim] }, tray: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] } };
   catsTex = drawCatsTop();
   const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, roughness: 0.62, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.45, envMapIntensity: 0.55 }));
@@ -3170,32 +3182,54 @@ function ensureCats() {
    marbleVeins: thin, wandering grey veins laid through the object in 3D, so a piece reads as carved marble
    from every side (no UVs needed, nothing repeats, and the veins stay put as the piece moves). */
 /* ------------------------------------------------------------------ shared board-building helpers */
-function marbleCanvasRoyal(W, H, seed, { base, mottle, vein, veinA = 0.45, fleck = null, veins = 16, thin = 1, branch = 0 }) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), rnd = mulberry(seed), M = Math.max(W, H);
-  g.fillStyle = base; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 46; i++) { const x = rnd() * W, y = rnd() * H, r = (0.1 + rnd() * 0.35) * Math.min(W, H); const grd = g.createRadialGradient(x, y, 0, x, y, r), mc = mottle[Math.floor(rnd() * mottle.length)]; grd.addColorStop(0, mc); grd.addColorStop(1, mc.replace(/[\d.]+\)$/, '0)')); g.fillStyle = grd; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  /* veins wander, thin out and fork, so no two read alike */
-  const draw = (x, y, a, steps, w0, depth) => {
-    const pts = [[x, y]];
-    for (let j = 0; j < steps; j++) {
-      a += (rnd() - 0.5) * 0.6; x += Math.cos(a) * M * 0.018; y += Math.sin(a) * M * 0.018; pts.push([x, y]);
-      if (depth < 2 && rnd() < branch) draw(x, y, a + (rnd() < 0.5 ? -1 : 1) * (0.5 + rnd() * 0.7), 6 + Math.floor(rnd() * 14), w0 * 0.55, depth + 1);
-    }
-    const al0 = veinA * (0.35 + rnd() * 0.65);
-    for (const [lw, al] of [[6, 0.07], [2.2, 0.28], [0.8, 1]]) {
-      for (let k = 1; k < pts.length; k++) {
-        const fade = Math.sin((k / pts.length) * Math.PI);
-        g.beginPath(); g.moveTo(...pts[k - 1]); g.lineTo(...pts[k]);
-        g.strokeStyle = vein; g.globalAlpha = al * al0 * (0.35 + 0.65 * fade); g.lineWidth = lw * thin * w0 * (0.5 + 0.5 * fade) * (M / 512); g.stroke();
-      }
-    }
-  };
-  for (let i = 0; i < veins; i++) draw(rnd() * W, rnd() * H, rnd() * Math.PI * 2, 24 + Math.floor(rnd() * 26), 1, 0);
-  g.globalAlpha = 1;
-  if (fleck) for (let i = 0; i < (W * H) / 900; i++) { g.fillStyle = fleck; g.globalAlpha = rnd() * 0.5; g.fillRect(rnd() * W, rnd() * H, 1.2, 1.2); }
-  g.globalAlpha = 1;
+/* marble painted on the GPU once, then read back into a canvas: the classic turbulent-sine marble with
+   domain warping, veins that fade in and out, a fine hairline network and a soft cloudy ground */
+const MARBLE_FRAG = `precision highp float;
+varying vec2 vUv;
+uniform vec3 uBase, uCloud, uDrift, uVein, uHalo;
+uniform float uSeed, uCloudA, uCoreA, uHaloA, uWidth, uFreq, uWarp, uHair, uAngle, uScale;
+vec2 hash2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.0 + 2.0*fract(sin(p)*43758.5453123); }
+float gnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*f*(f*(f*6.0-15.0)+10.0);
+  return mix(mix(dot(hash2(i), f), dot(hash2(i+vec2(1.0,0.0)), f-vec2(1.0,0.0)), u.x), mix(dot(hash2(i+vec2(0.0,1.0)), f-vec2(0.0,1.0)), dot(hash2(i+vec2(1.0,1.0)), f-vec2(1.0,1.0)), u.x), u.y); }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; mat2 m = mat2(1.6,1.2,-1.2,1.6); for (int i = 0; i < 6; i++) { s += a*gnoise(p); p = m*p; a *= 0.5; } return s; }
+void main(){
+  vec2 p = vUv*uScale + uSeed;
+  vec2 dir = vec2(cos(uAngle), sin(uAngle));
+  vec2 w = vec2(fbm(p*0.9), fbm(p*0.9+vec2(5.2,1.3)));
+  float t = dot(p + uWarp*w, dir)*uFreq + 2.2*fbm(p*0.6+7.7);
+  float v = abs(sin(t*3.14159));
+  float mask = smoothstep(-0.2, 0.2, fbm(p*0.55+3.3));
+  float core = (1.0 - smoothstep(0.0, uWidth, v)) * mask;
+  float halo = (1.0 - smoothstep(0.0, uWidth*10.0, v)) * mask;
+  float t2 = dot(p*1.7 + 1.6*w, vec2(-dir.y, dir.x))*uFreq*1.9 + 3.5*fbm(p*1.3+2.1);
+  float v2 = abs(sin(t2*3.14159));
+  float hair = (1.0 - smoothstep(0.0, uWidth*0.4, v2)) * smoothstep(0.05, 0.35, fbm(p*0.9+8.4)) * uHair;
+  float cloud = fbm(p*1.1+1.7)*0.5+0.5;
+  vec3 c = mix(uBase, uCloud, clamp((cloud-0.35)*uCloudA*2.5, 0.0, 1.0));
+  c = mix(c, uDrift, smoothstep(0.52, 0.85, fbm(p*0.45+11.0)*0.5+0.5)*0.45);
+  c = mix(c, uHalo, halo*uHaloA);
+  c = mix(c, uVein, clamp(core*uCoreA + hair*uCoreA*0.55, 0.0, 1.0));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5)*0.014;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+function marbleGPU(size, seed, spec) {
+  const v3 = (hex) => { const n = parseInt(hex.slice(1), 16); return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+  const rnd = mulberry(seed);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: MARBLE_FRAG,
+    uniforms: { uBase: { value: v3(spec.base) }, uCloud: { value: v3(spec.cloud) }, uDrift: { value: v3(spec.drift) }, uVein: { value: v3(spec.vein) }, uHalo: { value: v3(spec.halo) },
+      uSeed: { value: rnd() * 50 }, uCloudA: { value: spec.cloudA }, uCoreA: { value: spec.coreA }, uHaloA: { value: spec.haloA }, uWidth: { value: spec.width }, uFreq: { value: spec.freq },
+      uWarp: { value: spec.warp }, uHair: { value: spec.hair }, uAngle: { value: rnd() * Math.PI }, uScale: { value: spec.scale } },
+  });
+  const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+  const rt = new THREE.WebGLRenderTarget(size, size), prev = renderer.getRenderTarget(), px = new Uint8Array(size * size * 4);
+  try { renderer.setRenderTarget(rt); renderer.render(sc, new THREE.Camera()); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); }
+  catch { g.fillStyle = spec.base; g.fillRect(0, 0, size, size); return c; }   /* plain stone if the GPU can't paint it */
+  finally { renderer.setRenderTarget(prev); rt.dispose(); mat.dispose(); }
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
+  g.putImageData(img, 0, 0);
   return c;
 }
 const mPhys = (o) => new THREE.MeshPhysicalMaterial({ metalness: 0, specularIntensity: 1, ...o });
@@ -3231,19 +3265,19 @@ function rectSweep(h, profile) {
 const arcProfile = (d0, d1, y0, hgt, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [d0 + (d1 - d0) * t, y0 + hgt * Math.sin(Math.PI * t)]; });
 
 /* ------------------------------------------------------------------ Unnamed theme (#6)
-   Built to its reference photograph: polished black and white marble squares; a thick architectural
-   body whose perimeter is a ring of solid stone blocks, alternating black and white, each block forming
-   both a tile of the narrow top border and a stripe of the vertical side panel (so top and sides always
-   line up and the corners wrap); a hair-thin chrome line round the field; mirror-black and candy-apple
-   red Master Staunton pieces; a neutral grey studio. Pieces are reflected in the polished top by a
-   planar reflection added softly over the stone. Red plays logical White, black plays logical Black. */
-const UN_BAND = 0.36, UN_N = 15, UN_H = 0.78, UN_HALF = 4 + UN_BAND;
+   Polished black and white marble squares (painted once on the GPU, see marbleGPU) with hairline joints; a
+   frame of four slabs of polished black marble with the coordinates engraved flat into it; a bright inlay
+   line round the field; mirror-black and candy-apple Master Staunton pieces in the players' colours; a
+   neutral grey studio. Pieces are reflected in the polished top by a planar reflection added softly over
+   the stone. Red plays logical White, black plays logical Black. */
+const UN_BAND = 0.36, UN_H = 0.78, UN_HALF = 4 + UN_BAND;
 let unnamedTex = null, GEO_UNNAMED = null, UNNAMED_SET = null, ENV_UNNAMED = null;
 const unnamed = new THREE.Group();
 unnamed.visible = false;
 scene.add(unnamed);
-const UN_BLACK = { base: '#09090B', mottle: ['rgba(3,3,4,0.7)', 'rgba(23,23,27,0.6)', 'rgba(41,41,45,0.35)', 'rgba(3,3,4,0.5)'], vein: '#55555e', veinA: 0.9, veins: 15, thin: 0.85, branch: 0.12 };
-const UN_WHITE = { base: '#EDEDEF', mottle: ['rgba(250,250,251,0.8)', 'rgba(212,212,216,0.45)', 'rgba(250,250,251,0.5)', 'rgba(228,228,232,0.4)'], vein: '#A9A9B0', veinA: 0.9, veins: 9, thin: 0.65, branch: 0.12 };
+/* Nero Marquina and Statuario: deep black with bright calcite veins; soft white with grey veining */
+const UN_BLACK = { base: '#0a0a0c', cloud: '#1e1e24', drift: '#2a2a31', vein: '#dedee4', halo: '#62626c', cloudA: 0.8, coreA: 0.7, haloA: 0.28, width: 0.04, freq: 1.25, warp: 1.4, hair: 0.8, scale: 3.0 };
+const UN_WHITE = { base: '#f0f0f3', cloud: '#dfdfe5', drift: '#d2d2da', vein: '#85858f', halo: '#bdbdc5', cloudA: 0.9, coreA: 0.55, haloA: 0.45, width: 0.055, freq: 0.9, warp: 1.5, hair: 0.55, scale: 3.0 };
 /* a grey product studio: soft grey surround, a broad overhead box and strip lights, black flags */
 /* r: the renderer that will use it (a lighting map made by one renderer is blank in another) */
 function buildUnnamedStudio(r = renderer) {
@@ -3261,13 +3295,16 @@ function buildUnnamedStudio(r = renderer) {
 /* the field: 64 squares cut from different parts of the marble, so no two repeat */
 function drawUnnamedTop() {
   const S = 2048, k = S / 8;
-  const black = marbleCanvasRoyal(1024, 1024, 41, UN_BLACK), white = marbleCanvasRoyal(1024, 1024, 43, UN_WHITE);
+  const black = marbleGPU(1024, 41, UN_BLACK), white = marbleGPU(1024, 43, UN_WHITE);
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), rnd = mulberry(77);
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const light = (f + r) % 2 === 1, src = light ? white : black, sz = 260 + rnd() * 140;
     g.save(); g.translate((f + 0.5) * k, (7 - r + 0.5) * k); g.rotate(Math.floor(rnd() * 4) * Math.PI / 2);
     g.drawImage(src, rnd() * (1024 - sz), rnd() * (1024 - sz), sz, sz, -k / 2 - 0.5, -k / 2 - 0.5, k + 1, k + 1); g.restore();
   }
+  /* hairline joints between the squares, as on a real inlaid board */
+  g.strokeStyle = 'rgba(40,40,46,0.55)'; g.lineWidth = 1.6;
+  for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * k, 0); g.lineTo(i * k, S); g.moveTo(0, i * k); g.lineTo(S, i * k); g.stroke(); }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const rough = new THREE.CanvasTexture(stoneRoughCanvas(512, 512, 47));
   return { color: tex, rough, black, white };
@@ -3292,38 +3329,32 @@ function ensureUnnamed() {
   unnamedTex = drawUnnamedTop();
   const Y = BOARD_Y;
   /* the field: one polished surface carrying all 64 squares */
-  const fieldMat = mPhys({ map: unnamedTex.color, roughnessMap: unnamedTex.rough, roughness: 0.42, clearcoat: 0, specularIntensity: 0.12, envMapIntensity: 0.22 });
+  const fieldMat = mPhys({ map: unnamedTex.color, roughnessMap: unnamedTex.rough, roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.12, specularIntensity: 0.3, envMapIntensity: 0.32 });
   const field = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), fieldMat); field.rotation.x = -Math.PI / 2; field.position.y = Y; field.receiveShadow = true;
-  /* the perimeter ring: solid stone blocks, each one a tile of the top border and a stripe of the side
-     panel. An odd number of blocks per side (plus the corners) keeps the colours alternating all round */
-  const mk = (src) => { const t = new THREE.CanvasTexture(src); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return mPhys({ map: t, roughnessMap: unnamedTex.rough, roughness: 0.18, clearcoat: 0.55, clearcoatRoughness: 0.06, specularIntensity: 0.5, envMapIntensity: 0.55 }); };
-  const stoneB = mk(unnamedTex.black), stoneW = mk(unnamedTex.white);
-  const blocksB = [], blocksW = [], rnd = mulberry(91), L = 8 / UN_N;
+  /* the frame slabs (below) and the hidden core */
+  const mk = (src) => { const t = new THREE.CanvasTexture(src); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return mPhys({ map: t, roughnessMap: unnamedTex.rough, roughness: 0.26, clearcoat: 0.6, clearcoatRoughness: 0.1, specularIntensity: 0.4, envMapIntensity: 0.45 }); };
+  const stoneB = mk(unnamedTex.black);
+  const blocksB = [], blocksW = [], rnd = mulberry(91);
   const block = (w, d, x, z, white) => {
-    const g = new RoundedBoxGeometry(w - 0.004, UN_H, d - 0.004, 1, 0.006);
-    /* each block shows a different part of the marble */
-    const uv = g.attributes.uv, s = 0.25 + rnd() * 0.2, ou = rnd(), ov = rnd();
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, ou + uv.getX(i) * s * Math.max(1, w / d), ov + uv.getY(i) * s);
+    const g = new RoundedBoxGeometry(w, UN_H, d, 2, 0.006);
+    /* each slab shows its own stretch of the stone, at the field's scale */
+    const uv = g.attributes.uv, s = 0.11, ou = rnd(), ov = rnd();
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, ou + uv.getX(i) * s * Math.max(w, d), ov + uv.getY(i) * s * 0.8);
     g.translate(x, Y - UN_H / 2, z);
     (white ? blocksW : blocksB).push(g);
   };
-  /* corner blocks are black; side blocks alternate white, black, … white */
-  for (let s = 0; s < 4; s++) {
-    const rot = (s * Math.PI) / 2, c = Math.cos(rot), sn = Math.sin(rot);
-    for (let i = 0; i < UN_N; i++) {
-      const u = -4 + (i + 0.5) * L, r = 4 + UN_BAND / 2;
-      const x = u * c + r * sn, z = -u * sn + r * c, along = Math.abs(c) > 0.5;
-      block(along ? L : UN_BAND, along ? UN_BAND : L, x, z, i % 2 === 0);
-    }
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) block(UN_BAND, UN_BAND, sx * (4 + UN_BAND / 2), sz * (4 + UN_BAND / 2), false);
+  /* the frame: four slabs of polished black marble, mitre-free (two long, two short) so the only joints
+     are at the corners; a bright inlay line separates it from the field */
+  const T = 4 + UN_BAND / 2, LONG = 8 + 2 * UN_BAND;
+  block(LONG, UN_BAND, 0, T, false); block(LONG, UN_BAND, 0, -T, false);
+  block(UN_BAND, 8, -T, 0, false); block(UN_BAND, 8, T, 0, false);
   const core = new THREE.BoxGeometry(8, UN_H - 0.02, 8); core.translate(0, Y - UN_H / 2 - 0.01, 0);
-  const ringB = new THREE.Mesh(mergeGeometries(blocksB.map(prepPart)), stoneB), ringW = new THREE.Mesh(mergeGeometries(blocksW.map(prepPart)), stoneW);
+  const ringB = new THREE.Mesh(mergeGeometries(blocksB.map(prepPart)), stoneB);
   const coreMesh = new THREE.Mesh(core, mPhys({ color: 0x050506, roughness: 0.5 }));
   /* a hair-thin chrome line between the field and the border */
   const chrome = mPhys({ color: 0xe6e8ec, metalness: 1, roughness: 0.1, envMapIntensity: 1.2 });
-  const line = new THREE.Mesh(mergeGeometries(rectSweep(4, arcProfile(-0.009, 0.009, Y, 0.006, 6)).map(prepPart)), chrome);
-  for (const m of [ringB, ringW, coreMesh]) { m.receiveShadow = true; m.castShadow = false; }
+  const line = new THREE.Mesh(mergeGeometries(rectSweep(4, arcProfile(-0.012, 0.012, Y, 0.007, 6)).map(prepPart)), chrome);
+  for (const m of [ringB, coreMesh]) { m.receiveShadow = true; m.castShadow = false; }
   /* soft planar reflection of the pieces in the polished top */
   const mask = document.createElement('canvas'); mask.width = mask.height = 64; const mg = mask.getContext('2d');
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { mg.fillStyle = (f + r) % 2 === 1 ? '#fff' : '#000'; mg.fillRect(f * 8, (7 - r) * 8, 8, 8); }
@@ -3333,7 +3364,7 @@ function ensureUnnamed() {
   mirror.material.transparent = true; mirror.material.depthWrite = false; mirror.material.blending = THREE.AdditiveBlending;
   mirror.material.uniforms.uMask.value = maskT;
   mirror.rotation.x = -Math.PI / 2; mirror.position.y = Y + 0.0006; mirror.renderOrder = 1;
-  unnamed.add(field, ringB, ringW, coreMesh, line, mirror);
+  unnamed.add(field, ringB, coreMesh, line, mirror);
 }
 
 const pieceLayer = new THREE.Group();
@@ -4077,7 +4108,7 @@ function updateAll() {
    face the camera and stay upright, keep their square, and hold a steady on-screen size as you zoom. */
 const COORD3D = {
   cats: { r: 4.42, y: 0.06, color: '#fff1dc', glow: 'rgba(40,16,4,0.95)' },
-  unnamed: { r: 4.18, y: 0.03, color: '#ececee', glow: 'rgba(0,0,0,0.9)' },
+  unnamed: { r: 4.18, flat: true },   /* engraved into the border blocks (see flatCoordTex) */
 };
 const coordLabels = new THREE.Group(); scene.add(coordLabels);
 const COORD_TEX = new Map();
@@ -4090,6 +4121,17 @@ function coordTex(text, color, glow) {
   g.shadowBlur = 0; g.fillStyle = color; g.fillText(text, 64, 67);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; COORD_TEX.set(k, t); return t;
 }
+/* engraved lettering for the marble border: a quiet etched grey on white stone, a soft pewter on black,
+   with a one-pixel lip of light under each stroke so it reads as cut into the stone */
+function flatCoordTex(text, light) {
+  const k = 'flat' + text + light; if (COORD_TEX.has(k)) return COORD_TEX.get(k);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.font = '500 76px "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.85)'; g.fillText(text, 64, 69);
+  g.fillStyle = light ? '#7d7d86' : '#a7a7b0'; g.fillText(text, 64, 67);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; COORD_TEX.set(k, t); return t;
+}
+const COORD_GEO = new THREE.PlaneGeometry(0.24, 0.24);
 let coordFor = null;
 function buildCoordLabels() {
   const C = COORD3D[THEME];
@@ -4097,6 +4139,16 @@ function buildCoordLabels() {
   coordFor = THEME;
   for (const s of coordLabels.children.slice()) { coordLabels.remove(s); s.material.dispose(); }
   coordLabels.visible = !!C; if (!C) return;
+  if (C.flat) {
+    const T = 4 + UN_BAND / 2;
+    const add = (text, x, z, f, r) => {
+      const m = new THREE.Mesh(COORD_GEO, new THREE.MeshBasicMaterial({ map: flatCoordTex(text, false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.position.set(x, BOARD_Y + 0.0025, z); m.rotation.set(-Math.PI / 2, 0, 0); m.raycast = () => {}; m.renderOrder = 2; m.userData.flat = true; coordLabels.add(m);
+    };
+    for (let f = 0; f < 8; f++) { const x = f - 3.5; add(FILES[f].toUpperCase(), x, T, f, -1); add(FILES[f].toUpperCase(), x, -T, f, 8); }
+    for (let r = 0; r < 8; r++) { const z = 3.5 - r; add(String(r + 1), -T, z, -1, r); add(String(r + 1), T, z, 8, r); }
+    return;
+  }
   const add = (text, x, z) => { const m = new THREE.SpriteMaterial({ map: coordTex(text, C.color, C.glow), transparent: true, depthWrite: false, toneMapped: false }); const sp = new THREE.Sprite(m); sp.position.set(x, BOARD_Y + C.y + 0.07, z); sp.raycast = () => {}; sp.renderOrder = 3; coordLabels.add(sp); };
   for (let f = 0; f < 8; f++) { const [x] = sqXZ(FILES[f] + '1'); add(FILES[f].toUpperCase(), x, C.r); add(FILES[f].toUpperCase(), x, -C.r); }
   for (let r = 1; r <= 8; r++) { const [, z] = sqXZ('a' + r); add(String(r), -C.r, z); add(String(r), C.r, z); }
@@ -4104,6 +4156,12 @@ function buildCoordLabels() {
 /* a steady on-screen size: a little larger when far, never huge up close */
 function scaleCoordLabels() {
   if (!coordLabels.visible) return;
+  if (COORD3D[THEME]?.flat) {
+    /* engraved labels stay flat and turn in quarter steps to read upright from the side you look from */
+    const q = Math.round(Math.atan2(camera.position.x, camera.position.z) / (Math.PI / 2)) * (Math.PI / 2);
+    for (const m of coordLabels.children) m.rotation.z = q;
+    return;
+  }
   for (const sp of coordLabels.children) { const d = camera.position.distanceTo(sp.position); sp.scale.setScalar(0.3 * Math.min(1.7, Math.max(0.55, d / 16))); }
 }
 /* ------------------------------------------------------------------ animated scenery: shared clock & noise */
