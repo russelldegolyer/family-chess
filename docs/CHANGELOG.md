@@ -29,9 +29,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- Settings → Timer: cleaner layout with even margins; the amount reads "Minutes each … 10" with a tidy number field that lights up in your color while you type; the time-out rule's explanation sits right under its choices in smaller type.
 - Color picker: the # stays put while you type (only the six digits are editable, and anything that isn't a hex digit is ignored); the code and brightness sit in one clean group, no blue box around the field, and the gray shortcut you're on is ringed.
 - Vs the computer, the White pieces are always your color (even when you play Black), and the 2D board shows your color just like an online game.
 - Play online: the color wheel button sits a little further in from the left edge of the name field.
+### Fixed
+- Settings no longer squeezes its rows on shorter screens (the timer amount slid under "When time runs out"); the card scrolls instead.
 ### Removed
 - Play online no longer shows the leftover "Live match connected · N half-moves saved" line under the invite link.
 

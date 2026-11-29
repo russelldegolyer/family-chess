@@ -1445,7 +1445,7 @@ body.clock-in-chat #plateTop .chess-clock, body.clock-in-plate #plateTop .chess-
 body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 </style>
 
-<link rel="stylesheet" href="./chess-skin.css?v=13">
+<link rel="stylesheet" href="./chess-skin.css?v=14">
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Three-dimensional chess board"></canvas>
@@ -7347,14 +7347,14 @@ function openSettings() {
       const box = el('label', 'set-amount');
       const inp = el('input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = kind === 's' ? '5' : '1'; inp.max = kind === 's' ? '600' : '180'; inp.value = String(amount);
       inp.setAttribute('aria-label', kind === 's' ? 'Seconds per move' : 'Minutes per player');
-      const unit = el('span'); unit.textContent = kind === 's' ? 'seconds per move' : 'minutes each';
+      const unit = el('span'); unit.textContent = kind === 's' ? 'Seconds per move' : 'Minutes each';
       const apply = () => {
         let n = Math.round(Number(inp.value)); const lo = kind === 's' ? 5 : 1, hi = kind === 's' ? 600 : 180;
         if (!Number.isFinite(n) || n < lo) n = lo; if (n > hi) n = hi; inp.value = String(n);
         if (n !== amount) { commit(kind + n); render(); }
       };
       inp.addEventListener('change', apply); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-      box.append(inp, unit); timer.append(box);
+      box.append(unit, inp); timer.append(box);   /* what the number means on the left, the number on the right */
     }
     row('Timer', timer);
     body.lastChild.classList.add('set-row-stack', 'set-timer-row');   /* label on top, choices and amount full width */
@@ -7367,14 +7367,14 @@ function openSettings() {
         window.familyChessClockSavePromise = Promise.resolve(window.familyChessSaveClockPreference?.(C.getPreference(), v));
         if (G.onlineProvider === 'supabase' && G.status === 'active' && mySeat && G.gid) Promise.resolve(window.familyChessChangeClock?.(G.gid, C.getPreference(), v)).catch((e) => toast(e?.message || 'Couldn’t change the rule', 4200));
       }, 'When time runs out'));
-      body.lastChild.classList.add('set-row-stack');   /* the choices get the full width */
+      const expRow = body.lastChild; expRow.classList.add('set-row-stack');   /* the choices get the full width, the rule's note sits under them */
       const note = el('p', 'set-note');
       const pt = C.pawnTerms?.(cur) || { at: '0:10', trade: '+1:30', back: '3:00', perMove: kind === 's' };
       note.textContent = exp === 'end' ? (kind === 's' ? 'Run out of seconds on a move and you lose.' : 'Run out of time and you lose.')
         : exp === 'sec60' ? 'Run out of time and both of you switch to 60 seconds per move.'
         : kind === 's' ? 'With ' + pt.at + ' left, you can give up one of your pawns instead of moving; the next move then starts with ' + pt.trade + '. If your time runs out, your opponent removes one of your pawns, then you get ' + pt.back + ' to move.'
         : 'With 10 seconds left, you can trade one of your pawns for 1:30 more. If your time runs out, your opponent removes one of your pawns and your clock resets to 3:00.';
-      body.append(note);
+      expRow.append(note);
     }
   }
   render();
