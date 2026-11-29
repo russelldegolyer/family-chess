@@ -127,3 +127,6 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 
 ## D-46 Vs the computer, White wears your colour (2026-11-28)
 Russell: against the computer the White pieces are always your colour (3D and 2D), whichever side you play, and the 2D board looks the same as an online game (pieces in the players' colours, 2D black accents when you play Black). Black stays black (D-07). The computer's plate rim stays neutral. Supersedes D-29.
+
+## D-47 The accent is your exact color (2026-11-28)
+Russell: the buttons and highlights must match the piece color you picked, faint colors included. The accent is the piece color itself (no brightening); only a color too dark to see on black is lifted. Text on accent buttons turns dark when the color is light; accent-colored text is lightened only as needed to read. The color picker shows the colour being picked on its own button and slider as you choose.

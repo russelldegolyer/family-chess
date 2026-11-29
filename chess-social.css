@@ -24,7 +24,7 @@
 .cgAlertClock{color:var(--accent-hi);font-weight:600;font-variant-numeric:tabular-nums;margin:14px 0}
 .cgAlertButtons{display:flex;gap:10px;justify-content:stretch;margin-top:18px}
 .cgAlertButtons button{flex:1;min-height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font-weight:600;cursor:pointer}
-.cgAlertButtons button.primary{background:var(--accent);color:#fff}
+.cgAlertButtons button.primary{background:var(--accent);color:var(--on-accent)}
 .cgAlertButtons button:disabled{opacity:.5}
 @media(max-width:600px){
  #cgSocialMount{margin-top:12px}
@@ -41,7 +41,7 @@
 .cgSocialAvatar{width:36px;height:36px;font-size:13px}
 .cgSocialName{font-size:16px;font-weight:600}
 .cgSocialMeta{font-size:12px;color:#8e8e93}
-.cgSocialAction{padding:9px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
+.cgSocialAction{padding:9px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600}
 .cgSocialAction.alt{background:rgba(255,255,255,.08);color:#f2f2f7}
 .cgSocialEmpty{border:0;background:none;color:#8e8e93}
 .cgSocialNotice{margin:8px 4px 0;color:#8e8e93}
@@ -64,7 +64,7 @@
 .cgAddForm { flex: 1; min-width: 0; display: flex; gap: 6px; border-radius: 14px; }
 .cgAddForm input { flex: 1; min-width: 0; border: 0; background: none; color: #f2f2f7; font: 600 16px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 0 8px; outline: none; }
 .cgAddForm input::placeholder { font-family: -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0; text-transform: none; color: #6e6e73; font-weight: 500; }
-.cgAddForm button { flex: none; border: 0; background: var(--accent); color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
+.cgAddForm button { flex: none; border: 0; background: var(--accent); color: var(--on-accent); font: 650 14px/1 inherit; cursor: pointer; }
 /* polish pass: tinted avatars, matching surfaces for the friend-code row */
 .cgSocialAvatar{background:#8e8e93;color:#fff;font-weight:600}
 .cgInGame{font-weight:600;color:var(--accent-hi)}

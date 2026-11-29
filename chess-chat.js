@@ -18,7 +18,7 @@
     '#chatList .fc-row.own .fc-name{color:var(--accent-hi)}' +
     '#chatList .fc-bubble{box-sizing:border-box;display:inline-block;max-width:min(78%,560px);width:max-content;padding:10px 14px;' +
     'border-radius:17px 17px 17px 5px;background:#2c2c30;color:#f5f5f6;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.36 -apple-system,sans-serif}' +
-    '#chatList .fc-row.own .fc-bubble{background:var(--accent);color:white;border-radius:17px 17px 5px 17px}' +
+    '#chatList .fc-row.own .fc-bubble{background:var(--accent);color:var(--on-accent);border-radius:17px 17px 5px 17px}' +
     '#chatList .fc-row.pending .fc-bubble{opacity:.65}' +
     '#chatList .fc-time{display:block;font:400 10px -apple-system,sans-serif;color:#898993;padding:1px 7px 0}' +
     '#chatList .fc-error{font-size:13px;color:#ff9797;padding:14px 12px}';

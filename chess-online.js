@@ -107,7 +107,7 @@
     .cgCreatedHead{display:flex;flex-direction:column;gap:3px}
     .cgCreatedLink a{font-size:12px;color:#8e8e93;text-decoration:none}
     .cgCreatedLink .cgButton{min-height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.08)}
-    .cgCreatedLink .cgButton.primary{background:var(--accent);color:#fff;width:auto}
+    .cgCreatedLink .cgButton.primary{background:var(--accent);color:var(--on-accent);width:auto}
     .cgNotifyRow .cgInput{min-height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.07)}
     #cgMessage{min-height:0;margin:8px 4px 0;color:#8e8e93}
     #cgMessage:empty{display:none}
@@ -145,7 +145,7 @@
     .cgGame:active{background:rgba(255,255,255,.04)}
     .cgBadge{width:38px;height:38px;border-radius:12px;font-size:10px!important;letter-spacing:.04em}
     .cgBadge.live{background:rgba(var(--accent-rgb),.18);color:var(--accent-hi)}
-    .cgBadge.live.yours{background:var(--accent);color:#fff}
+    .cgBadge.live.yours{background:var(--accent);color:var(--on-accent)}
     .cgBadge.wait{background:rgba(255,255,255,.07);color:#aeaeb2}
     .cgGameText b{font-size:16px}
     .cgGameText span{font-size:13px}

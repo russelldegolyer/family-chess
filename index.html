@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<style>:root{--accent:#e5302a;--accent-rgb:229,48,42;--accent-dk:#b81f1a;--accent-lt:#ff5a4f;--accent-hi:#ff8a83}</style>
+<style>:root{--accent:#c60018;--accent-rgb:198,0,24;--accent-dk:#a20014;--accent-lt:#d02e42;--accent-hi:#f4001e;--on-accent:#fff}</style>
 <script>/* the app's accent follows the player's own color; restored before first paint */try{const a=JSON.parse(localStorage.getItem('chess.accent')||'null');if(a&&a.accent){const r=document.documentElement.style;for(const k in a)r.setProperty('--'+k,a[k]);}}catch{}</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
@@ -50,15 +50,15 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=18"></script>
-<script defer src="./chess-online.js?v=41"></script>
-<script defer src="./chess-chat.js?v=12"></script>
+<script defer src="./chess-online.js?v=42"></script>
+<script defer src="./chess-chat.js?v=13"></script>
 <script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
 <script defer src="./chess-review-analysis.js?v=6"></script>
-<link rel="stylesheet" href="./chess-social.css?v=10">
+<link rel="stylesheet" href="./chess-social.css?v=11">
 <script defer src="./chess-social.js?v=31"></script>
-<link rel="stylesheet" href="./chess-training.css?v=59">
-<link rel="stylesheet" href="./chess-plan.css?v=5">
+<link rel="stylesheet" href="./chess-training.css?v=60">
+<link rel="stylesheet" href="./chess-plan.css?v=6">
 <link rel="stylesheet" href="./chess-stats.css?v=7">
 <script defer src="./chess-stats.js?v=8"></script>
 <script defer src="./chess-plan.js?v=5"></script>
@@ -127,6 +127,8 @@ body.tight .brand, body.compact .brand { display: none; }
 .pick-hex { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: #f2f2f7; font: 600 17px/1 var(--body); letter-spacing: .06em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .pick-hex.bad { color: #ff6961; }
 .pick-hex:focus-visible { outline: none; }
+/* the picker re-derives the accent family from its own --accent, so a live pick recolours its button and slider */
+.picker-card { --acc: var(--accent); --acc-tint: rgba(var(--accent-rgb), .18); --gold: var(--accent-lt); --tint: rgba(var(--accent-rgb), .16); accent-color: var(--accent); }
 .pick-hash { flex: none; margin-right: -10px; color: #8e8e93; font: 600 17px/1 var(--body); }
 /* full color picker: the code and the brightness as rows of one quiet group, the gray shortcuts below */
 .pick-group { grid-column: 1 / -1; width: 100%; border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
@@ -582,7 +584,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .ctl, .icon-btn.round { border: 0; background: var(--mat); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ink); font: 500 15px/1 var(--body); border-radius: 999px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .ctl:hover:not(:disabled) { background: rgba(58, 58, 60, 0.8); }
 body.compact .bottom-bar .ctl, body.compact .bottom-bar .icon-btn.round { border: 0; border-radius: 50%; }
-.fab, .exit-focus { border: 0; background: var(--acc); color: #fff; box-shadow: none; }
+.fab, .exit-focus { border: 0; background: var(--acc); color: var(--on-accent); box-shadow: none; }
 .badge { background: #ff453a; color: #fff; font-family: var(--body); }
 
 /* modal cards = iOS sheets */
@@ -603,11 +605,11 @@ body.compact .bottom-bar .ctl, body.compact .bottom-bar .icon-btn.round { border
 .set-group .opt { font-size: 16px; }
 
 /* buttons */
-.btn { min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: var(--fill); color: var(--acc); font: 600 17px/1 var(--body); letter-spacing: -0.01em; }
+.btn { min-height: 50px; padding: 0 22px; border-radius: 14px; border: 0; background: var(--fill); color: var(--accent-hi); font: 600 17px/1 var(--body); letter-spacing: -0.01em; }
 .btn:hover { background: rgba(118, 118, 128, 0.32); }
-.btn.gold { color: #fff; background: var(--acc); }
+.btn.gold { color: var(--on-accent); background: var(--acc); }
 .btn.gold:hover { background: var(--acc); filter: brightness(1.06); }
-.btn.quiet { background: none; color: var(--acc); font-weight: 400; }
+.btn.quiet { background: none; color: var(--accent-hi); font-weight: 400; }
 .btn.small { min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 15px; }
 .icon-btn { border: 0; border-radius: 50%; background: var(--fill); color: var(--ink-2); }
 .end-actions { gap: 10px; }
@@ -616,7 +618,7 @@ body.compact .bottom-bar .ctl, body.compact .bottom-bar .icon-btn.round { border
  .chat-form input { border: 0; background: var(--fill); color: var(--ink); font: 400 17px var(--body); }
 .chat-form input { border-radius: 999px; height: 40px; padding: 0 16px; }
 .chat-form input:focus{ outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.55); }
-.send { width: 40px; height: 40px; background: var(--acc); color: #fff; }
+.send { width: 40px; height: 40px; background: var(--acc); color: var(--on-accent); }
 .send:disabled { filter: grayscale(0.7) brightness(0.7); background: var(--fill); color: var(--ink-3); }
 .chat-form { gap: 8px; padding: 8px 12px 10px; border-top: 0.5px solid var(--line-2); align-items: center; }
 
@@ -640,7 +642,7 @@ body.compact .panel { border-radius: 22px 22px 0 0; background: var(--mat-thick)
 .panel-head { padding: 10px 12px; border-bottom: 0.5px solid var(--line-2); }
 .chat-title { font: 600 17px/1.2 var(--display); letter-spacing: -0.02em; text-transform: none; }
 .chip { border: 0; border-radius: 999px; padding: 8px 13px; background: var(--fill-2); color: var(--ink); font: 500 15px/1 var(--body); }
-.chip[aria-pressed="true"] { color: #fff; background: var(--acc); }
+.chip[aria-pressed="true"] { color: var(--on-accent); background: var(--acc); }
 
 /* menus = iOS context menu */
 .menu { border: 0; border-radius: 14px; padding: 6px; background: var(--mat-thick); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); }
@@ -651,7 +653,7 @@ body.compact .panel { border-radius: 22px 22px 0 0; background: var(--mat-thick)
 /* toasts, banners, lists */
 .toast { border: 0; border-radius: 999px; padding: 11px 18px; background: var(--mat-thick); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ink); font: 500 15px/1.3 var(--body); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
 .banner, .confirm{ border: 0; border-radius: 18px; background: var(--mat-thick); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); font-family: var(--body); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); } .san, .moves, .mv { font-family: var(--body); }
-.mv.on { background: var(--acc); color: #fff; }
+.mv.on { background: var(--acc); color: var(--on-accent); }
 .promo { border: 0; background: var(--fill-2); }
 .section-title, .hist h3 { font-family: var(--display); letter-spacing: -0.02em; text-transform: none; }
 
@@ -673,7 +675,7 @@ body.compact .bottom-bar .ctl:hover:not(:disabled) { background: var(--fill-2); 
 .review-dock .review-stepper .icon-btn:disabled{opacity:.3;cursor:default}
 .review-dock .review-play-button{flex:1.8 1 0;min-width:74px!important;
   height:42px;min-height:42px;border-radius:12px;padding:0 7px;
-  background:var(--accent);color:#fff;font:600 14px/1 var(--body)}
+  background:var(--accent);color:var(--on-accent);font:600 14px/1 var(--body)}
 .review-dock .review-exit-button{flex:1 1 0!important;min-width:0;
   margin:0;height:42px;min-height:42px;padding:0 5px;border-radius:12px;
   color:#e1e1e5;background:#35353a;font:600 12px/1 var(--body)}
@@ -1116,7 +1118,7 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .pawn-pick-bar button[hidden]{display:none}
 
 /* 2D/3D switch: the special button, far right next to the chat button */
-.bottom-bar .view2d-btn { width: 44px !important; min-width: 44px !important; padding: 0 !important; border-radius: 999px !important; background: var(--accent) !important; color: #fff !important; box-shadow: none !important; }
+.bottom-bar .view2d-btn { width: 44px !important; min-width: 44px !important; padding: 0 !important; border-radius: 999px !important; background: var(--accent) !important; color: var(--on-accent) !important; box-shadow: none !important; }
 body.compact .bottom-bar .mine { overflow: visible !important; }
 
 /* phones: one even row — New, Undo, ×, pause, reset, colours, red 2D/3D, ⋯ (Settings) */
@@ -1227,7 +1229,7 @@ body.compact.chat2d:not(.landscape) .chat-list>.chat-empty-state { background: r
 #endCard .ec-meta span { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.07); font: 500 12px/1 var(--body); color: #c7c7cc; }
 #endCard .end-actions { display: flex; flex-direction: column; gap: 8px; }
 #endCard .end-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0; border-radius: 16px; font: 600 16px/1 var(--body); }
-#endCard .ec-primary { width: 100%; background: var(--accent) !important; color: #fff !important; box-shadow: none; border: 0 !important; }
+#endCard .ec-primary { width: 100%; background: var(--accent) !important; color: var(--on-accent) !important; box-shadow: none; border: 0 !important; }
 #endCard .ec-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 #endCard .ec-tile { background: rgba(255,255,255,.08) !important; color: var(--ink) !important; border: 0 !important; font-size: 15px !important; white-space: nowrap; padding: 0 10px !important; }
 #endCard .ec-links { display: flex; justify-content: center; gap: 28px; padding-top: 2px; }
@@ -1310,7 +1312,7 @@ body.col-open .train-top, body.col-open #accountControl, body.col-open #btnTrain
 #collection .g3d .tile-sub { bottom: 11px; right: 10px; font-size: 11px; color: #c7c7cc; }
 #collection .tile.chosen { box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
 #collection .tile.equipped { box-shadow: inset 0 0 0 2.5px var(--accent-lt); }
-#collection .tile .eq { top: 7px; right: 7px; padding: 3px 7px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 10px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em; }
+#collection .tile .eq { top: 7px; right: 7px; padding: 3px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 10px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .02em; }
 #collection .g2d .tile .eq { top: 5px; right: 5px; padding: 2px 6px; font-size: 9px; }
 #collection .custom2d { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding: 10px; }
 #collection .custom2d .color-row { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0; padding: 0; font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #c7c7cc; }
@@ -3173,8 +3175,9 @@ scene.add(unnamed);
 const UN_BLACK = { base: '#09090B', mottle: ['rgba(3,3,4,0.7)', 'rgba(23,23,27,0.6)', 'rgba(41,41,45,0.35)', 'rgba(3,3,4,0.5)'], vein: '#55555e', veinA: 0.9, veins: 15, thin: 0.85, branch: 0.12 };
 const UN_WHITE = { base: '#EDEDEF', mottle: ['rgba(250,250,251,0.8)', 'rgba(212,212,216,0.45)', 'rgba(250,250,251,0.5)', 'rgba(228,228,232,0.4)'], vein: '#A9A9B0', veinA: 0.9, veins: 9, thin: 0.65, branch: 0.12 };
 /* a grey product studio: soft grey surround, a broad overhead box and strip lights, black flags */
-function buildUnnamedStudio() {
-  const pmrem = new THREE.PMREMGenerator(renderer);
+/* r: the renderer that will use it (a lighting map made by one renderer is blank in another) */
+function buildUnnamedStudio(r = renderer) {
+  const pmrem = new THREE.PMREMGenerator(r);
   const env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.BoxGeometry(40, 30, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.17, 0.17, 0.175), side: THREE.BackSide })));
   const panel = (w, h, k, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
@@ -4205,25 +4208,30 @@ function tintPieceMat(m, hex, marked) {
 let sideColorKey = '';
 /* The app's accent (buttons, icons, highlights) follows your own piece color; red until you pick one.
    Kept bright enough to see on the dark background and dark enough for white text on it. */
-function applyAccent(hex) {
-  let r = 229, g = 48, b = 42;
-  const own = chromaOk(hex) && hex.toLowerCase() !== COLOR_DEF.mine;
-  if (own) {
-    const n = parseInt(hex.slice(1), 16); let R = (n >> 16 & 255) / 255, Gc = (n >> 8 & 255) / 255, B = (n & 255) / 255;
-    const mx = Math.max(R, Gc, B), mn = Math.min(R, Gc, B); let h = 0, sat = 0, l = (mx + mn) / 2;
-    if (mx !== mn) { const d = mx - mn; sat = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === R ? (Gc - B) / d + (Gc < B ? 6 : 0) : mx === Gc ? (B - R) / d + 2 : (R - Gc) / d + 4; h /= 6; }
-    const rgb = (H, S, L) => { if (!S) return [L, L, L].map((v) => Math.round(v * 255)); const q = L < .5 ? L * (1 + S) : L + S - L * S, p = 2 * L - q; const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(H + 1 / 3), f(H), f(H - 1 / 3)].map((v) => Math.round(v * 255)); };
-    const lum = (c) => { const [x, y, z] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * x + .7152 * y + .0722 * z; };
-    l = Math.min(Math.max(l, .42), .6); let c = rgb(h, sat, l);
-    while (lum(c) > .3 && l > .2) { l -= .02; c = rgb(h, sat, l); }   /* white text stays readable */
-    while (lum(c) < .07 && l < .7) { l += .02; c = rgb(h, sat, l); }  /* still shows up on black */
-    [r, g, b] = c;
-    var hi = rgb(h, Math.min(1, sat), .76), dk = rgb(h, sat, l * .78), lt = rgb(h, sat, Math.min(.66, l + .1));
-  }
+/* The app's accent is your piece colour itself, so buttons, sliders and highlights match the pieces exactly.
+   Only a colour too dark to see on the black screens is lifted a little. Text on the accent turns dark when the
+   colour is light, and text drawn in the accent (links, highlights) is lightened only as far as it must be to
+   read on black. */
+const ACCENT_KEYS = ['accent', 'accent-rgb', 'accent-dk', 'accent-lt', 'accent-hi', 'on-accent'];
+function accentVars(hex) {
+  if (!chromaOk(hex)) return null;
+  const n = parseInt(hex.slice(1), 16), R = (n >> 16 & 255) / 255, Gc = (n >> 8 & 255) / 255, B = (n & 255) / 255;
+  const mx = Math.max(R, Gc, B), mn = Math.min(R, Gc, B); let h = 0, sat = 0, l = (mx + mn) / 2;
+  if (mx !== mn) { const d = mx - mn; sat = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === R ? (Gc - B) / d + (Gc < B ? 6 : 0) : mx === Gc ? (B - R) / d + 2 : (R - Gc) / d + 4; h /= 6; }
+  const rgb = (H, S, L) => { if (!S) return [L, L, L].map((v) => Math.round(v * 255)); const q = L < .5 ? L * (1 + S) : L + S - L * S, p = 2 * L - q; const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(H + 1 / 3), f(H), f(H - 1 / 3)].map((v) => Math.round(v * 255)); };
+  const lum = (c) => { const [x, y, z] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * x + .7152 * y + .0722 * z; };
   const hx = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
-  const vars = own ? { accent: hx([r, g, b]), 'accent-rgb': r + ',' + g + ',' + b, 'accent-dk': hx(dk), 'accent-lt': hx(lt), 'accent-hi': hx(hi) } : null;
-  const root = document.documentElement.style;
-  for (const k of ['accent', 'accent-rgb', 'accent-dk', 'accent-lt', 'accent-hi']) vars ? root.setProperty('--' + k, vars[k]) : root.removeProperty('--' + k);
+  let c = [R, Gc, B].map((v) => Math.round(v * 255));
+  while (lum(c) < .05 && l < .9) { l += .01; c = rgb(h, sat, l); }     /* still shows up on black */
+  let hi = c, lh = l;
+  while (lum(hi) < .19 && lh < .95) { lh += .01; hi = rgb(h, sat, lh); }  /* accent-coloured text stays readable */
+  const on = 1.05 / (lum(c) + .05) >= 3 ? '#ffffff' : hx(rgb(h, Math.min(sat, .7), .12));
+  const mix = (to, t) => hx(c.map((v) => Math.round(v + (to - v) * t)));   /* the same colour, deeper or lighter */
+  return { accent: hx(c), 'accent-rgb': c.join(','), 'accent-dk': mix(0, .18), 'accent-lt': mix(255, .18), 'accent-hi': hx(hi), 'on-accent': on };
+}
+function applyAccent(hex) {
+  const vars = accentVars(hex), root = document.documentElement.style;
+  for (const k of ACCENT_KEYS) vars ? root.setProperty('--' + k, vars[k]) : root.removeProperty('--' + k);
   try { vars ? localStorage.setItem('chess.accent', JSON.stringify(vars)) : localStorage.removeItem('chess.accent'); } catch {}
 }
 function applySideColors(force = false) {
@@ -4248,7 +4256,8 @@ function piecePreview(hex) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 320;
     const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
     r.toneMapping = renderer.toneMapping; r.outputColorSpace = renderer.outputColorSpace;
-    const sc = new THREE.Scene(); sc.environment = ENV_UNNAMED || ensureUnnamedEnv(); sc.environmentIntensity = 1.2;
+    /* the preview has its own renderer, so it needs its own studio lighting (the board's left its pieces near black) */
+    const sc = new THREE.Scene(); sc.environment = buildUnnamedStudio(r); sc.environmentIntensity = 1.2;
     sc.add(new THREE.HemisphereLight(0xffffff, 0x2a2a2e, 0.5)); const kl = new THREE.DirectionalLight(0xffffff, 1.6); kl.position.set(2, 3, 2.5); sc.add(kl);
     const mat = colorPieceMat(hex);
     const q = new THREE.Mesh(MASTER.plain.q, mat), n = new THREE.Mesh(MASTER.plain.n, mat);
@@ -4262,7 +4271,8 @@ function piecePreview(hex) {
 }
 function ensureUnnamedEnv() { if (!ENV_UNNAMED) ENV_UNNAMED = buildUnnamedStudio(); return ENV_UNNAMED; }
 /* the colour wheel: hue round the ring, saturation outward, brightness on a slider; neutral greys are left out */
-function openColorPicker(title, start, onSave, againstHex, tabs = null) {
+/* live: the colour being picked is also the picker's own accent (Save button, slider, rings) as you choose it */
+function openColorPicker(title, start, onSave, againstHex, tabs = null, live = false) {
   let tab = 0;
   if (tabs) { start = tabs[0].get(); againstHex = tabs[0].against(); onSave = (hex) => tabs[tab].set(hex); }
   let [h, s, v] = hex2hsv(chromaOk(start) ? start : COLOR_DEF.mine);
@@ -4312,6 +4322,7 @@ function openColorPicker(title, start, onSave, againstHex, tabs = null) {
     knob.style.left = (50 + Math.cos(a) * rr * 50) + '%'; knob.style.top = (50 + Math.sin(a) * rr * 50) + '%'; knob.style.background = hex;
     sw.style.background = hex; if (document.activeElement !== hexT) hexT.value = hex.slice(1).toUpperCase(); hexT.classList.remove('bad'); slider.value = String(Math.round(v * 100));
     for (const b of neu.children) b.classList.toggle('on', b.dataset.hex === hex.toLowerCase());
+    if (live) { const vars = accentVars(hex); for (const k of ACCENT_KEYS) vars ? d.card.style.setProperty('--' + k, vars[k]) : d.card.style.removeProperty('--' + k); }
     prev.replaceChildren(); const img = new Image(); img.alt = 'Preview of a queen and knight in this color'; img.src = piecePreview(hex).toDataURL(); prev.append(img);
     warnP.hidden = !(againstHex && tooSimilar(hex, againstHex)); warnP.textContent = 'These piece colors may be hard to tell apart.';
     if (tabs && !applying) { applying = true; tabs[tab].set(hex); applying = false; }
@@ -6486,7 +6497,7 @@ $('btnChatClear').addEventListener('click', () => {
 /* the colour wheel and the name plates: your colour paints the White pieces; Black is always black */
 window.familyChessOpenColors = () => { openQuickColors(); const o = [...document.querySelectorAll('#ui > .overlay.top')].pop(); if (o) { o.style.zIndex = '200'; document.body.append(o); } };   /* Play online's color wheel: above the sheet (z 180) */
 function openQuickColors() {
-  openColorPicker('White piece color', myColor(), (hx) => { setMyColor(hx); updatePlates(); }, BLACK_PIECES);
+  openColorPicker('White piece color', myColor(), (hx) => { setMyColor(hx); updatePlates(); }, BLACK_PIECES, null, true);
   toast(THEME !== 'unnamed' ? 'Piece colors show on the Default board.' : 'Your color paints the White pieces. Black stays black.', 2600);
 }
 function plateColor(side) {
