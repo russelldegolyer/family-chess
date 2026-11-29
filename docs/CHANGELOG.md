@@ -27,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Fixed
+- Color picker: the last digit of the color code was slightly cut off; the field is a touch wider now.
+
 ## 2026-11-28 — Fix for older browsers (deployed 10:18 PM)
 ### Fixed
 - The 10:05 PM update didn't start in Firefox or on older iPhones and browsers (Safari before 18.4, Chrome before 133): the board never loaded. It loads everywhere again.
