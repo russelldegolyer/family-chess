@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 10 |
+| 2026-11-29 | 13 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,9 +28,9 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Your style, own palette (deployed 2:17 AM)
 ### Improved
-- Your style no longer uses your color anywhere: it has its own calm silver palette with softer greens and corals. The accuracy chart is a smooth line over a soft fade with ringed dots, Focus next is a quiet card with a white button, and the bars have a subtle depth.
+- Your style no longer uses your color anywhere: it has its own calm silver palette with softer greens and corals. The accuracy chart is a smooth line over a soft fade with ringed dots, Focus next is a quiet card with a white button, and the bars have a subtle depth. The chart is drawn at its real width so the dots stay perfectly round.
 
 ## 2026-11-29 — Play online polish (deployed 2:05 AM)
 ### Improved
