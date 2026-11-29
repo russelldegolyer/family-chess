@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 4 |
+| 2026-11-29 | 6 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -27,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-11-29 — Glass phone dock (deployed 1:58 AM)
+### Improved
+- Phones: the bottom toolbar, chat, gear and Hint share one glass look like iOS Safari: same 52px height for the toolbar and round buttons, even 12px side margins, an 8px gap, evenly spaced controls and a soft top highlight.
 
 ## 2026-11-29 — Your style, second polish (deployed 1:47 AM)
 ### Improved
