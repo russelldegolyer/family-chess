@@ -1053,7 +1053,7 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 /* Choosing a side: one pill at the top of the card. White sits on the left (where its army is), Black on the right;
    tap a half to pick it, or swipe the board: the side you're turning toward lights up, its arrow slides out and the pill
    fills toward it, turning solid once letting go would pick it. Let go short and it eases back to "Swipe". */
-.pg-guide { --pw: 0; --pb: 0; display: flex; }
+.pg-guide { --pw: 0; --pb: 0; display: flex; touch-action: none; }
 .pg-guide-pill { position: relative; display: flex; align-items: stretch; width: 100%; height: 60px; overflow: hidden; border-radius: 20px;
   background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); font: 600 17px/1 var(--body); letter-spacing: -.01em;
   transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .22s ease; }
@@ -7975,13 +7975,26 @@ function dismissPregame() { if (PG.on) closePregame(null); }
 {
   const el = $('pregame');
   const azFor = (dx) => clamp(PG_BASE - (dx / Math.max(320, window.innerWidth)) * Math.PI * 1.05, 0.02, Math.PI - 0.02);
-  el.addEventListener('pointerdown', (e) => {
-    if (!PG.on || e.target.closest('.pg-bottom')) return;
+  const startDrag = (e, x0) => {
     $('pregame').classList.add('touched');
-    PG.drag = { id: e.pointerId, x: e.clientX - (PG_BASE - PG.target) / (Math.PI * 1.05) * Math.max(320, window.innerWidth), t: performance.now(), lx: e.clientX, lt: performance.now(), v: 0, va: 0, lx0: e.clientX };
+    PG.drag = { id: e.pointerId, x: x0 - (PG_BASE - PG.target) / (Math.PI * 1.05) * Math.max(320, window.innerWidth), t: performance.now(), lx: x0, lt: performance.now(), v: 0, va: 0, lx0: x0 };
     el.setPointerCapture(e.pointerId); el.classList.add('dragging');
+  };
+  /* on the White / Black pill a tap still presses the button; a sideways drag of a few pixels turns the board instead */
+  let pend = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (!PG.on) return;
+    if (e.target.closest('#pgHint')) { pend = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    if (e.target.closest('.pg-bottom')) return;
+    startDrag(e, e.clientX);
   });
   el.addEventListener('pointermove', (e) => {
+    if (pend && e.pointerId === pend.id && !PG.drag) {
+      const dx = e.clientX - pend.x, dy = e.clientY - pend.y;
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { pend = null; return; }
+      if (Math.abs(dx) < 8) return;
+      startDrag(e, pend.x); pend = null;
+    }
     const d = PG.drag; if (!d || e.pointerId !== d.id) return;
     const now = performance.now(), dt = Math.max(1, now - d.lt);
     d.v = 0.7 * d.v + 0.3 * ((e.clientX - d.lx) / dt); d.lx = e.clientX; d.lt = now;
@@ -7989,6 +8002,7 @@ function dismissPregame() { if (PG.on) closePregame(null); }
     d.va = 0.7 * d.va + 0.3 * ((t - PG.target) / dt); PG.target = t;
   });
   const end = (e) => {
+    if (pend && e.pointerId === pend.id) pend = null;
     const d = PG.drag; if (!d || e.pointerId !== d.id) return;
     PG.drag = null; el.classList.remove('dragging');
     const dx = e.clientX - d.lx0;
