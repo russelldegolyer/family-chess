@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 35 |
+| 2026-11-29 | 38 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,7 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Clearer pieces on the Default board (deployed 1:15 PM)
 ### Improved
 - Default board: the 1–8 and A–H labels sit a little farther out on the frame, away from the pieces.
 - Default board: pieces stand out more on the dark squares (a brighter edge light and stronger reflections), and the dark gray background is about 10% brighter.
