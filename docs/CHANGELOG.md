@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- Choosing a side: the "Swipe" guide under the board now follows your finger instead of vanishing. The side you're turning toward lights up, its arrow slides out and the pill fills toward it; when letting go would pick that side it turns solid. Let go short and it eases back to "Swipe".
+
 ## 2026-11-29 — Faster start-up and cleanup (deployed 11:31 AM)
 ### Improved
 - Faster start-up: three.js, its add-ons and chess.js now load as their minified builds (about 1.3 MB less code to download and parse on a first visit), and the marble board's painted stone is kept on the device after the first visit instead of being repainted on the graphics chip every time the app opens. Nothing looks different.

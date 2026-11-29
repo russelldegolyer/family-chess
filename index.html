@@ -993,7 +993,6 @@ body.compact.chat-keyboard #btnChatPause{display:none!important}
 .auth-account-toggle:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 /* swipe hint under the board: two chevrons breathing outward */
 .pg-hint { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 14px; pointer-events: none; font: 600 12px/1 var(--body); letter-spacing: 0.02em; text-transform: none; color: var(--ink-3); transition: opacity 0.3s ease; }
-.pregame.dragging .pg-hint, .pregame.touched .pg-hint { opacity: 0; }
 body:has(#ui > .overlay.top) .pg-hint { opacity: 0; }   /* a dialog (Settings) is open: the hint would sit on its buttons */
 .pg-hint-pill { display: inline-flex; align-items: center; border-radius: 999px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); text-transform: none; }
 @media (max-height: 720px) { .pg-top { padding-top: calc(env(safe-area-inset-top, 0px) + 98px); } }
@@ -1002,8 +1001,8 @@ body:has(#ui > .overlay.top) .pg-hint { opacity: 0; }   /* a dialog (Settings) i
   .pregame .pg-bottom { margin-left: max(16px, calc((100vw - var(--area-r, 0px)) / 2 - 210px)) !important; margin-right: auto !important; }
   .pregame .pg-hint { right: var(--area-r, 0px); } }
 .pg-hint i { font-style: normal; line-height: 0.8; letter-spacing: 0; }
-.pg-hint i:first-child { animation: pgNudgeL 1.8s ease-in-out infinite; }
-.pg-hint i:last-child { animation: pgNudgeR 1.8s ease-in-out infinite; }
+.pg-hint:not(.live) .pg-arm.b i { animation: pgNudgeL 1.8s ease-in-out infinite; }
+.pg-hint:not(.live) .pg-arm.w i { animation: pgNudgeR 1.8s ease-in-out infinite; }
 @keyframes pgNudgeR { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(5px); opacity: 1; } }
 @keyframes pgNudgeL { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(-5px); opacity: 1; } }
 /* one card: side choice on top, difficulty below */
@@ -1047,6 +1046,32 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .pg-ticks span.on { color: var(--accent-hi); }
 .pg-hint-pill { gap: 12px; padding: 8px 16px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px var(--hair); font: 600 12.5px/1 var(--body); letter-spacing: .02em; color: rgba(255,255,255,.72); }
 .pg-hint i { font-size: 18px; color: var(--accent-hi); }
+/* the swipe guide follows your finger: the side you're turning toward lights up, its arrow slides out and the pill
+   fills toward it; once letting go would pick that side, it turns solid. Let go short and it eases back to "Swipe". */
+.pg-hint { --pw: 0; --pb: 0; }
+.pg-hint-pill { position: relative; overflow: hidden; gap: 0; padding: 0; height: 38px; background: rgba(20,20,22,.62);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.13), 0 10px 28px rgba(0,0,0,.38); font: 600 13px/1 var(--body); letter-spacing: -.005em;
+  transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .22s ease; }
+.pg-hint.ready-w .pg-hint-pill, .pg-hint.ready-b .pg-hint-pill { transform: scale(1.05); box-shadow: inset 0 0 0 .5px rgba(var(--accent-rgb),.55), 0 10px 30px rgba(var(--accent-rgb),.28); }
+.pg-fill { position: absolute; opacity: 0; top: 0; bottom: 0; width: 50%; pointer-events: none; transition: background .2s ease; }
+.pg-fill.w { left: 50%; transform-origin: 0 50%; transform: scaleX(var(--pw)); background: linear-gradient(90deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),.42)); }
+.pg-fill.b { right: 50%; transform-origin: 100% 50%; transform: scaleX(var(--pb)); background: linear-gradient(270deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),.42)); }
+.pg-hint.live .pg-fill { opacity: 1; }
+.pg-fill.w { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.pg-fill.b { -webkit-mask-image: linear-gradient(270deg, #000 70%, transparent); mask-image: linear-gradient(270deg, #000 70%, transparent); }
+.pg-hint.ready-w .pg-fill.w, .pg-hint.ready-b .pg-fill.b { -webkit-mask-image: none; mask-image: none; }
+.pg-hint.ready-w .pg-fill.w { background: linear-gradient(90deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.85)); }
+.pg-hint.ready-b .pg-fill.b { background: linear-gradient(270deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.85)); }
+.pg-arm, .pg-mid { position: relative; display: inline-flex; align-items: center; height: 100%; }
+.pg-arm { gap: 7px; padding: 0 15px; transition: color .15s ease; }
+.pg-arm.w { color: rgba(255,255,255, calc(.5 + .5 * var(--pw))); transform: translateX(calc(var(--pw) * 3px)); }
+.pg-arm.b { color: rgba(255,255,255, calc(.5 + .5 * var(--pb))); transform: translateX(calc(var(--pb) * -3px)); }
+.pg-hint .pg-arm i { font-size: 20px; margin-top: -2px; }
+.pg-hint.live .pg-arm.w i { transform: translateX(calc(var(--pw) * 7px)); }
+.pg-hint.live .pg-arm.b i { transform: translateX(calc(var(--pb) * -7px)); }
+.pg-mid { padding: 0 4px; color: rgba(255,255,255,.78); opacity: calc(1 - 1.7 * (var(--pw) + var(--pb))); }
+.pg-hint.ready-w .pg-arm.w, .pg-hint.ready-b .pg-arm.b { color: #fff; }
+.pg-hint.ready-w .pg-arm.w i, .pg-hint.ready-b .pg-arm.b i { color: #fff; }
 @media (max-width: 899px) {
   body.pregame .train-top, body.pregame .auth-account-toggle { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 11px; row-gap: 4px; align-content: center; justify-items: start; text-align: left;
     height: 74px; padding: 0 13px; border: 0; border-radius: 22px; color: #fff; font: 600 17px/1.1 var(--body); letter-spacing: -.01em; white-space: nowrap;
@@ -1488,7 +1513,7 @@ body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 <p class="fatal" id="fatal" hidden></p>
 <div class="pregame" id="pregame" hidden>
   <div class="pg-top"></div>
-  <div class="pg-hint" id="pgHint" aria-hidden="true"><span class="pg-hint-pill"><i>‹</i>Swipe<i>›</i></span></div>
+  <div class="pg-hint" id="pgHint" aria-hidden="true"><span class="pg-hint-pill"><span class="pg-fill b"></span><span class="pg-fill w"></span><span class="pg-arm b"><i>‹</i>Black</span><span class="pg-mid">Swipe</span><span class="pg-arm w">White<i>›</i></span></span></div>
   <div class="pg-bottom" id="pgBottom">
     <div class="pg-pick" role="group" aria-label="Choose your side">
       <button class="pg-side" id="pgWhite" type="button"><span class="orb white"></span>White</button>
@@ -7892,6 +7917,18 @@ function pgPlace() {
   camera.position.set(Math.sin(p) * Math.sin(a) * d, Math.cos(p) * d, Math.sin(p) * Math.cos(a) * d);
   camera.lookAt(0, 0, 0); controls.target.set(0, 0, 0);
   requestRender();
+  pgHintSync();
+}
+/* the swipe guide tracks the board's turn once you've touched it (not the opening glide); "ready" means letting go now picks that side */
+let pgHintEl = null;
+function pgHintSync() {
+  const h = pgHintEl || (pgHintEl = $('pgHint')); if (!h) return;
+  const live = $('pregame').classList.contains('touched'), s = live ? clamp((PG_BASE - PG.az) / 0.4, -1, 1) : 0;
+  h.style.setProperty('--pw', Math.max(0, s).toFixed(3)); h.style.setProperty('--pb', Math.max(0, -s).toFixed(3));
+  const d = PG.drag, far = !!d && Math.abs(d.lx - d.lx0) > 48;
+  h.classList.toggle('live', Math.abs(s) > 0.01);
+  h.classList.toggle('ready-w', far && PG.target < PG_BASE - 0.12);
+  h.classList.toggle('ready-b', far && PG.target > PG_BASE + 0.12);
 }
 /* which army you are turning toward you (White when the camera swings toward az 0, Black toward π) */
 function pgLean(force) {
