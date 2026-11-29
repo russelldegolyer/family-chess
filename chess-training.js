@@ -405,13 +405,12 @@
     const you = el('div', 'tr-cards');
     const ng = (P.games || []).length;
     card('Your style', styleLine(), IC.style, ng ? String(Math.min(ng, 20)) + (ng === 1 ? ' game' : ' games') : '', () => openStyle()); you.append(cards.lastChild);
-    /* everything is listed out: the course, Your style, then the drills and the practice tools (Review leads Sharpen) */
-    hub.append(head, hero, mini, courseCard(), you,
-      el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
-    const info = el('div', 'tr-cards tr-about-row');
     const ab = btn('', 'tr-card', () => openAbout());
     ab.innerHTML = '<span class="tr-card-ico grey" aria-hidden="true">' + IC.about + '</span><span class="tr-card-text"><b>About Training</b><span>Ratings, levels and how it all works</span></span><span class="tr-chev" aria-hidden="true">›</span>';
-    info.append(ab); hub.append(info);
+    you.append(ab);
+    /* everything is listed out: the course, Your style and About, then the drills and the practice tools (Review leads Sharpen) */
+    hub.append(head, hero, mini, courseCard(), you,
+      el('div', 'tr-section', 'Sharpen'), sharp, el('div', 'tr-section', 'Practice'), cards);
     const back = btn('Back to the game', 'tr-link', close); hub.append(back);
   }
   /* ------------------------------------------------------------------ saved games */

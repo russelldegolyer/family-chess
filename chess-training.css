@@ -239,7 +239,6 @@ body.training-open .bottom-bar, body.training-open #chatFab, body.training-open 
 .tr-pop > .tr-btn.primary { margin-top: 14px; min-height: 52px; border-radius: 14px; font-size: 17px; font-weight: 650;
   background: var(--accent); box-shadow: none; }
 /* about row + About page */
-.tr-sheet .tr-about-row { margin-top: 12px; }
 .tr-about { display: flex; flex-direction: column; border-radius: 18px; background: #18181b; overflow: hidden; }
 .tr-about-item { padding: 13px 16px; display: flex; flex-direction: column; gap: 4px; }
 .tr-about-item + .tr-about-item { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
@@ -252,7 +251,7 @@ body.training-open .bottom-bar, body.training-open #chatFab, body.training-open 
   .tr-hero { padding: 13px 16px; } .tr-ring { width: 70px; height: 70px; }
   .tr-mini div { padding: 8px 4px; } .tr-section { margin-top: 14px; margin-bottom: 6px; }
   .tr-sheet .tr-cards .tr-card { min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
-  .tr-sheet .tr-about-row { margin-top: 8px; } .tr-sheet .tr-link { margin-top: 12px; padding: 13px; }
+  .tr-sheet .tr-link { margin-top: 12px; padding: 13px; }
 }
 /* key for what the board marks mean */
 .tr-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 2px 0 2px; font-size: 12.5px; color: #c7c7cc; }
@@ -851,7 +850,6 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-sheet:has(> .tr-hero) > .tr-course-card .tr-path-sub { font-size: 13px; color: #8e8e93; }
 .tr-sheet:has(> .tr-hero) > .tr-section { margin: 26px auto 8px; padding-left: 4px; font-size: 20px; font-weight: 700; letter-spacing: -.018em; color: var(--tr-fg); }
 .tr-sheet:has(> .tr-hero) > .tr-section + .tr-cards { margin-top: 0; }
-.tr-sheet:has(> .tr-hero) > .tr-about-row { margin-top: 26px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card { min-height: 58px; padding: 9px 14px 9px 14px; gap: 13px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card + .tr-card::before { left: 61px; height: .5px; background: rgba(255,255,255,.1); }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card:active { background: rgba(255,255,255,.07); transform: none; }
