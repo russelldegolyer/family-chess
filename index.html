@@ -4623,7 +4623,7 @@ function piece2D(type, color, scale = 1, halo = false) {
   const base=shared ? shared[color] : (W ? C2.wp : C2.bp), dark=lum(base)<0.3;
   const id = 'p2g' + (piece2D.n = (piece2D.n || 0) + 1);
   const gr = sv('linearGradient', { id, x1: 0, y1: 0, x2: 0.35, y2: 1 }, sv('defs', {}, inner));
-  sv('stop', { offset: 0, 'stop-color': mixHex(base, '#ffffff', dark ? 0.22 : 0.35) }, gr);
+  sv('stop', { offset: 0, 'stop-color': mixHex(base, '#ffffff', dark ? 0.3 : 0.35) }, gr);
   sv('stop', { offset: 0.55, 'stop-color': base }, gr);
   sv('stop', { offset: 1, 'stop-color': mixHex(base, '#000000', dark ? 0.35 : 0.14) }, gr);
   const outline = dark ? '#050505' : '#1a1a1a';
@@ -4633,8 +4633,8 @@ function piece2D(type, color, scale = 1, halo = false) {
   if (dark && !acc && !halo && C2 && hexOk(C2.dark) && contrast(C2.dark, base) < 2.2) for (const d of A.body) sv('path', { d, fill: 'none', stroke: 'rgba(238,236,230,0.5)', 'stroke-width': 4.4 }, inner);
   for (const d of A.body) sv('path', { d, fill: `url(#${id})`, stroke: 'none' }, inner);
   /* Black pieces stay black, but their carving lines, marks and outline wear the player's colour (2D only) */
-  const ink = acc ? acc : dark ? mixHex(base, '#ffffff', 0.42) : mixHex(base, '#000000', 0.62);
-  for (const d of A.detail) sv('path', { d, fill: 'none', stroke: ink, 'stroke-width': acc ? 0.85 : dark ? 1.05 : 1.2, 'stroke-opacity': acc ? 0.75 : dark ? 0.85 : 0.9 }, inner);
+  const ink = acc ? acc : dark ? mixHex(base, '#ffffff', 0.66) : mixHex(base, '#000000', 0.62);
+  for (const d of A.detail) sv('path', { d, fill: 'none', stroke: ink, 'stroke-width': acc ? 0.85 : dark ? 1.3 : 1.2, 'stroke-opacity': acc ? 0.75 : dark ? 1 : 0.9 }, inner);
   for (const [cx, cy, rx, ry] of A.dots || []) sv('ellipse', { cx, cy, rx, ry, fill: acc ? acc : dark ? mixHex(base, '#ffffff', 0.7) : '#151515' }, inner);
   /* signature marks (the bishop's slit) are drawn bold and in strong contrast so they read at a glance */
   for (const d of A.cut || []) sv('path', { d, fill: 'none', stroke: acc ? mixHex(acc, '#ffffff', 0.15) : dark ? mixHex(base, '#ffffff', 0.78) : mixHex(base, '#000000', 0.82), 'stroke-width': 2.1 }, inner);
