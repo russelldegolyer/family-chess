@@ -3314,9 +3314,9 @@ function drawUnnamedTop() {
    backdrop is subtracted), and it is fainter over white marble than over black */
 const UN_REFLECT_SHADER = {
   name: 'UnnamedReflection',
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uStrength: { value: 0.42 }, uBg: { value: new THREE.Color(0x777779) }, uMask: { value: null } },
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uStrength: { value: 0.36 }, uBg: { value: new THREE.Color(0x777779) }, uMask: { value: null } },
   vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vXZ; void main(){ vUv = textureMatrix * vec4(position, 1.0); vXZ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform sampler2D tDiffuse; uniform sampler2D uMask; uniform float uStrength; uniform vec3 uBg; varying vec4 vUv; varying vec2 vXZ; void main(){ vec3 r = texture2DProj(tDiffuse, vUv).rgb; vec3 bg = uBg * uBg; vec3 add = max(r - bg * 1.05, vec3(0.0)); float light = texture2D(uMask, vec2(vXZ.x / 8.0 + 0.5, vXZ.y / 8.0 + 0.5)).r; float k = mix(1.0, 0.35, light); gl_FragColor = vec4(add * uStrength * k, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform sampler2D uMask; uniform float uStrength; uniform vec3 uBg; varying vec4 vUv; varying vec2 vXZ; void main(){ vec3 r = texture2DProj(tDiffuse, vUv).rgb; vec3 bg = uBg * uBg; vec3 add = max(r - bg * 1.05, vec3(0.0)); float light = texture2D(uMask, vec2(vXZ.x / 8.0 + 0.5, vXZ.y / 8.0 + 0.5)).r; float k = mix(0.45, 0.3, light); gl_FragColor = vec4(add * uStrength * k, 1.0); }',
 };
 function ensureUnnamed() {
   if (unnamedTex) return;

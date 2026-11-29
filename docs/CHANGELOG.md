@@ -31,7 +31,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ## Unreleased
 ### Improved
 - Phones: the chat button is now the same dark glass as the gear, with the chat bubble in your color; the gear is an outline drawn with the same line weight as the chat bubble.
-- Default (marble) board: new, believable polished marble (soft cloudy white with grey veining, deep black with bright calcite veins) painted once on the graphics chip; hairline joints between squares; a calm frame of quiet polished black marble (no bright veins) with the floating coordinates kept, and a bright inlay line round the field.
+- Default (marble) board: new, believable polished marble (soft cloudy white with grey veining, deep black with bright calcite veins) painted once on the graphics chip; hairline joints between squares; a calm frame of quiet polished black marble (no bright veins) with the floating coordinates kept, and a bright inlay line round the field. Reflections of the pieces in the black squares are much softer, so black pieces no longer cloud the dark squares.
 - Wooden board: the pieces are now polished boxwood and rosewood with real turned-wood grain (soft, irregular growth lines that fade in and out, fine pores, a hard glossy finish) instead of a dull matte look; the squares' grain is calmer and less busy.
 - 3D board: dragging with one finger now turns the view around a point at the depth you touched (level with your finger, centered left to right), with a short glide when you let go. Before, it orbited a fixed point, which felt jumpy when zoomed in.
 
