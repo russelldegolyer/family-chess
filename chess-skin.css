@@ -110,3 +110,20 @@ html body #btnMenu.menu-floating .gear-ico { width: 26px; height: 26px; }
 html body #btnMenu.menu-floating:active { transform: scale(.94); }
 html body #btnHint.hint-floating:active:not(:disabled) { transform: scale(.97); }
 html body #btnMenu.menu-floating, html body #btnHint.hint-floating { transition: transform .12s ease, background-color .2s; }
+
+/* Play online: tighter iOS grouped-list rhythm. Section titles inset to the card text, 8px above each card,
+   26px between groups; list separators start at the text like iOS; the account email sits clear of Sign out. */
+html body #cgLobby .cgSection, html body #cgLobby .cgNameTop .cgLabel { margin: 26px 16px 8px !important; font: 600 14px/1.2 -apple-system, BlinkMacSystemFont, sans-serif !important; color: #8e8e93 !important; }
+html body #cgLobby .cgNameTop { margin-top: 6px !important; }
+html body #cgLobby .cgNameTop .cgLabel { margin-top: 0 !important; }
+html body #cgLobby .cgSection button, html body #cgLobby .cgSection .cgLink { font-size: 15px !important; font-weight: 500 !important; }
+html body #cgLobby #cgSocialMount { margin-bottom: 0 !important; }
+html body #cgLobby .cgSocialRow + .cgSocialRow { box-shadow: none !important; position: relative; }
+html body #cgLobby .cgSocialRow + .cgSocialRow::before { content: ''; position: absolute; left: 58px; right: 0; top: 0; height: .5px; background: #3a3a3c; }
+html body #cgLobby #cgLobbyActions { margin-top: 4px !important; }
+html body #cgLobby #cgGoLink { font-size: 15px !important; font-weight: 500 !important; }
+html body #cgLobby .cgMatchesLink, html body #cgLobby .cgSettings { margin-top: 12px !important; }
+html body #cgLobby .cgSettingsBody .cgLabel { margin: 18px 2px 8px !important; }
+html body #cgLobby #cgAccountEmail { display: block; margin: 0 2px 10px; font-size: 13px; color: #8e8e93; }
+html body #cgLobby .cgSocialSub#cgPushInfo { display: block; margin: 8px 4px 0; }
+html body #cgLobby .cgBack { margin-top: 18px !important; }

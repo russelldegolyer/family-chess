@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- Play online: tighter iOS layout — section titles line up with the card text, even spacing between groups, friend-list dividers start at the name like iOS, and the account email has room above Sign out.
+
 ## 2026-11-29 — Dock final pass (deployed 2:00 AM)
 ### Improved
 - Phones: a solid, cleaner gear icon; Hint is now the same height as the gear and your plate so the top row lines up; buttons give a small press feedback.
