@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Improved
+- 3D board: dragging with one finger now turns the view around the exact spot under your finger (it stays put while the board swings around it), with a short glide when you let go. Before, it orbited a fixed point, which felt jumpy when zoomed in.
+
 ## 2026-11-29 — Your style, own palette (deployed 2:17 AM)
 ### Improved
 - Your style no longer uses your color anywhere: it has its own calm silver palette with softer greens and corals. The accuracy chart is a smooth line over a soft fade with ringed dots, Focus next is a quiet card with a white button, and the bars have a subtle depth. The chart is drawn at its real width so the dots stay perfectly round.

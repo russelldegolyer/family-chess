@@ -5080,6 +5080,60 @@ canvas.addEventListener('pointermove', (e) => {
   pinchD = d; pinchMid = m; pinchA = ang;
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e) => { pinch.delete(e.pointerId); pinchD = 0; pinchMid = null; pinchA = null; if (pinch.size === 2) { const [a, b] = [...pinch.values()]; pinchD = Math.hypot(a[0] - b[0], a[1] - b[1]); pinchA = angOf(); } });
+/* one finger (or the left mouse button) turns the board about the spot under it: that spot stays under the
+   finger while the view swings around it, instead of orbiting a fixed centre far away; a short glide on release */
+controls.touches.ONE = -1; controls.mouseButtons.LEFT = -1;
+const spin = { id: null, x: 0, y: 0, t: 0, on: false, pivot: null, ty: 0, vx: 0, vy: 0, glide: 0 };
+const SPIN_UP = new THREE.Vector3(0, 1, 0), spinO = new THREE.Vector3(), spinAxis = new THREE.Vector3();
+function spinBy(dx, dy, pivot) {
+  const k = 2 * Math.PI / (canvas.clientHeight || window.innerHeight) * controls.rotateSpeed;
+  const t = controls.target, cam = camera.position, P = pivot || t;
+  const yaw = -dx * k;   /* about the upright line through the spot */
+  if (yaw) { cam.sub(P).applyAxisAngle(SPIN_UP, yaw).add(P); t.sub(P).applyAxisAngle(SPIN_UP, yaw).add(P); }
+  spinO.copy(cam).sub(t);   /* tilt about the level line through the spot, within the usual limits */
+  const polar = Math.acos(clamp(spinO.y / spinO.length(), -1, 1));
+  const tilt = clamp(dy * k, polar - controls.maxPolarAngle, polar - controls.minPolarAngle);
+  if (Math.abs(tilt) > 1e-6) {
+    spinAxis.copy(spinO).cross(SPIN_UP).normalize();
+    cam.sub(P).applyAxisAngle(spinAxis, tilt).add(P); t.sub(P).applyAxisAngle(spinAxis, tilt).add(P);
+  }
+  /* slide the focus back down onto the board along the line of sight (nothing on screen moves) */
+  spinO.copy(t).sub(cam).normalize();
+  if (spinO.y < -0.08) { const d = (spin.ty - cam.y) / spinO.y; if (d > controls.minDistance && d < controls.maxDistance) t.copy(cam).addScaledVector(spinO, d); }
+  camera.lookAt(t);
+  userCam = true; if (camTween) { tweens.delete(camTween); camTween = null; }
+  clampCamera(); requestRender();
+}
+const stopGlide = () => { if (spin.glide) { cancelAnimationFrame(spin.glide); spin.glide = 0; } };
+canvas.addEventListener('pointerdown', (e) => {
+  stopGlide();
+  if (VIEW !== '3d' || !controls.enabled || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) { spin.id = null; return; }
+  Object.assign(spin, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, pivot: groundPoint(e.clientX, e.clientY), vx: 0, vy: 0 });
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== spin.id) return;
+  if (hold.panning || pinch.size > 1 || !controls.enabled || VIEW !== '3d') { spin.id = null; return; }
+  const dx = e.clientX - spin.x, dy = e.clientY - spin.y;
+  if (!spin.on) {
+    if (Math.hypot(dx, dy) <= 6) return;
+    spin.on = true; spin.ty = controls.target.y; spin.x = e.clientX; spin.y = e.clientY; spin.t = e.timeStamp;
+    if (e.pointerType === 'mouse') { try { canvas.setPointerCapture(e.pointerId); } catch { /* optional */ } canvas.style.cursor = 'grabbing'; }
+    return;
+  }
+  spinBy(dx, dy, spin.pivot);
+  const dt = Math.max(8, e.timeStamp - spin.t);
+  spin.vx = spin.vx * 0.5 + (dx / dt) * 0.5; spin.vy = spin.vy * 0.5 + (dy / dt) * 0.5;
+  spin.x = e.clientX; spin.y = e.clientY; spin.t = e.timeStamp;
+});
+const endSpin = (e) => {
+  if (e.pointerId !== spin.id) return;
+  const was = spin.on, idle = e.timeStamp - spin.t; spin.id = null; spin.on = false; canvas.style.cursor = '';
+  if (!was || REDUCED || idle > 70 || Math.hypot(spin.vx, spin.vy) < 0.08) return;
+  let vx = spin.vx * 16, vy = spin.vy * 16; const pv = spin.pivot;
+  const step = () => { vx *= 0.9; vy *= 0.9; if (Math.hypot(vx, vy) < 0.15 || !controls.enabled || VIEW !== '3d') { spin.glide = 0; return; } spinBy(vx, vy, pv); spin.glide = requestAnimationFrame(step); };
+  spin.glide = requestAnimationFrame(step);
+};
+canvas.addEventListener('pointerup', endSpin); canvas.addEventListener('pointercancel', endSpin);
 
 let viewYShift = 0;
 /* the free band between the top plate/status/banner and the bottom controls on a portrait phone */
