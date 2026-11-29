@@ -52,11 +52,11 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-clock.js?v=18"></script>
 <script defer src="./chess-online.js?v=43"></script>
 <script defer src="./chess-chat.js?v=13"></script>
-<script defer src="./chess-voice.js?v=10"></script>
+<script defer src="./chess-voice.js?v=11"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=11">
-<script defer src="./chess-social.js?v=31"></script>
+<script defer src="./chess-social.js?v=32"></script>
 <link rel="stylesheet" href="./chess-training.css?v=60">
 <link rel="stylesheet" href="./chess-plan.css?v=6">
 <link rel="stylesheet" href="./chess-stats.css?v=8">
@@ -1406,6 +1406,16 @@ body.short .bottom-bar .controls #btnHint .ctl-word { display: none !important; 
 #btnHint.hint-floating:disabled > * { opacity: .4; }
 body.pregame #btnHint.hint-floating, body.training #btnHint.hint-floating, body:has(#endCard:not([hidden])) #btnHint.hint-floating,
 body:has(#ui > .overlay:not([hidden])) #btnHint.hint-floating, body:has(#collection:not([hidden])) #btnHint.hint-floating { visibility: hidden !important; }
+/* Phones: the settings button leaves the toolbar and floats as a gear right above the chat button, same size,
+   black like Hint, the gear in your color. */
+#btnMenu .gear-ico { display: none; }
+#btnMenu.menu-floating { position: fixed; z-index: 31; right: max(16px, env(safe-area-inset-right, 0px)); width: 48px !important; min-width: 48px !important; height: 48px !important;
+  padding: 0 !important; border-radius: 50%; display: grid !important; place-items: center; color: var(--accent-hi) !important;
+  background: rgba(12,12,14,.92) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 8px 22px rgba(0,0,0,.4) !important; }
+#btnMenu.menu-floating svg:not(.gear-ico) { display: none; }
+#btnMenu.menu-floating .gear-ico { display: block; }
+body.pregame #btnMenu.menu-floating, body.training #btnMenu.menu-floating, body:has(#endCard:not([hidden])) #btnMenu.menu-floating,
+body:has(#ui > .overlay:not([hidden])) #btnMenu.menu-floating, body:has(#collection:not([hidden])) #btnMenu.menu-floating { visibility: hidden !important; }
 @media (prefers-reduced-motion: reduce) { #btnHint.busy .hint-bulb { animation: none; opacity: .6; } #btnHint .hint-bulb .bulb { transition: none; } }
 .side-pick { position: fixed; z-index: 35; left: 50%; transform: translateX(-50%); top: calc(max(19px, env(safe-area-inset-top, 0px) + 7px) + 62px); width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 14px 12px; border-radius: 22px; background: rgba(22,22,25,.95);
@@ -1515,7 +1525,7 @@ body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
       <button class="board-chip" id="btnCollection" type="button" aria-label="Choose your board" title="Choose your board"><img id="chipImg" alt=""><span class="chip-text"><span class="chip-name" id="chipName">Board</span><span class="chip-rec" id="chipRec"></span></span></button>
       <button class="icon-btn round color-wheel-btn" id="btnSettings" type="button" aria-label="Piece colors" title="Piece colors"><span class="cw-dot" aria-hidden="true"></span></button>
       <button class="ctl icon-only view2d-btn" id="btnView2d" type="button" aria-label="Switch to 2D view" title="2D view"><span>2D</span></button>
-      <button class="icon-btn round" id="btnMenu" type="button" aria-label="Game options" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button>
+      <button class="icon-btn round" id="btnMenu" type="button" aria-label="Game options" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><svg class="gear-ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.7 1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.7 1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.7-1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2L4.2 8.7l1.7-2.9 2.3.8a7 7 0 0 1 1.7-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </div>
     <div class="controls" role="group" aria-label="Game controls">
       <button class="ctl" id="btnNew" type="button" aria-label="Home"><span class="ctl-word">Home</span></button>
@@ -3909,8 +3919,24 @@ function placeMyPlate() {
 /* The Hint button floats at the bottom right of the play area, so the toolbar never gets wider: on phones level with
    your plate, on larger screens just above the toolbar's height beside the board (stepping above the "Picking up
    where you left off" card while it shows). Phone landscape keeps it in the control grid, its home. */
+let gearHome = null;
+function placeGear() {
+  const btn = $('btnMenu'), fab = $('chatFab'); if (!btn) return null;
+  if (!gearHome) { gearHome = document.createComment('btnMenu'); btn.before(gearHome); }
+  const b = document.body.classList, fr = fab && getComputedStyle(fab).display !== 'none' ? fab.getBoundingClientRect() : null;
+  if (compact && !b.contains('landscape') && !b.contains('chat2d') && fr && fr.width) {
+    if (btn.parentNode !== document.body) document.body.append(btn);
+    btn.classList.add('menu-floating');
+    btn.style.right = Math.round(window.innerWidth - fr.right) + 'px';
+    btn.style.bottom = Math.round(window.innerHeight - fr.top + 10) + 'px';
+    return btn;
+  }
+  if (btn.classList.contains('menu-floating')) { gearHome.after(btn); btn.classList.remove('menu-floating'); btn.style.right = btn.style.bottom = ''; }
+  return null;
+}
 let hintHome = null;
 function placeHint(plate) {
+  const gear = placeGear(), gr = gear ? gear.getBoundingClientRect() : null;
   const btn = $('btnHint'); if (!btn) return null;
   if (!hintHome) { hintHome = document.createComment('btnHint'); btn.before(hintHome); }
   const b = document.body.classList, bar = document.querySelector('.bottom-bar')?.getBoundingClientRect();
@@ -3922,7 +3948,7 @@ function placeHint(plate) {
   btn.classList.add('hint-floating');
   const h = btn.offsetHeight || 44, w = btn.offsetWidth || 100, pr = plate ? plate.getBoundingClientRect() : null;
   if (pr && pr.height) {
-    btn.style.right = '';
+    btn.style.right = gr && gr.width ? Math.round(window.innerWidth - gr.left + 10) + 'px' : '';
     btn.style.bottom = Math.round(window.innerHeight - (pr.top + pr.height / 2) - h / 2) + 'px';
     return btn;
   }

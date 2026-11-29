@@ -91,7 +91,8 @@
       if (box.parentNode !== document.body) document.body.append(box);
       box.classList.remove('inline');
       box.style.right = Math.round(window.innerWidth - fr.right + (fr.width - 46) / 2) + 'px';
-      box.style.bottom = Math.round(window.innerHeight - fr.top + 12) + 'px';
+      const gear = $('btnMenu'), gr = gear && gear.classList.contains('menu-floating') && getComputedStyle(gear).visibility !== 'hidden' ? gear.getBoundingClientRect() : null;   /* above the floating gear */
+      box.style.bottom = Math.round(window.innerHeight - (gr && gr.height ? gr.top : fr.top) + 12) + 'px';
       box.style.flexDirection = 'row';
     } else if (head && head.getClientRects().length && getComputedStyle(head).visibility !== 'hidden' && head.getBoundingClientRect().bottom > 0) {
       if (box.parentNode !== head) (clear ? clear.before(box) : head.append(box));
