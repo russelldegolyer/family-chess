@@ -488,8 +488,16 @@
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'chess_games',filter:'id=eq.'+id},
         ()=>{void syncMatch();})
       .subscribe();
-    timer = setInterval(()=>{if(matchId===id) void syncMatch();},3000);
+    /* every 3 s while the app is on screen; every 15 s while it's in the background (the instant updates still
+       arrive, this is only the backup), and straight away when you come back */
+    let skipped=0;
+    timer = setInterval(()=>{
+      if(matchId!==id)return;
+      if(document.hidden&&++skipped<5)return;
+      skipped=0; void syncMatch();
+    },3000);
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&matchId)void syncMatch();});
 
   window.familyChessOpenMatch = (id,mode='play') => startMatch(id,mode);
   window.familyChessClaimTimeout = async (id) => {

@@ -114,19 +114,20 @@
     h.append(back, t); return h;
   }
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  /* won / drawn / lost as one bar in separate segments (an empty track when there are no games) */
   function wdlBar(w, l, d) {
-    const n = w + l + d, bar = el('div', 'st-wdl');
-    for (const [v, c] of [[w, 'w'], [d, 'd'], [l, 'l']]) { const s = el('i', c); s.style.flexGrow = n ? v : (c === 'd' ? 1 : 0); bar.append(s); }
+    const bar = el('div', 'st-wdl'); bar.setAttribute('aria-hidden', 'true');
+    for (const [v, c] of [[w, 'w'], [d, 'd'], [l, 'l']]) if (v) { const s = el('i', c); s.style.flexGrow = v; bar.append(s); }
     return bar;
   }
   function recordCard(games, label) {
     const w = games.filter((g) => g.result === 'w').length, l = games.filter((g) => g.result === 'l').length, d = games.filter((g) => g.result === 'd').length;
     const c = el('div', 'st-card st-record');
     const top = el('div', 'st-rec-top');
-    const big = el('div', 'st-rec-big'); big.append(el('b', '', games.length ? pct(w, games.length) + '%' : '–'), el('span', '', 'win rate'));
+    const big = el('div', 'st-rec-big'); big.append(el('b', '', games.length ? pct(w, games.length) + '%' : '–'), el('span', '', games.length ? 'won of ' + games.length + ' game' + (games.length === 1 ? '' : 's') : 'no games yet'));
     const nums = el('div', 'st-rec-nums');
     for (const [v, k, cls] of [[w, 'Won', 'w'], [l, 'Lost', 'l'], [d, 'Drawn', 'd']]) { const x = el('div', cls); x.append(el('b', '', String(v)), el('span', '', k)); nums.append(x); }
-    top.append(big, nums); c.append(el('span', 'st-label', label + ' · ' + games.length + ' game' + (games.length === 1 ? '' : 's')), top, wdlBar(w, l, d));
+    top.append(big, nums); c.append(el('span', 'st-label', label), top, wdlBar(w, l, d));
     return c;
   }
   function row(k, v) { const r = el('div', 'st-row'); r.append(el('span', '', k), el('b', '', v)); return r; }

@@ -50,7 +50,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script defer src="./auth-gate.js?v=5"></script>
 <script defer src="./chess-clock.js?v=18"></script>
-<script defer src="./chess-online.js?v=42"></script>
+<script defer src="./chess-online.js?v=43"></script>
 <script defer src="./chess-chat.js?v=13"></script>
 <script defer src="./chess-voice.js?v=10"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
@@ -59,10 +59,42 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-social.js?v=31"></script>
 <link rel="stylesheet" href="./chess-training.css?v=60">
 <link rel="stylesheet" href="./chess-plan.css?v=6">
-<link rel="stylesheet" href="./chess-stats.css?v=7">
-<script defer src="./chess-stats.js?v=8"></script>
+<link rel="stylesheet" href="./chess-stats.css?v=8">
+<script defer src="./chess-stats.js?v=9"></script>
 <script defer src="./chess-plan.js?v=5"></script>
-<script defer src="./chess-training.js?v=64"></script>
+<script type="module">
+/* Training's code (chess-training.js, the largest file after this page) loads the first time it's needed: opening
+   Training, a link into it, a finished game being recorded, or quietly a moment after start-up so it's ready (and
+   cached for offline). Until then this stand-in puts the Training button up exactly as Training does and passes
+   every call through. Inline modules run in page order, so the button arrives at the same point as before. */
+const TRAINING_SRC = './chess-training.js?v=65';
+let trainingLoad = null;
+const loadTraining = () => trainingLoad || (trainingLoad = new Promise((ok, fail) => {
+  const s = document.createElement('script'); s.src = TRAINING_SRC;
+  s.onload = () => (window.familyChessTraining && !window.familyChessTraining.stub ? ok(window.familyChessTraining) : fail(new Error('Training didn’t start')));
+  s.onerror = () => { trainingLoad = null; s.remove(); fail(new Error('Training couldn’t load. Check your connection.')); };
+  document.head.append(s);
+}));
+const pass = (k) => (...a) => loadTraining().then((T) => T[k]?.(...a));
+window.familyChessTraining = {
+  stub: true, load: loadTraining, open: pass('open'), toggle: pass('toggle'), openChapterId: pass('openChapterId'), openLessonId: pass('openLessonId'),
+  recordGame: pass('recordGame'), openMatches: pass('openMatches'), close: (...a) => (trainingLoad ? pass('close')(...a) : Promise.resolve())
+};
+{
+  const b = document.createElement('button');
+  b.className = 'train-top'; b.id = 'btnTrain'; b.type = 'button'; b.textContent = 'Training';
+  b.setAttribute('aria-label', 'Training: the course, puzzles, lessons and challenges');
+  b.addEventListener('click', () => { window.familyChessTraining.toggle()?.catch?.((e) => console.warn(e.message)); });
+  document.body.append(b);
+}
+/* once the board is up and the page is quiet */
+addEventListener('load', () => {
+  let n = 0;
+  const later = () => void loadTraining().catch(() => { /* tried again when it's opened */ });
+  const wait = () => (document.getElementById('loading')?.classList.contains('gone') !== false || ++n > 40 ? setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(later, { timeout: 3000 }) : later()), 1500) : setTimeout(wait, 500));
+  wait();
+}, { once: true });
+</script>
 <title>Chess</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1109,7 +1141,8 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .set-seg button { flex: 1 1 auto; min-width: 34px; height: 30px; padding: 0 9px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font: 500 13px/1 var(--body); white-space: nowrap; cursor: pointer; }
 .set-seg button[aria-checked="true"] { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; font-weight: 600; }
 .set-switch { position: relative; flex: none; width: 51px; height: 31px; border: 0; border-radius: 999px; background: var(--fill); cursor: pointer; transition: background 0.2s ease; }
-.set-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
+/* the knob's thin edge keeps it distinct on a light colour */
+.set-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
 .set-switch[aria-checked="true"] { background: var(--accent); }
 .set-switch[aria-checked="true"]::after { transform: translateX(20px); }
 @media (max-width: 370px) { .set-label { font-size: 14px; } .set-seg button { padding: 0 6px; font-size: 12px; } }
