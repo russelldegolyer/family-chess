@@ -1482,7 +1482,7 @@ body.clock-in-chat #plateTop .chess-clock, body.clock-in-plate #plateTop .chess-
 body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 </style>
 
-<link rel="stylesheet" href="./chess-skin.css?v=15">
+<link rel="stylesheet" href="./chess-skin.css?v=16">
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Three-dimensional chess board"></canvas>
@@ -1525,7 +1525,7 @@ body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
       <button class="board-chip" id="btnCollection" type="button" aria-label="Choose your board" title="Choose your board"><img id="chipImg" alt=""><span class="chip-text"><span class="chip-name" id="chipName">Board</span><span class="chip-rec" id="chipRec"></span></span></button>
       <button class="icon-btn round color-wheel-btn" id="btnSettings" type="button" aria-label="Piece colors" title="Piece colors"><span class="cw-dot" aria-hidden="true"></span></button>
       <button class="ctl icon-only view2d-btn" id="btnView2d" type="button" aria-label="Switch to 2D view" title="2D view"><span>2D</span></button>
-      <button class="icon-btn round" id="btnMenu" type="button" aria-label="Game options" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><svg class="gear-ico" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.7 1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.7 1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.7-1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2L4.2 8.7l1.7-2.9 2.3.8a7 7 0 0 1 1.7-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button class="icon-btn round" id="btnMenu" type="button" aria-label="Game options" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><svg class="gear-ico" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" d="M20.34 13.03 L22.73 14.43 L21.30 17.87 L18.62 17.17 L17.17 18.62 L17.87 21.30 L14.43 22.73 L13.03 20.34 L10.97 20.34 L9.57 22.73 L6.13 21.30 L6.83 18.62 L5.38 17.17 L2.70 17.87 L1.27 14.43 L3.66 13.03 L3.66 10.97 L1.27 9.57 L2.70 6.13 L5.38 6.83 L6.83 5.38 L6.13 2.70 L9.57 1.27 L10.97 3.66 L13.03 3.66 L14.43 1.27 L17.87 2.70 L17.17 5.38 L18.62 6.83 L21.30 6.13 L22.73 9.57 L20.34 10.97Z M16.0 12 a4.0 4.0 0 1 0 -8.0 0 a4.0 4.0 0 1 0 8.0 0Z"/></svg></button>
     </div>
     <div class="controls" role="group" aria-label="Game controls">
       <button class="ctl" id="btnNew" type="button" aria-label="Home"><span class="ctl-word">Home</span></button>
@@ -3928,7 +3928,7 @@ function placeGear() {
     if (btn.parentNode !== document.body) document.body.append(btn);
     btn.classList.add('menu-floating');
     btn.style.right = Math.round(window.innerWidth - fr.right) + 'px';
-    btn.style.bottom = Math.round(window.innerHeight - fr.top + 10) + 'px';
+    btn.style.bottom = Math.round(window.innerHeight - fr.top + 10) + 'px';   /* level with your plate */
     return btn;
   }
   if (btn.classList.contains('menu-floating')) { gearHome.after(btn); btn.classList.remove('menu-floating'); btn.style.right = btn.style.bottom = ''; }

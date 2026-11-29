@@ -103,3 +103,10 @@ html body #btnHint.hint-floating { background: var(--glass, rgba(12,12,14,.92)) 
   -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
 html body #btnHint.hint-floating.on { background: rgba(20,48,30,.82) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 0 1.5px rgba(48,209,88,.6), 0 10px 28px rgba(0,0,0,.38) !important; }
 html body.compact:not(.landscape) #plateBottom.plate-floating { left: var(--gl) !important; }
+/* dock, second pass: Hint is as tall as the gear and the plate (one row), the gear is a solid iOS-style gear */
+html body.compact:not(.landscape) #btnHint.hint-floating { height: var(--dock-h) !important; padding: 0 14px 0 13px !important; gap: 8px !important; }
+html body.compact:not(.landscape) #btnHint.hint-floating .ctl-word { font-size: 16px !important; }
+html body #btnMenu.menu-floating .gear-ico { width: 26px; height: 26px; }
+html body #btnMenu.menu-floating:active { transform: scale(.94); }
+html body #btnHint.hint-floating:active:not(:disabled) { transform: scale(.97); }
+html body #btnMenu.menu-floating, html body #btnHint.hint-floating { transition: transform .12s ease, background-color .2s; }
