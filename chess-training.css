@@ -874,3 +874,18 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5 6.5 6.5 1.5 11.5' fill='none' stroke='%235b5b60' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
 .tr-sheet:has(> .tr-hero) > .tr-link { width: 100%; margin-top: 12px; padding: 17px; font-size: 16.5px; font-weight: 590; }
 .tr-sheet:has(> .tr-hero) > .tr-link:active { background: #232325; }
+/* ---- About Training: same iOS grouped finish as the Training home ---- */
+.tr-sheet:has(> .tr-about) { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.tr-sheet:has(> .tr-about) > .tr-head { margin: 4px auto 6px; }
+.tr-sheet:has(> .tr-about) > .tr-head .tr-back { font-size: 17px; font-weight: 400; gap: 5px; padding: 6px 6px 6px 2px; }
+.tr-sheet:has(> .tr-about) > .tr-head .tr-back svg { width: 11px; height: 18px; }
+.tr-sheet:has(> .tr-about) > .tr-head h2 { font-size: 32px; font-weight: 700; letter-spacing: -.028em; }
+.tr-sheet:has(> .tr-about) > .tr-section { margin: 26px auto 8px; padding-left: 4px; font-size: 20px; font-weight: 700; letter-spacing: -.018em; color: var(--tr-fg); }
+.tr-sheet:has(> .tr-about) > .tr-head + .tr-section { margin-top: 14px; }
+.tr-sheet:has(> .tr-about) > .tr-about { border-radius: 22px; background: #1c1c1e; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.06); }
+.tr-sheet:has(> .tr-about) .tr-about-item { position: relative; padding: 14px 18px 15px; gap: 5px; }
+.tr-sheet:has(> .tr-about) .tr-about-item + .tr-about-item { box-shadow: none; }
+.tr-sheet:has(> .tr-about) .tr-about-item + .tr-about-item::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; height: .5px; background: rgba(255,255,255,.1); }
+.tr-sheet:has(> .tr-about) .tr-about-item b { font-size: 16.5px; font-weight: 590; letter-spacing: -.012em; color: var(--tr-fg); }
+.tr-sheet:has(> .tr-about) .tr-about-item p { font-size: 14.5px; line-height: 1.42; letter-spacing: -.005em; color: #98989d; text-wrap: pretty; }
+.tr-sheet:has(> .tr-about) > .tr-about-foot { margin: 22px auto 0; padding: 0 12px; white-space: normal; font-size: 13px; line-height: 1.4; color: #6e6e73; text-wrap: balance; }
