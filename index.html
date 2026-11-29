@@ -62,39 +62,6 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <link rel="stylesheet" href="./chess-stats.css?v=8">
 <script defer src="./chess-stats.js?v=9"></script>
 <script defer src="./chess-plan.js?v=5"></script>
-<script type="module">
-/* Training's code (chess-training.js, the largest file after this page) loads the first time it's needed: opening
-   Training, a link into it, a finished game being recorded, or quietly a moment after start-up so it's ready (and
-   cached for offline). Until then this stand-in puts the Training button up exactly as Training does and passes
-   every call through. Inline modules run in page order, so the button arrives at the same point as before. */
-const TRAINING_SRC = './chess-training.js?v=65';
-let trainingLoad = null;
-const loadTraining = () => trainingLoad || (trainingLoad = new Promise((ok, fail) => {
-  const s = document.createElement('script'); s.src = TRAINING_SRC;
-  s.onload = () => (window.familyChessTraining && !window.familyChessTraining.stub ? ok(window.familyChessTraining) : fail(new Error('Training didn’t start')));
-  s.onerror = () => { trainingLoad = null; s.remove(); fail(new Error('Training couldn’t load. Check your connection.')); };
-  document.head.append(s);
-}));
-const pass = (k) => (...a) => loadTraining().then((T) => T[k]?.(...a));
-window.familyChessTraining = {
-  stub: true, load: loadTraining, open: pass('open'), toggle: pass('toggle'), openChapterId: pass('openChapterId'), openLessonId: pass('openLessonId'),
-  recordGame: pass('recordGame'), openMatches: pass('openMatches'), close: (...a) => (trainingLoad ? pass('close')(...a) : Promise.resolve())
-};
-{
-  const b = document.createElement('button');
-  b.className = 'train-top'; b.id = 'btnTrain'; b.type = 'button'; b.textContent = 'Training';
-  b.setAttribute('aria-label', 'Training: the course, puzzles, lessons and challenges');
-  b.addEventListener('click', () => { window.familyChessTraining.toggle()?.catch?.((e) => console.warn(e.message)); });
-  document.body.append(b);
-}
-/* once the board is up and the page is quiet */
-addEventListener('load', () => {
-  let n = 0;
-  const later = () => void loadTraining().catch(() => { /* tried again when it's opened */ });
-  const wait = () => (document.getElementById('loading')?.classList.contains('gone') !== false || ++n > 40 ? setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(later, { timeout: 3000 }) : later()), 1500) : setTimeout(wait, 500));
-  wait();
-}, { once: true });
-</script>
 <title>Chess</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -2709,6 +2676,40 @@ for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) if (t === 'k' || ONLY.includes(t
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
+</script>
+<script type="module">
+/* (after the import map on purpose: a module script above it makes older browsers drop the map)
+   Training's code (chess-training.js, the largest file after this page) loads the first time it's needed: opening
+   Training, a link into it, a finished game being recorded, or quietly a moment after start-up so it's ready (and
+   cached for offline). Until then this stand-in puts the Training button up exactly as Training does and passes
+   every call through. Inline modules run in page order, so the button arrives at the same point as before. */
+const TRAINING_SRC = './chess-training.js?v=65';
+let trainingLoad = null;
+const loadTraining = () => trainingLoad || (trainingLoad = new Promise((ok, fail) => {
+  const s = document.createElement('script'); s.src = TRAINING_SRC;
+  s.onload = () => (window.familyChessTraining && !window.familyChessTraining.stub ? ok(window.familyChessTraining) : fail(new Error('Training didn’t start')));
+  s.onerror = () => { trainingLoad = null; s.remove(); fail(new Error('Training couldn’t load. Check your connection.')); };
+  document.head.append(s);
+}));
+const pass = (k) => (...a) => loadTraining().then((T) => T[k]?.(...a));
+window.familyChessTraining = {
+  stub: true, load: loadTraining, open: pass('open'), toggle: pass('toggle'), openChapterId: pass('openChapterId'), openLessonId: pass('openLessonId'),
+  recordGame: pass('recordGame'), openMatches: pass('openMatches'), close: (...a) => (trainingLoad ? pass('close')(...a) : Promise.resolve())
+};
+{
+  const b = document.createElement('button');
+  b.className = 'train-top'; b.id = 'btnTrain'; b.type = 'button'; b.textContent = 'Training';
+  b.setAttribute('aria-label', 'Training: the course, puzzles, lessons and challenges');
+  b.addEventListener('click', () => { window.familyChessTraining.toggle()?.catch?.((e) => console.warn(e.message)); });
+  document.body.append(b);
+}
+/* once the board is up and the page is quiet */
+addEventListener('load', () => {
+  let n = 0;
+  const later = () => void loadTraining().catch(() => { /* tried again when it's opened */ });
+  const wait = () => (document.getElementById('loading')?.classList.contains('gone') !== false || ++n > 40 ? setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(later, { timeout: 3000 }) : later()), 1500) : setTimeout(wait, 500));
+  wait();
+}, { once: true });
 </script>
 <script type="module">
 import * as THREE from 'three';
