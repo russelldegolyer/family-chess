@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 29 |
+| 2026-11-29 | 35 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -28,7 +28,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-11-29 — Side chooser pill and Training tweaks (deployed 1:09 PM)
 ### Improved
 - Training home: About Training now sits right under Your style instead of at the bottom.
 - Choosing a side is one clean card: the White and Black buttons became a single pill (White on the left, where its army sits) above the difficulty slider. Tap a half to pick it, or swipe the board or the pill itself: that side fills with color from its end, smoothly, the further the board turns toward it (and drains back as you swipe back), with no jumps; its arrow slides out and the pill glows once letting go would pick that side.
