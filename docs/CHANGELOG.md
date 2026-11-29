@@ -28,6 +28,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+### Fixed
+- Choosing a side: touching or swiping on the White / Black pill no longer lights up a big gray box over half of it; it looks the same as swiping the board.
+
 ## 2026-11-29 — Clearer pieces on the Default board (deployed 1:15 PM)
 ### Improved
 - Default board: the 1–8 and A–H labels sit a little farther out on the frame, away from the pieces.

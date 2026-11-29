@@ -1069,10 +1069,9 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
   -webkit-mask-image: linear-gradient(270deg, #000 calc(45% + 55% * var(--pb)), transparent); mask-image: linear-gradient(270deg, #000 calc(45% + 55% * var(--pb)), transparent); }
 .pg-guide:not(.live) .pg-fill { opacity: 0; }
 .pg-arm { position: relative; flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 16px; border: 0; background: none; font: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: background .15s ease; }
+  -webkit-tap-highlight-color: transparent; }
 .pg-arm.w { justify-content: flex-start; color: rgba(255,255,255, calc(.62 + .38 * var(--pw))); }
 .pg-arm.b { justify-content: flex-end; color: rgba(255,255,255, calc(.62 + .38 * var(--pb))); }
-.pg-arm:active { background: rgba(255,255,255,.07); }
 .pg-arm:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: -2px; border-radius: 20px; }
 .pg-arm .orb { flex: none; width: 22px; height: 22px; }
 .pg-guide i { font-style: normal; font-size: 22px; line-height: .8; margin-top: -2px; color: var(--accent-hi); }
