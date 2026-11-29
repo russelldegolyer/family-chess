@@ -787,3 +787,17 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-step.next { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.6) !important; }
 .tr-step.next .tr-step-num { background: var(--accent); color: var(--on-accent); }
 .tr-step.done .tr-step-num { background: rgba(var(--accent-rgb),.18); color: var(--accent-hi); }
+/* Your style: neutral, calm sliders and bars; your color stays out of the data (green/red still mean good/bad). */
+.tr-style-card .tr-bar { height: 5px; background: rgba(255,255,255,.08); }
+.tr-style-card .tr-bar i { background: #aeaeb2; }
+.tr-style-card .tr-bar-row.warn .tr-bar i { background: var(--tr-red); }
+.tr-axis-track span { height: 4px; background: rgba(255,255,255,.1); }
+.tr-axis-track span::after { background: rgba(255,255,255,.22); }
+.tr-axis-track em { background: rgba(255,255,255,.55); }
+.tr-axis-track em.good { background: var(--tr-good); }
+.tr-axis-track em.bad { background: #ff453a; }
+.tr-axis-track i { width: 20px; height: 20px; margin-left: -10px; top: 1px; background: #f2f2f7; box-shadow: 0 1px 3px rgba(0,0,0,.45), 0 0 0 .5px rgba(0,0,0,.25); }
+.tr-trait { background: rgba(255,255,255,.08); color: #e5e5ea; }
+.tr-phase-tile.weak { background: rgba(255,69,58,.08); box-shadow: inset 0 0 0 1px rgba(255,69,58,.3); }
+.tr-phase-tile em { color: #ff8a80; }
+.tr-style-seg .tr-btn.on { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
