@@ -840,3 +840,13 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-style-page .tr-spark circle.dot.on { stroke: #f2f2f7; stroke-width: 2; }
 .tr-style-page .tr-spark circle.d { fill: #a1a1a8; }
 .tr-style-page .tr-spark-key i { width: 6px; height: 6px; }
+/* Your style, final touches: a centered dashed key for Average, a hair more air around the chart,
+   slider thumbs with a soft iOS shadow, and tabular numbers in the phase tiles */
+.tr-style-page .tr-spark-key { gap: 4px 14px; margin-top: 2px; }
+.tr-style-page .tr-spark-key i.avg { width: 14px; height: 1px; border: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 3px, transparent 3px 6px); }
+.tr-style-page .tr-spark { margin: 4px 0 2px; }
+.tr-style-page .tr-spark-head span { font-weight: 600; color: #e5e5ea; }
+.tr-style-page .tr-axis-track i { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.45), 0 0 0 .5px rgba(0,0,0,.3); }
+.tr-style-page .tr-axis-ends b { font-size: 14.5px; }
+.tr-style-page .tr-phase-tile b { letter-spacing: -.02em; }
+.tr-style-page .tr-style-stats b { letter-spacing: -.02em; }

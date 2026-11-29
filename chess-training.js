@@ -3401,47 +3401,57 @@
   /* accuracy, game by game: a small line chart with one dot per game, colored by the result.
      Tap (or focus and press Enter on) a dot to see that game underneath, with a way to open it. -> [chart, caption] */
   function accSpark(series) {
-    const W = 300, H = 76, pad = 8, n = series.length;
+    /* drawn at the chart's real width (no stretching), so dots stay round and the line keeps its weight */
+    const H = 76, pad = 8, n = series.length;
     const lo = Math.max(0, Math.min(...series.map((s) => s.acc)) - 4), hi = Math.min(100, Math.max(...series.map((s) => s.acc)) + 4);
-    const x = (i) => pad + (n === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (n - 1)), y = (v) => H - pad - (v - lo) / Math.max(1, hi - lo) * (H - 2 * pad);
-    const avg = series.reduce((a, s) => a + s.acc, 0) / n;
-    /* a smooth line that never overshoots the dots (monotone cubic), with a soft fade underneath */
-    const P = series.map((s, i) => [x(i), y(s.acc)]), f = (v) => v.toFixed(1);
-    const slope = [], m = [];
-    for (let i = 0; i < n - 1; i++) slope[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]);
-    for (let i = 0; i < n; i++) m[i] = i === 0 ? slope[0] : i === n - 1 ? slope[n - 2] : slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
-    for (let i = 0; i < n - 1; i++) {
-      if (!slope[i]) { m[i] = m[i + 1] = 0; continue; }
-      const a = m[i] / slope[i], c = m[i + 1] / slope[i], q = a * a + c * c;
-      if (q > 9) { const t = 3 / Math.sqrt(q); m[i] = t * a * slope[i]; m[i + 1] = t * c * slope[i]; }
-    }
-    let line = n > 1 ? 'M' + f(P[0][0]) + ' ' + f(P[0][1]) : '';
-    for (let i = 0; i < n - 1; i++) {
-      const h = (P[i + 1][0] - P[i][0]) / 3;
-      line += ' C' + f(P[i][0] + h) + ' ' + f(P[i][1] + m[i] * h) + ' ' + f(P[i + 1][0] - h) + ' ' + f(P[i + 1][1] - m[i + 1] * h) + ' ' + f(P[i + 1][0]) + ' ' + f(P[i + 1][1]);
-    }
-    const area = n > 1 ? line + ' L' + f(P[n - 1][0]) + ' ' + H + ' L' + f(P[0][0]) + ' ' + H + ' Z' : '';
+    const avg = series.reduce((a, s) => a + s.acc, 0) / n, f = (v) => v.toFixed(1);
     const what = (s) => [shortDate(s.at), s.g?.mode === 'cpu' ? 'vs computer' : s.g?.mode === 'live' ? 'online' : '', s.res === 'win' ? 'won' : s.res === 'loss' ? 'lost' : 'drawn', 'accuracy ' + Math.round(s.acc)].filter(Boolean).join(' · ');
-    const at = (s, i) => 'cx="' + x(i).toFixed(1) + '" cy="' + y(s.acc).toFixed(1) + '"';
-    const dots = series.map((s, i) => '<circle ' + at(s, i) + ' r="4" class="dot ' + (s.res === 'win' ? 'w' : s.res === 'loss' ? 'l' : 'd') + '"/>').join('');
-    const hits = series.map((s, i) => '<circle ' + at(s, i) + ' r="12" class="hit" tabindex="0" role="button" aria-label="' + what(s) + '"/>').join('');
-    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="group" aria-label="Accuracy in each of your last ' + n + ' games, average ' + avg.toFixed(1) + '">' +
-      '<defs><linearGradient id="trSparkFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-      (n > 1 ? '<path d="' + area + '" class="area" fill="url(#trSparkFade)"/>' : '') +
-      '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(avg).toFixed(1) + '" y2="' + y(avg).toFixed(1) + '" class="avg"/>' +
-      (n > 1 ? '<path d="' + line + '" class="ln"/>' : '') + dots + hits + '</svg>';
-    const box = el('div', 'tr-spark'); box.innerHTML = svg;
+    const draw = (W) => {
+      const x = (i) => pad + (n === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (n - 1)), y = (v) => H - pad - (v - lo) / Math.max(1, hi - lo) * (H - 2 * pad);
+      /* a smooth line that never overshoots the dots (monotone cubic), with a soft fade underneath */
+      const P = series.map((s, i) => [x(i), y(s.acc)]), slope = [], m = [];
+      for (let i = 0; i < n - 1; i++) slope[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]);
+      for (let i = 0; i < n; i++) m[i] = i === 0 ? slope[0] : i === n - 1 ? slope[n - 2] : slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+      for (let i = 0; i < n - 1; i++) {
+        if (!slope[i]) { m[i] = m[i + 1] = 0; continue; }
+        const a = m[i] / slope[i], c = m[i + 1] / slope[i], q = a * a + c * c;
+        if (q > 9) { const t = 3 / Math.sqrt(q); m[i] = t * a * slope[i]; m[i + 1] = t * c * slope[i]; }
+      }
+      let line = n > 1 ? 'M' + f(P[0][0]) + ' ' + f(P[0][1]) : '';
+      for (let i = 0; i < n - 1; i++) {
+        const h = (P[i + 1][0] - P[i][0]) / 3;
+        line += ' C' + f(P[i][0] + h) + ' ' + f(P[i][1] + m[i] * h) + ' ' + f(P[i + 1][0] - h) + ' ' + f(P[i + 1][1] - m[i + 1] * h) + ' ' + f(P[i + 1][0]) + ' ' + f(P[i + 1][1]);
+      }
+      const area = n > 1 ? line + ' L' + f(P[n - 1][0]) + ' ' + H + ' L' + f(P[0][0]) + ' ' + H + ' Z' : '';
+      const at = (i) => 'cx="' + f(P[i][0]) + '" cy="' + f(P[i][1]) + '"';
+      const dots = series.map((s, i) => '<circle ' + at(i) + ' r="' + (i === picked ? 5.6 : 4) + '" class="dot ' + (s.res === 'win' ? 'w' : s.res === 'loss' ? 'l' : 'd') + (i === picked ? ' on' : '') + '"/>').join('');
+      const hits = series.map((s, i) => '<circle ' + at(i) + ' r="14" class="hit" tabindex="0" role="button" aria-label="' + what(s) + '"/>').join('');
+      return '<svg viewBox="0 0 ' + f(W) + ' ' + H + '" role="group" aria-label="Accuracy in each of your last ' + n + ' games, average ' + avg.toFixed(1) + '">' +
+        '<defs><linearGradient id="trSparkFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+        (n > 1 ? '<path d="' + area + '" class="area" fill="url(#trSparkFade)"/>' : '') +
+        '<line x1="' + pad + '" x2="' + f(W - pad) + '" y1="' + f(y(avg)) + '" y2="' + f(y(avg)) + '" class="avg"/>' +
+        (n > 1 ? '<path d="' + line + '" class="ln"/>' : '') + dots + hits + '</svg>';
+    };
+    let picked = -1, drawnW = 300;
+    const box = el('div', 'tr-spark');
     const cap = el('div', 'tr-spark-pick', 'Tap a dot to see that game.');
-    const dotEls = [...box.querySelectorAll('circle.dot')];
     const pick = (i) => {
-      dotEls.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('r', k === i ? '5.6' : '4'); });
+      picked = i;
+      box.querySelectorAll('circle.dot').forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('r', k === i ? '5.6' : '4'); });
       const s = series[i]; cap.replaceChildren(el('span', '', what(s))); cap.classList.add('on');
       if (canOpen(s.g)) cap.append(btn('Open ›', 'tr-chip tr-mini-link', () => openStyleGame(s.g)));
     };
-    box.querySelectorAll('circle.hit').forEach((h, i) => {
-      h.addEventListener('click', () => pick(i));
-      h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
-    });
+    const render = (W) => {
+      drawnW = W; box.innerHTML = draw(W);
+      box.querySelectorAll('circle.hit').forEach((h, i) => {
+        h.addEventListener('click', () => pick(i));
+        h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
+      });
+    };
+    render(300);
+    const fit = () => { const w = box.clientWidth; if (w > 40 && Math.abs(w - drawnW) > 1) render(w); };
+    requestAnimationFrame(fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
     return [box, cap];
   }
   function openStyle() {
