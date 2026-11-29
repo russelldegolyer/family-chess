@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-11-29 | 6 |
+| 2026-11-29 | 8 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
 | 2026-11-24 | 3 |
@@ -27,6 +27,10 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-11-29 — Dock final pass (deployed 2:00 AM)
+### Improved
+- Phones: a solid, cleaner gear icon; Hint is now the same height as the gear and your plate so the top row lines up; buttons give a small press feedback.
 
 ## 2026-11-29 — Glass phone dock (deployed 1:58 AM)
 ### Improved
