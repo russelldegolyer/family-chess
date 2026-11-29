@@ -703,18 +703,6 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-th-steps { position: relative; gap: 22px; }
 .tr-th-steps::before { content: ''; position: absolute; left: calc(50% - 11px); width: 22px; top: 50%; height: 2px; background: #3a3a3e; }
 .tr-th-steps:has(.tr-th-step.done)::before { background: rgba(48,209,88,.55); }
-/* Training home: More practice folds away the drills and tools */
-.tr-hub-due { margin-top: 14px; }
-.tr-more { margin-top: 14px; }
-.tr-more-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; border-radius: 18px; background: #18181b; color: var(--tr-fg); text-align: left; font: inherit; cursor: pointer; }
-.tr-more-btn b { font-size: 17px; font-weight: 600; }
-.tr-more-btn .tr-card-ico { font-size: 20px; letter-spacing: 1px; }
-.tr-more-btn .tr-card-text span { font-size: 13px; color: #8e8e93; }
-.tr-more-chev { margin-left: auto; font-size: 22px; color: #636366; transition: transform .2s; }
-.tr-more.open .tr-more-chev { transform: rotate(90deg); }
-.tr-more-body { display: none; }
-.tr-more.open .tr-more-body { display: block; }
-.tr-more-btn:active { background: #1c1c1f; }
 /* Review rows slide as a solid card (the sheet's list rule had made them see-through) */
 .tr-sheet .tr-list .tr-item.tr-rv-go { min-height: 72px; background: #18181b; }
 .tr-saved-row.open .tr-swipe-del { cursor: pointer; padding: 18px 0 18px 14px; }
@@ -724,7 +712,7 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-chap-num.day small { font-size: 9px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .75; }
 
 /* ---- Flat finish: quiet surfaces with a hairline edge, no gloss or glow; your color marks what's next ---- */
-.tr-sheet .tr-cards, .tr-sheet .tr-list, .tr-sheet .tr-mini, .tr-more-btn, .tr-style-card, .tr-about, .tr-learn,
+.tr-sheet .tr-cards, .tr-sheet .tr-list, .tr-sheet .tr-mini, .tr-style-card, .tr-about, .tr-learn,
 .tr-chap:not(.next), .tr-step:not(.next), .tr-course-day:not(.now) { background-image: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 .tr-chap.next, .tr-step.next { background: color-mix(in srgb, var(--accent) 7%, #1c1c1f); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.6); }
 /* icon tiles: one dark tile everywhere, the line icon in your color */
@@ -736,9 +724,9 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-hero { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 .tr-path-card, .tr-course-hero { filter: none; }
 /* press feedback: rows and cards dip slightly */
-.tr-chap, .tr-step, .tr-more-btn, .tr-path-card, .tr-course-day, .tr-btn { transition: transform .12s ease, filter .12s ease, background-color .15s; }
-.tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: scale(.985); }
-@media (prefers-reduced-motion: reduce) { .tr-chap:active, .tr-step:active, .tr-more-btn:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: none; } }
+.tr-chap, .tr-step, .tr-path-card, .tr-course-day, .tr-btn { transition: transform .12s ease, filter .12s ease, background-color .15s; }
+.tr-chap:active, .tr-step:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) { .tr-chap:active, .tr-step:active, .tr-path-card:active, .tr-course-day:active, .tr-btn:active { transform: none; } }
 .tr-rv-list .tr-rv-row + .tr-rv-row::before { z-index: 1; }
 
 /* Training home fits one phone screen: tighter rhythm, same look (scoped to the hub, which is the only sheet with the hero) */
@@ -755,9 +743,9 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-sheet:has(> .tr-hero) > .tr-mini b { font-size: 18px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card { margin-top: var(--gap); padding: 14px 16px 13px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card > .tr-path-bar { margin-top: 8px; }
-.tr-sheet:has(> .tr-hero) > .tr-cards, .tr-sheet:has(> .tr-hero) > .tr-more { margin-top: var(--gap); }
-.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card, .tr-sheet:has(> .tr-hero) .tr-more-btn { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
-.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card-ico, .tr-sheet:has(> .tr-hero) .tr-more-btn .tr-card-ico { width: 40px; height: 40px; border-radius: 11px; font-size: 22px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards { margin-top: var(--gap); }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card-ico { width: 40px; height: 40px; border-radius: 11px; font-size: 22px; }
 .tr-sheet:has(> .tr-hero) > .tr-link { margin-top: 8px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card > b { font-size: 18.5px; }
 /* Training home icons: one quiet dark tile for every row, same size, same light glyph */
@@ -850,3 +838,39 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-style-page .tr-axis-ends b { font-size: 14.5px; }
 .tr-style-page .tr-phase-tile b { letter-spacing: -.02em; }
 .tr-style-page .tr-style-stats b { letter-spacing: -.02em; }
+
+/* ---- Training home, iOS grouped list: one surface color, rounder groups, smaller icon tiles, inset hairlines, thin chevrons ---- */
+.tr-sheet:has(> .tr-hero) { --trh-bg: #1c1c1e; --trh-edge: rgba(255,255,255,.06); --trh-r: 22px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.tr-sheet:has(> .tr-hero) > .tr-head { margin: 4px auto 12px; }
+.tr-sheet:has(> .tr-hero) > .tr-head h2 { font-size: 32px; letter-spacing: -.028em; }
+.tr-sheet:has(> .tr-hero) > .tr-hero, .tr-sheet:has(> .tr-hero) > .tr-mini, .tr-sheet:has(> .tr-hero) > .tr-course-card,
+.tr-sheet:has(> .tr-hero) > .tr-cards, .tr-sheet:has(> .tr-hero) > .tr-link { background: var(--trh-bg); background-image: none; border-radius: var(--trh-r); box-shadow: inset 0 0 0 .5px var(--trh-edge); }
+.tr-sheet:has(> .tr-hero) > .tr-hero { padding: 16px 16px 16px 20px; }
+.tr-sheet:has(> .tr-hero) .tr-hero-label, .tr-sheet:has(> .tr-hero) .tr-hero-sub { font-size: 13px; color: #8e8e93; }
+.tr-sheet:has(> .tr-hero) .tr-hero-num { font-size: 46px; font-weight: 650; letter-spacing: -.035em; }
+.tr-sheet:has(> .tr-hero) .tr-ring .trk { stroke: rgba(255,255,255,.07); }
+.tr-sheet:has(> .tr-hero) .tr-ring-label span { font-size: 9px; color: #8e8e93; }
+.tr-sheet:has(> .tr-hero) > .tr-mini div { padding: 11px 4px 10px; }
+.tr-sheet:has(> .tr-hero) > .tr-mini div + div { box-shadow: inset .5px 0 0 rgba(255,255,255,.09); }
+.tr-sheet:has(> .tr-hero) > .tr-mini b { font-size: 19px; font-weight: 600; }
+.tr-sheet:has(> .tr-hero) > .tr-mini span { font-size: 11.5px; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card { padding: 15px 16px 14px 18px; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card > b { font-size: 17.5px; font-weight: 600; letter-spacing: -.012em; }
+.tr-sheet:has(> .tr-hero) > .tr-course-card .tr-path-sub { font-size: 13px; color: #8e8e93; }
+.tr-sheet:has(> .tr-hero) > .tr-section { margin: 26px auto 8px; padding-left: 4px; font-size: 20px; font-weight: 700; letter-spacing: -.018em; color: var(--tr-fg); }
+.tr-sheet:has(> .tr-hero) > .tr-section + .tr-cards { margin-top: 0; }
+.tr-sheet:has(> .tr-hero) > .tr-about-row { margin-top: 26px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card { min-height: 58px; padding: 9px 14px 9px 14px; gap: 13px; }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card + .tr-card::before { left: 61px; height: .5px; background: rgba(255,255,255,.1); }
+.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card:active { background: rgba(255,255,255,.07); transform: none; }
+.tr-sheet:has(> .tr-hero) .tr-card-ico { width: 34px !important; height: 34px !important; border-radius: 9px !important; background: #2c2c2e !important; box-shadow: none !important; }
+.tr-sheet:has(> .tr-hero) .tr-card-ico svg { width: 19px; height: 19px; }
+.tr-sheet:has(> .tr-hero) .tr-card-text { gap: 1px; }
+.tr-sheet:has(> .tr-hero) .tr-card-text b { font-size: 16.5px; font-weight: 590; letter-spacing: -.012em; }
+.tr-sheet:has(> .tr-hero) .tr-card-text span { font-size: 13px; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-sheet:has(> .tr-hero) .tr-card-badge { padding: 3px 8px; font-size: 12px; background: rgba(255,255,255,.08); color: #aeaeb2; }
+.tr-sheet:has(> .tr-hero) .tr-card.hot .tr-card-badge { background: rgba(var(--accent-rgb),.18); color: var(--accent-hi); }
+.tr-sheet:has(> .tr-hero) .tr-chev { flex: none; width: 8px; height: 13px; margin: 0 0 0 2px; font-size: 0; color: transparent;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5 6.5 6.5 1.5 11.5' fill='none' stroke='%235b5b60' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+.tr-sheet:has(> .tr-hero) > .tr-link { width: 100%; margin-top: 12px; padding: 17px; font-size: 16.5px; font-weight: 590; }
+.tr-sheet:has(> .tr-hero) > .tr-link:active { background: #232325; }
