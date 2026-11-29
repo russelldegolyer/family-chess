@@ -30,6 +30,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ## Unreleased
 ### Improved
+- About Training: paragraphs fill the full width on iPhone (Safari was breaking lines too early), and the note about saved progress at the bottom is gone.
 - About Training: the same iOS grouped finish as the Training home (bold section titles, rounder groups, inset hairlines, easier-to-read text), and the note at the bottom no longer runs off the edge on phones.
 - Training home: everything is listed out (no More practice fold) in the same order: Your style, then Sharpen, then Practice. The whole page has an iOS grouped-list finish: one surface color, rounder groups, smaller icon tiles, inset hairlines, thin chevrons and bold section titles.
 - Phones: the chat button is now the same dark glass as the gear, with the chat bubble in your color; the gear is an outline drawn with the same line weight as the chat bubble.

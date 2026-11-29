@@ -792,7 +792,6 @@
       ['Your plan', 'After each game the end card reads it from your side: what you were trying to do in the opening, middlegame and endgame, how it went, and one way to do it better — with a link to the drill that fixes it.'],
       ['Your style', 'Collects those reads from your recent games: the plans you go for, the mistakes that keep costing you, and your weakest phase. Positions where you missed a much better move go into your review deck.'],
     ]);
-    hub.append(el('p', 'tr-about-foot', 'Progress is saved to your family account and is separate for each player.'));
     hub.scrollTop = 0;
   }
 
