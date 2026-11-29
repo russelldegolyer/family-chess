@@ -801,3 +801,14 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 .tr-phase-tile.weak { background: rgba(255,69,58,.08); box-shadow: inset 0 0 0 1px rgba(255,69,58,.3); }
 .tr-phase-tile em { color: #ff8a80; }
 .tr-style-seg .tr-btn.on { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+/* Your style, second pass: calmer actions, more air between traits, softer section titles */
+.tr-style-card .tr-mini-link, .tr-style-card .tr-link { background: rgba(255,255,255,.08); color: #f2f2f7; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.tr-style-card .tr-label { color: #98989f; font-weight: 600; letter-spacing: -.005em; }
+.tr-axis { padding: 16px 0; gap: 8px; }
+.tr-axis-ends { font-size: 14px; }
+.tr-axis-track em { border-radius: 2px; transition: left .3s ease, width .3s ease; }
+.tr-axis-track i { transition: left .3s ease; }
+.tr-style-card .tr-bar-row + .tr-bar-row { margin-top: 6px; }
+.tr-phase-tile { padding: 12px 11px 11px; }
+.tr-phase-tile .tr-bar { background: rgba(255,255,255,.08); }
+@media (prefers-reduced-motion: reduce) { .tr-axis-track em, .tr-axis-track i { transition: none; } }
