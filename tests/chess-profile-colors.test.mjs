@@ -67,7 +67,9 @@ test('the first account migrates a colour saved before profile support',()=>{
 });
 
 test('Black pieces are always black; the player colour paints only White',()=>{
- assert.match(page,/const BLACK_PIECES = COLOR_DEF\.opp;/);
+ assert.match(page,/const BLACK_PIECES = COLOR_DEF\.opp, WHITE_PIECES = /);
+ assert.match(page,/cpu\.human === 'b'\) return \{ w: WHITE_PIECES, b: BLACK_PIECES \};/);
+ assert.doesNotMatch(page,/blackAccent2D/);
  assert.match(page,/return \{ w, b: BLACK_PIECES \};/);
  assert.match(page,/return \{ w: mine, b: BLACK_PIECES \};/);
  assert.doesNotMatch(page,/setOppColor|CPU_COLOR|familyChessPracticeColorChanged/);

@@ -34,6 +34,8 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 - "I disagree" on review cards from your games. Pick a reason (and say more if you like). The engine looks deeper at both moves. If your move holds up, the card goes away, that move won't be flagged again, and small slips stop being flagged. If not, it shows both lines side by side. Review → From your games lists those cards and what the engine has learned, with a way to reset it.
 
 ### Improved
+- Black pieces are plain black everywhere: your color no longer outlines them on the 2D board. Only White pieces wear a color.
+- Against the computer, when you play Black the computer's White pieces are plain white instead of your color.
 - Speed rounds: a big clock that fills toward the 15-second target and a dot for each puzzle. A miss no longer stops the round to show the answer; you go over your misses at the end, with no clock, and they still go into your review deck.
 - Course times are honest now: each step's estimate comes from what it holds (the first morning is about 45 minutes, not 2 hours), and every session stays under 90 minutes.
 - "The idea" lesson page has an iOS reading layout: a read-time line, the text in one card, "What to look for" as a checklist, and full-width buttons ("Start practice").

@@ -125,7 +125,7 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 - The player's piece color is the app's only accent: one solid-accent primary action per screen; repeated row actions, selected chips and badges are tinted (rgba(accent,.16) with --accent-hi text). Green/red stay only for meaning (online, win/loss, success/error, move grades); name plates keep each player's own color.
 - Icons are line icons (no emoji that render in color on iPhone).
 
-## D-46 Vs the computer, White wears your colour (2026-11-28)
+## D-46 Vs the computer, White wears your colour (2026-11-28) — computer part superseded by D-50
 Russell: against the computer the White pieces are always your colour (3D and 2D), whichever side you play, and the 2D board looks the same as an online game (pieces in the players' colours, 2D black accents when you play Black). Black stays black (D-07). The computer's plate rim stays neutral. Supersedes D-29.
 
 ## D-47 The accent is your exact color (2026-11-28)
@@ -136,3 +136,6 @@ Russell approved a hint button for computer games. Three hints per game; each sh
 
 ## D-49 Disagreeing with the engine (2026-12-03)
 Russell: on review cards from your games you can tap I disagree, give a reason (and optionally say more), and the built-in engine (Stockfish, no AI service) looks deeper at both moves. If your move holds up (within 0.6 pawns, more slack as it learns; or still clearly winning for "It's safer" / "It wins too"), the card is removed, that move in that position is never flagged again, and the smallest flagged mistake rises (from 15% of winning chances, at most 25%). Otherwise both lines are shown and you can keep the card or remove it anyway. Review → From your games lists the cards and what the engine learned, with a reset.
+
+## D-50 Black is plain black; the computer's White is plain white (2026-12-03)
+Russell: no player colour anywhere on Black pieces (the 2D carving lines and outline in the Black player's colour are gone). Only White pieces wear a colour, and only a human's: against the computer, when you play Black the computer's White pieces are plain white. Practice, the side chooser and online games are unchanged. Supersedes the computer part of D-46.
