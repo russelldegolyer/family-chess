@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 16 |
+| 2026-12-03 | 18 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -29,7 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — Springy switches and sliding segmented controls (deployed 5:37 PM)
 
 ### Improved
 - Settings switches now spring across with a little bounce, and the knob stretches while you press it, like iOS. Before, the list redrew instantly, so the switch never visibly moved.
