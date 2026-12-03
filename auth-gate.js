@@ -3,8 +3,9 @@
   'use strict';
   const $ = (s) => document.getElementById(s);
   const gate = $('authGate'), form = $('authForm'), email = $('authEmail'), password = $('authPassword');
-  const submit = $('authSubmit'), tabs = $('authTabs'), siTab = $('authSignInTab'), suTab = $('authSignUpTab');
-  const msg = $('authMessage'), subtitle = $('authSubtitle'), aux = $('authAux'), cancel = $('authCancel');
+  const submit = $('authSubmit'), home = $('authHome'), sheet = $('authSheet'), sheetTitle = $('authSheetTitle');
+  const msg = $('authMessage'), aux = $('authAux'), cancel = $('authCancel'), sw = $('authSwitch'), back = $('authBack');
+  const goIn = $('authGoSignIn'), goUp = $('authGoSignUp'), lastBadge = $('authLastUsed'), eye = $('authShowPw'), footer = gate.querySelector('.auth-footer');
   const acc = $('accountControl');
   const accToggle=$('authAccountToggle');
   // The profile icon opens Online Games directly. The old intermediate
@@ -18,41 +19,66 @@
   let mode = 'signin';
   let recovering = false;
   let client = null;
-  const setMessage = (message, error = false) => { msg.textContent = message; msg.classList.toggle('error', error); };
-  const busy = (on) => { submit.disabled = on; submit.textContent = on ? 'Please wait…' : ({signin:'Sign in',signup:'Create account',forgot:'Send reset email',update:'Update password'})[mode]; };
+  /* the email you last signed in with on this device, for the "Last used" button */
+  const LAST = 'chess.auth.last';
+  const lastEmail = () => { try { return localStorage.getItem(LAST) || ''; } catch { return ''; } };
+  const rememberEmail = (e) => { try { if (e) localStorage.setItem(LAST, e); } catch {} };
+  const LABEL = { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', update: 'Save password' };
+  const TITLE = { signin: 'Sign in', signup: 'Create account', forgot: 'Reset password', update: 'New password' };
+  const setMessage = (message, kind = '') => { msg.textContent = message; msg.classList.toggle('error', kind === true || kind === 'error'); msg.classList.toggle('ok', kind === 'ok'); };
+  const busy = (on) => { submit.disabled = on; submit.classList.toggle('busy', on); submit.textContent = on ? 'One moment…' : LABEL[mode]; };
+  /* the first screen: artwork, the name, and two buttons at thumb height */
+  const showHome = () => {
+    const last = lastEmail();
+    goIn.querySelector('.auth-btn-label').textContent = last ? 'Sign in' : 'Sign in with email';
+    $('authLastEmail').textContent = last; $('authLastEmail').hidden = !last; lastBadge.hidden = !last;
+    goIn.classList.toggle('has-last', !!last);
+    gate.dataset.view = 'home'; home.hidden = false; sheet.hidden = true; footer.before(msg); setMessage('');
+  };
+  const setMode = (next) => {
+    mode = next;
+    recovering = next === 'update';
+    sheetTitle.textContent = TITLE[mode];
+    $('emailGroup').hidden = mode === 'update';
+    $('passwordGroup').hidden = mode === 'forgot';
+    password.autocomplete = mode === 'signup' || mode === 'update' ? 'new-password' : 'current-password';
+    password.placeholder = mode === 'signin' ? 'Required' : 'At least 8 characters';
+    $('authPasswordLabel').textContent = mode === 'update' ? 'New password' : 'Password';
+    aux.hidden = mode !== 'signin';
+    sw.hidden = !['signin', 'signup'].includes(mode);
+    sw.innerHTML = mode === 'signup' ? 'Have an account? <b>Sign in</b>' : 'New here? <b>Create an account</b>';
+    cancel.hidden = mode !== 'forgot';
+    back.hidden = mode === 'update';
+    password.value = ''; password.type = 'password'; eye.setAttribute('aria-pressed', 'false'); eye.setAttribute('aria-label', 'Show password');
+    setMessage('');
+    busy(false);
+  };
+  /* the sheet: one form for signing in, creating an account and resetting a password */
+  const openSheet = (next, focus = true) => {
+    setMode(next);
+    gate.hidden = false; gate.dataset.view = 'sheet'; home.hidden = true; sheet.hidden = false; form.after(msg);   /* messages sit right under the button */
+    if (next === 'signin' && !email.value) email.value = lastEmail();
+    if (focus && matchMedia('(hover: hover)').matches) (next !== 'update' && !email.value ? email : password).focus({ preventScroll: true });
+  };
   const showUser = (user) => {
     if (recovering) return;
     gate.hidden = !!user;
     acc.hidden = !user;
     if(!user)accToggle.setAttribute('aria-expanded','false');
-    if (user) setMessage('');
+    if (user) { setMessage(''); rememberEmail(user.email); }
   };
-  const setMode = (next) => {
-    mode = next;
-    recovering = next === 'update';
-    gate.hidden = false;
-    tabs.hidden = !['signin', 'signup'].includes(mode);
-    siTab.classList.toggle('active', mode === 'signin');
-    suTab.classList.toggle('active', mode === 'signup');
-    $('passwordGroup').hidden = mode === 'forgot';
-    $('authEmail').parentElement.querySelector('label[for="authEmail"]').hidden = mode === 'update';
-    email.hidden = mode === 'update';
-    password.autocomplete = mode === 'signup' || mode === 'update' ? 'new-password' : 'current-password';
-    $('authPasswordLabel').textContent = mode === 'update' ? 'New password' : 'Password';
-    aux.hidden = mode !== 'signin';
-    cancel.hidden = !['forgot','update'].includes(mode);
-    subtitle.textContent = ({signin:'Sign in to your account to play.', signup:'Use your email and create a password.', forgot:'We will email you a password-reset link.', update:'Choose a new password for your account.'})[mode];
-    password.value = '';
-    setMessage('');
-    busy(false);
-  };
-  siTab.addEventListener('click', () => setMode('signin'));
-  suTab.addEventListener('click', () => setMode('signup'));
-  aux.addEventListener('click', () => setMode('forgot'));
-  cancel.addEventListener('click', () => { recovering = false; setMode('signin'); });
+  goIn.addEventListener('click', () => openSheet('signin'));
+  goUp.addEventListener('click', () => { email.value = ''; openSheet('signup'); });
+  sw.addEventListener('click', () => openSheet(mode === 'signup' ? 'signin' : 'signup'));
+  aux.addEventListener('click', () => openSheet('forgot'));
+  cancel.addEventListener('click', () => openSheet('signin'));
+  back.addEventListener('click', () => (mode === 'forgot' ? openSheet('signin') : showHome()));
+  gate.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gate.dataset.view === 'sheet' && mode !== 'update') { e.preventDefault(); back.click(); } });
+  eye.addEventListener('click', () => { const show = password.type === 'password'; password.type = show ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
   setMode('signin');
+  showHome();
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url || '') || !/^sb_publishable_|^eyJ/.test(config.publishableKey || '')) {
-    submit.disabled = true;
+    submit.disabled = true; goIn.disabled = goUp.disabled = true;
     setMessage('Site setup is incomplete. Add the Supabase Project URL and publishable key to config.js.', true);
     return;
   }
@@ -68,8 +94,8 @@
     ev.preventDefault();
     const userEmail = email.value.trim();
     const userPassword = password.value;
-    if (mode !== 'update' && (!userEmail || !email.checkValidity())) { setMessage('Enter a valid email address.', true); return; }
-    if (mode !== 'forgot' && userPassword.length < 8) { setMessage('Use at least 8 characters for your password.', true); return; }
+    if (mode !== 'update' && (!userEmail || !email.checkValidity())) { setMessage('Enter a valid email address.', true); email.focus(); return; }
+    if (mode !== 'forgot' && userPassword.length < 8) { setMessage(mode === 'signin' ? 'Enter your password (at least 8 characters).' : 'Use at least 8 characters for your password.', true); password.focus(); return; }
     busy(true);
     setMessage('');
     try {
@@ -81,16 +107,16 @@
         const {data,error} = await client.auth.signUp({email:userEmail,password:userPassword,options:{emailRedirectTo:location.origin+'/'}});
         if (error) throw error;
         if (data.session) showUser(data.user);
-        else setMessage('Account request received. Check your email for a confirmation link, then sign in.');
+        else { rememberEmail(userEmail); setMessage('Check your email for a confirmation link, then come back and sign in.', 'ok'); }
       } else if (mode === 'forgot') {
         const {error} = await client.auth.resetPasswordForEmail(userEmail,{redirectTo:location.origin+'/'});
         if (error) throw error;
-        setMessage('If this address has an account, you will receive a reset email.');
+        setMessage('If this address has an account, a reset link is on its way.', 'ok');
       } else if (mode === 'update') {
         const {error} = await client.auth.updateUser({password:userPassword});
         if (error) throw error;
         recovering = false;
-        setMode('signin');
+        setMode('signin'); showHome();
         const {data} = await client.auth.getUser();
         showUser(data.user);
       }
@@ -104,12 +130,12 @@
     $('authSignOut').disabled = false;
     if (error) { alert('Sign-out failed: ' + error.message); return; }
     recovering = false;
-    setMode('signin');
+    setMode('signin'); showHome();
     showUser(null);
   });
   client.auth.onAuthStateChange((event,session) => {
-    if (event === 'PASSWORD_RECOVERY') { setMode('update'); return; }
-    if (event === 'SIGNED_OUT') { recovering = false; showUser(null); return; }
+    if (event === 'PASSWORD_RECOVERY') { openSheet('update'); return; }
+    if (event === 'SIGNED_OUT') { recovering = false; showHome(); showUser(null); return; }
     if (!recovering) showUser(session?.user || null);
   });
   // Offline with an expired token the session can't refresh: let a known player in for practice;

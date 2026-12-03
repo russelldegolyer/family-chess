@@ -45,10 +45,10 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chess">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="./auth.css?v=8">
+<link rel="stylesheet" href="./auth.css?v=9">
 <script defer src="./config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
-<script defer src="./auth-gate.js?v=5"></script>
+<script defer src="./auth-gate.js?v=6"></script>
 <script defer src="./chess-clock.js?v=18"></script>
 <script defer src="./chess-online.js?v=43"></script>
 <script defer src="./chess-chat.js?v=13"></script>
@@ -8184,29 +8184,40 @@ document.addEventListener('dblclick', (e) => {
 
 
 <!-- Site authentication is independent of the chess renderer. -->
-<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle" data-view="home">
+  <div class="auth-art" aria-hidden="true"></div>
   <main class="auth-card">
-    <div class="auth-logo" aria-hidden="true"><img src="/apple-touch-icon-svg-v4.png" width="72" height="72" alt=""></div>
-    <div class="auth-kicker">CHESS</div>
-    <h1 id="authTitle">Welcome to Chess</h1>
-    <p id="authSubtitle" class="auth-subtitle">Sign in to your account to play.</p>
-    <div class="auth-tabs" id="authTabs" role="group" aria-label="Account options">
-      <button type="button" id="authSignInTab" class="active">Sign in</button>
-      <button type="button" id="authSignUpTab">Create account</button>
+    <div class="auth-brand">
+      <img class="auth-mark" src="/apple-touch-icon-svg-v4.png" width="44" height="44" alt="">
+      <h1 id="authTitle">Chess</h1>
     </div>
-    <form id="authForm" novalidate>
-      <label for="authEmail">Email address</label>
-      <input id="authEmail" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com" />
-      <div id="passwordGroup">
-        <label for="authPassword" id="authPasswordLabel">Password</label>
-        <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" />
+    <div class="auth-home" id="authHome">
+      <button type="button" id="authGoSignIn" class="auth-btn primary"><span class="auth-btn-text"><span class="auth-btn-label">Sign in with email</span><small id="authLastEmail" hidden></small></span><span class="auth-badge" id="authLastUsed" hidden>Last used</span></button>
+      <button type="button" id="authGoSignUp" class="auth-btn">Create account</button>
+    </div>
+    <div class="auth-sheet" id="authSheet" hidden>
+      <div class="auth-sheet-head">
+        <button type="button" id="authBack" class="auth-back" aria-label="Back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></button>
+        <h2 id="authSheetTitle">Sign in</h2>
       </div>
-      <button id="authSubmit" class="auth-submit" type="submit">Sign in</button>
-    </form>
+      <form id="authForm" novalidate>
+        <div class="auth-fields">
+          <label class="auth-field" id="emailGroup"><span>Email</span>
+            <input id="authEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com" /></label>
+          <label class="auth-field" id="passwordGroup"><span id="authPasswordLabel">Password</span>
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Required" />
+            <button type="button" id="authShowPw" class="auth-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+        </div>
+        <button id="authSubmit" class="auth-btn primary" type="submit">Sign in</button>
+      </form>
+      <div class="auth-links">
+        <button type="button" id="authAux" class="auth-link">Forgot password?</button>
+        <button type="button" id="authSwitch" class="auth-link">New here? <b>Create an account</b></button>
+        <button type="button" id="authCancel" class="auth-link" hidden>Back to sign in</button>
+      </div>
+    </div>
     <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
-    <button type="button" id="authAux" class="auth-link">Forgot your password?</button>
-    <button type="button" id="authCancel" class="auth-link" hidden>Back to sign in</button>
-    <p class="auth-footer">Chess · Sign in for online play</p>
+    <p class="auth-footer">A private app for family games</p>
   </main>
 </div>
 <div id="accountControl" class="auth-account" hidden>

@@ -117,3 +117,12 @@ test('pop-up rules only react to an OPEN pop-up (hidden overlays always exist in
  assert.doesNotMatch(skin,/:has\(#ui > \.overlay\)/);
  assert.match(skin,/:has\(#ui > \.overlay:not\(\[hidden\]\)\) \.train-top/);
 });
+
+test('sign-in screen: no tabs, two buttons, one sheet, last-used email',()=>{
+ assert.doesNotMatch(html,/id="authTabs"|id="authSignUpTab"/);
+ assert.match(html,/id="authGoSignIn"[\s\S]*id="authGoSignUp"/);
+ assert.match(html,/id="authLastUsed" hidden>Last used</);
+ assert.match(auth,/const LAST = 'chess\.auth\.last';/);
+ assert.match(auth,/if \(user\) \{ setMessage\(''\); rememberEmail\(user\.email\); \}/);
+ assert.match(css,/url\(auth-hero\.webp\?v=1\)/);
+});

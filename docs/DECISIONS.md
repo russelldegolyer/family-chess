@@ -139,3 +139,6 @@ Russell: on review cards from your games you can tap I disagree, give a reason (
 
 ## D-50 Black is plain black; the computer's White is plain white (2026-12-03)
 Russell: no player colour anywhere on Black pieces (the 2D carving lines and outline in the Black player's colour are gone). Only White pieces wear a colour, and only a human's: against the computer, when you play Black the computer's White pieces are plain white. Practice, the side chooser and online games are unchanged. Supersedes the computer part of D-46.
+
+## D-51 Sign-in screen (2026-12-03)
+Russell asked for a visual overhaul of sign-in and create account. No tabs and no form on the first screen: real artwork (a render of the app's own red knight and the black army), the name, and two buttons at thumb height ("Sign in with email", "Create account"); the form opens in one sheet that also handles reset and new password. The last email used on this device gets a "Last used" badge. Only email sign-in exists: Google/Apple are off in the shared Supabase Auth settings, which Chess doesn't change. No Privacy/Terms links until those pages exist.

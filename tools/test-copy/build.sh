@@ -6,7 +6,7 @@ OUT=${1:?usage: build.sh OUT_DIR}
 cd "$(dirname "$0")/../.."
 HERE=tools/test-copy
 rm -rf "$OUT"; mkdir -p "$OUT/engine"
-for f in auth-gate.js auth.css chess-blunder-check.json chess-chat.js chess-clock.js chess-online.js chess-plan.css \
+for f in auth-gate.js auth.css auth-hero.webp chess-blunder-check.json chess-chat.js chess-clock.js chess-online.js chess-plan.css \
          chess-plan.js chess-puzzles-dev.json chess-review-analysis.js chess-skin.css chess-social.css chess-social.js \
          chess-stats.css chess-stats.js chess-stockfish.js chess-sw.js chess-training.css chess-training.js chess-voice.js config.js; do
   cp "$f" "$OUT/$f"

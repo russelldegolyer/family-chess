@@ -29,6 +29,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Improved
+- New sign-in screen. Artwork of the app's own red knight facing the black army, then the name and two buttons within thumb reach: "Sign in with email" and "Create account". There are no more tabs. The form opens in one sheet (back arrow, show-password eye, errors right under the button) that also handles password resets.
+- The email you last signed in with on this device shows on the sign-in button with a "Last used" badge and is filled in for you.
+
 ## 2026-12-03 — Faster speed rounds, honest course times, and I disagree (deployed 2:45 AM)
 
 ### Added
