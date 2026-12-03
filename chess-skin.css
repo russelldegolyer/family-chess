@@ -131,3 +131,11 @@ html body.compact:not(.landscape) .fab { background: var(--glass) !important; co
   box-shadow: var(--glass-edge) !important; -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
 html body.compact:not(.landscape) .fab svg { width: 24px; height: 24px; }
 html body.compact:not(.landscape) .fab:active { transform: scale(.94); }
+
+/* Bigger touch targets without changing the look: an invisible extension makes each small control at least ~44pt to tap */
+#btnPause, #btnResign, #btnSettings, #btnView, .tr-x { position: relative; }
+#btnPause::after, #btnResign::after, #btnSettings::after, #btnView::after { content: ""; position: absolute; inset: -4px -7px; }
+.tr-x::after { content: ""; position: absolute; inset: -6px; }
+/* Headings wrap into even lines; paragraphs avoid a lone last word */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }

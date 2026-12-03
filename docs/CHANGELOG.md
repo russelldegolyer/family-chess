@@ -29,6 +29,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Improved
+- Easier tapping: Pause, Resign, Piece colors, Reset camera and Training's close button respond to taps in a slightly bigger area (they look the same).
+- Headings wrap into balanced lines and paragraphs avoid a lone last word.
+
 ## 2026-12-03 — Steel-blue app icon (deployed 4:20 PM)
 
 ### Improved
