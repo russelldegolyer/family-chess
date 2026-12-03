@@ -40,6 +40,7 @@ contradiction can't be resolved.
 - Keep the five numbered computer levels; never bring back the old three-level system.
 - Bump the `?v=` query on a script/style tag in `index.html` when its file changes (cache busting;
   `chess-training.js` loads on demand, so its `?v=` lives in `TRAINING_SRC`).
+- vercel.json sends a Content-Security-Policy: any new outside host (script, fetch, websocket) must be added there or it is blocked (D-54).
 - Every `<script type="module">` stays below the import map; one above it breaks Firefox, Safari < 18.4 and Chrome < 133.
 
 ## Workflow (token-efficient)
