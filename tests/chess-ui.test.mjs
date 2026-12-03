@@ -120,8 +120,10 @@ test('pop-up rules only react to an OPEN pop-up (hidden overlays always exist in
 
 test('sign-in screen: no tabs, two buttons, one sheet, last-used email',()=>{
  assert.doesNotMatch(html,/id="authTabs"|id="authSignUpTab"/);
- assert.match(html,/id="authGoSignIn"[\s\S]*id="authGoSignUp"/);
+ assert.match(html,/id="authGoogle"[\s\S]*id="authGoSignIn"/);
  assert.match(html,/id="authLastUsed" hidden>Last used</);
+ assert.match(html,/apple-touch-startup-image/);
+ assert.match(auth,/signInWithOAuth\(\{ provider: 'google'/);
  assert.match(auth,/const LAST = 'chess\.auth\.last';/);
  assert.match(auth,/if \(user\) \{ setMessage\(''\); rememberEmail\(user\.email\); \}/);
  assert.match(css,/url\(auth-hero\.webp\?v=1\)/);

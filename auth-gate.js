@@ -5,7 +5,7 @@
   const gate = $('authGate'), form = $('authForm'), email = $('authEmail'), password = $('authPassword');
   const submit = $('authSubmit'), home = $('authHome'), sheet = $('authSheet'), sheetTitle = $('authSheetTitle');
   const msg = $('authMessage'), aux = $('authAux'), cancel = $('authCancel'), sw = $('authSwitch'), back = $('authBack');
-  const goIn = $('authGoSignIn'), goUp = $('authGoSignUp'), lastBadge = $('authLastUsed'), eye = $('authShowPw'), footer = gate.querySelector('.auth-footer');
+  const goIn = $('authGoSignIn'), goG = $('authGoogle'), lastBadge = $('authLastUsed'), eye = $('authShowPw'), footer = gate.querySelector('.auth-footer');
   const acc = $('accountControl');
   const accToggle=$('authAccountToggle');
   // The profile icon opens Online Games directly. The old intermediate
@@ -23,16 +23,23 @@
   const LAST = 'chess.auth.last';
   const lastEmail = () => { try { return localStorage.getItem(LAST) || ''; } catch { return ''; } };
   const rememberEmail = (e) => { try { if (e) localStorage.setItem(LAST, e); } catch {} };
+  /* how you signed in last on this device ('google' or 'email'), for the "Last used" tag */
+  const METHOD = 'chess.auth.method', GOOGLE = 'chess.auth.google';
+  const lastMethod = () => { try { return localStorage.getItem(METHOD) || (lastEmail() ? 'email' : ''); } catch { return ''; } };
+  const setMethod = (m) => { try { localStorage.setItem(METHOD, m); } catch {} };
+  /* Google appears only once it's switched on for the project (checked live, remembered so it doesn't pop in) */
+  const showGoogle = (on) => { goG.hidden = !on; goIn.classList.toggle('primary', !on); try { localStorage.setItem(GOOGLE, on ? '1' : '0'); } catch {} placeBadge(); };
   const LABEL = { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', update: 'Save password' };
   const TITLE = { signin: 'Sign in', signup: 'Create account', forgot: 'Reset password', update: 'New password' };
   const setMessage = (message, kind = '') => { msg.textContent = message; msg.classList.toggle('error', kind === true || kind === 'error'); msg.classList.toggle('ok', kind === 'ok'); };
   const busy = (on) => { submit.disabled = on; submit.classList.toggle('busy', on); submit.textContent = on ? 'One moment…' : LABEL[mode]; };
   /* the first screen: artwork, the name, and two buttons at thumb height */
+  function placeBadge() {
+    const m = lastMethod(), btn = m === 'google' && !goG.hidden ? goG : m === 'email' && !goG.hidden ? goIn : null;
+    lastBadge.hidden = !btn; if (btn) btn.append(lastBadge);
+  }
   const showHome = () => {
-    const last = lastEmail();
-    goIn.querySelector('.auth-btn-label').textContent = last ? 'Sign in' : 'Sign in with email';
-    $('authLastEmail').textContent = last; $('authLastEmail').hidden = !last; lastBadge.hidden = !last;
-    goIn.classList.toggle('has-last', !!last);
+    placeBadge();
     gate.dataset.view = 'home'; home.hidden = false; sheet.hidden = true; footer.before(msg); setMessage('');
   };
   const setMode = (next) => {
@@ -68,7 +75,13 @@
     if (user) { setMessage(''); rememberEmail(user.email); }
   };
   goIn.addEventListener('click', () => openSheet('signin'));
-  goUp.addEventListener('click', () => { email.value = ''; openSheet('signup'); });
+  goG.addEventListener('click', async () => {
+    if (!client || !client.auth.signInWithOAuth) { setMessage('Google sign-in isn’t available here.', true); return; }
+    goG.disabled = true; setMethod('google');
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
+    if (error) { goG.disabled = false; setMessage(error.message || 'Couldn’t start Google sign-in.', true); }
+  });
+  try { showGoogle(localStorage.getItem(GOOGLE) === '1' || !!window.CHESS_PREVIEW); } catch { showGoogle(false); }
   sw.addEventListener('click', () => openSheet(mode === 'signup' ? 'signin' : 'signup'));
   aux.addEventListener('click', () => openSheet('forgot'));
   cancel.addEventListener('click', () => openSheet('signin'));
@@ -78,7 +91,7 @@
   setMode('signin');
   showHome();
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url || '') || !/^sb_publishable_|^eyJ/.test(config.publishableKey || '')) {
-    submit.disabled = true; goIn.disabled = goUp.disabled = true;
+    submit.disabled = true; goIn.disabled = goG.disabled = true;
     setMessage('Site setup is incomplete. Add the Supabase Project URL and publishable key to config.js.', true);
     return;
   }
@@ -90,6 +103,8 @@
   try { client = window.supabase.createClient(config.url, config.publishableKey, { auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true } }); }
   catch (e) { submit.disabled = true; setMessage('The login service couldn’t start: ' + e.message, true); return; }
   window.chessSupabase = client;
+  if (!window.CHESS_PREVIEW) fetch(config.url + '/auth/v1/settings', { headers: { apikey: config.publishableKey } })
+    .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.external) showGoogle(!!d.external.google); }).catch(() => {});
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const userEmail = email.value.trim();
@@ -102,6 +117,7 @@
       if (mode === 'signin') {
         const {data,error} = await client.auth.signInWithPassword({email:userEmail,password:userPassword});
         if (error) throw error;
+        setMethod('email');
         showUser(data.user);
       } else if (mode === 'signup') {
         const {data,error} = await client.auth.signUp({email:userEmail,password:userPassword,options:{emailRedirectTo:location.origin+'/'}});

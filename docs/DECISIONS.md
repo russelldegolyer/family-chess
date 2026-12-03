@@ -142,3 +142,6 @@ Russell: no player colour anywhere on Black pieces (the 2D carving lines and out
 
 ## D-51 Sign-in screen (2026-12-03)
 Russell asked for a visual overhaul of sign-in and create account. No tabs and no form on the first screen: real artwork (a render of the app's own red knight and the black army), the name, and two buttons at thumb height ("Sign in with email", "Create account"); the form opens in one sheet that also handles reset and new password. The last email used on this device gets a "Last used" badge. Only email sign-in exists: Google/Apple are off in the shared Supabase Auth settings, which Chess doesn't change. No Privacy/Terms links until those pages exist.
+
+## D-52 Google sign-in (2026-12-03)
+Russell asked for Google/Apple sign-in if free. Google is free; the button is built in and appears automatically once the Google provider is switched on in Supabase Auth (checked live via /auth/v1/settings). Switching it on is Russell's step in the dashboard (shared with League Lab). Supabase links a Google sign-in to an existing email account with the same address. Apple needs a paid Apple Developer account, so it's not included. Supersedes the "only email" line of D-51.

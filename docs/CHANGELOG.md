@@ -29,6 +29,14 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Fixed
+- Opening the app from the home screen in light mode no longer flashes white: iPhones and iPads now get black launch screens.
+
+### Improved
+- Sign-in screen restyled with pill buttons. "Continue with Google" (white, appears once Google sign-in is switched on) sits above "Continue with email". A "Last used" tag sits on the edge of the one you used last. Create account now lives inside the email sheet.
+
 ## 2026-12-03 — New sign-in screen (deployed 2:03 PM)
 
 ### Improved
