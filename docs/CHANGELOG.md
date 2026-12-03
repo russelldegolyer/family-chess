@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-12-03 | 4 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -28,7 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — Faster speed rounds, honest course times, and I disagree (deployed 2:45 AM)
 
 ### Added
 - "I disagree" on review cards from your games. Pick a reason (and say more if you like). The engine looks deeper at both moves. If your move holds up, the card goes away, that move won't be flagged again, and small slips stop being flagged. If not, it shows both lines side by side. Review → From your games lists those cards and what the engine has learned, with a way to reset it.
