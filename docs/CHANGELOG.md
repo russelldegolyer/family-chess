@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 11 |
+| 2026-12-03 | 16 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -29,7 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — Swipe-to-close sheets, smoother sign-in, Online/Offline (deployed 5:18 PM)
 
 ### Improved
 - Sign-in feels smoother. The form glides into place with the artwork instead of jumping. Safari's autofill no longer turns the fields yellow. After signing in, the keyboard closes, the board re-fits to the full screen, and the sign-in screen fades away (before, the board could show zoomed in until something resized it).
