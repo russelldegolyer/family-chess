@@ -125,3 +125,11 @@
   .auth-account #cgLaunch:focus-visible { box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.55), 0 4px 14px rgba(0,0,0,.35); }
   body:not(.compact) #panel { top: calc(var(--gt, 16px) + 54px) !important; }
 }
+
+/* signing in: the screen fades away once the board behind it has re-fitted */
+.auth-gate { transition: opacity .4s ease; }
+.auth-gate.leaving { opacity: 0; pointer-events: none; }
+/* Safari's autofill paints fields yellow: keep them dark, with white text */
+.auth-field input:-webkit-autofill, .auth-field input:-webkit-autofill:hover, .auth-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--a-fg); caret-color: #ff375f; -webkit-box-shadow: 0 0 0 1000px var(--a-group) inset; box-shadow: 0 0 0 1000px var(--a-group) inset; transition: background-color 9999s ease-out 0s; }
+.auth-field input:autofill { background: transparent; }

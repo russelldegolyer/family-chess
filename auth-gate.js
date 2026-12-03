@@ -38,9 +38,20 @@
     const m = lastMethod(), btn = m === 'google' && !goG.hidden ? goG : m === 'email' && !goG.hidden ? goIn : null;
     lastBadge.hidden = !btn; if (btn) btn.append(lastBadge);
   }
+  /* switching between the buttons and the form: the card glides to its new place with the artwork (no jump) */
+  const card = gate.querySelector('.auth-card');
+  const glide = (change) => {
+    if (gate.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+    const y0 = card.getBoundingClientRect().top; change();
+    const dy = y0 - card.getBoundingClientRect().top; if (Math.abs(dy) < 2) return;
+    card.style.transition = 'none'; card.style.transform = 'translateY(' + dy + 'px)'; void card.offsetHeight;
+    card.style.transition = 'transform .45s cubic-bezier(.32,.72,0,1)'; card.style.transform = '';
+    setTimeout(() => { card.style.transition = ''; }, 480);
+  };
   const showHome = () => {
     placeBadge();
-    gate.dataset.view = 'home'; home.hidden = false; sheet.hidden = true; footer.before(msg); setMessage('');
+    if (document.activeElement && gate.contains(document.activeElement)) document.activeElement.blur();
+    glide(() => { gate.dataset.view = 'home'; home.hidden = false; sheet.hidden = true; footer.before(msg); setMessage(''); });
   };
   const setMode = (next) => {
     mode = next;
@@ -63,13 +74,25 @@
   /* the sheet: one form for signing in, creating an account and resetting a password */
   const openSheet = (next, focus = true) => {
     setMode(next);
-    gate.hidden = false; gate.dataset.view = 'sheet'; home.hidden = true; sheet.hidden = false; form.after(msg);   /* messages sit right under the button */
+    gate.hidden = false; glide(() => { gate.dataset.view = 'sheet'; home.hidden = true; sheet.hidden = false; form.after(msg); });   /* messages sit right under the button */
     if (next === 'signin' && !email.value) email.value = lastEmail();
     if (focus && matchMedia('(hover: hover)').matches) (next !== 'update' && !email.value ? email : password).focus({ preventScroll: true });
   };
+  /* signing in: close the keyboard, let the page get its full height back (the board re-fits behind the
+     sign-in screen), then fade the sign-in screen out instead of cutting to the app */
+  let leaving = 0;
+  const leave = () => {
+    if (gate.hidden || leaving) return;
+    if (document.activeElement && gate.contains(document.activeElement)) document.activeElement.blur();
+    leaving = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+      gate.classList.add('leaving');
+      setTimeout(() => { gate.hidden = true; gate.classList.remove('leaving'); leaving = 0; window.dispatchEvent(new Event('resize')); showHome(); }, 420);
+    }, document.activeElement === document.body ? 260 : 0);
+  };
   const showUser = (user) => {
     if (recovering) return;
-    gate.hidden = !!user;
+    if (user && !gate.hidden && gate.dataset.view === 'sheet') leave(); else if (!leaving) gate.hidden = !!user;
     acc.hidden = !user;
     if(!user)accToggle.setAttribute('aria-expanded','false');
     if (user) { setMessage(''); rememberEmail(user.email); }

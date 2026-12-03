@@ -32,6 +32,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ## Unreleased
 
 ### Improved
+- Sign-in feels smoother. The form glides into place with the artwork instead of jumping. Safari's autofill no longer turns the fields yellow. After signing in, the keyboard closes, the board re-fits to the full screen, and the sign-in screen fades away (before, the board could show zoomed in until something resized it).
 - Swipe down to close sheets, like iOS: Play online (on phones), "Your game, read", Training's pop-up cards and the phone chat sheet follow your finger and close when you let go far enough down.
 - Friends now show just Online or Offline (no more "Last online …"), and the app no longer reports your last-seen time every minute.
 - The live-games list stops refreshing while the app is in the background.
