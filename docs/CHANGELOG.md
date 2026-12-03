@@ -29,6 +29,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Improved
+- Security: the site now sends a Content-Security-Policy that only allows the app's own files, the code libraries on jsDelivr, your Supabase project and the lichess endgame tablebase. Any other connection is refused. Other sites can no longer show the app inside a frame. Checked in a browser: the computer, Stockfish, puzzles and 2D/3D all still work.
+
 ## 2026-12-03 — Springy switches and sliding segmented controls (deployed 5:37 PM)
 
 ### Improved

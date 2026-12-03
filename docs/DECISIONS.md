@@ -148,3 +148,6 @@ Russell asked for Google/Apple sign-in if free. Google is free; the button is bu
 
 ## D-53 Email sign-in only (2026-12-03)
 Russell: skip Google sign-in; email is fine. The Google button stays in the code but hidden, because the provider is off (D-52). Nothing to set up in Google Cloud or Supabase.
+
+## D-54 Security headers (2026-12-03)
+Russell asked for a final security pass. Audit: no third-party trackers or analytics; outside hosts are only cdn.jsdelivr.net (libraries), the Supabase project and tablebase.lichess.ovh (positions only); the mic opens only while holding talk in an online game and is released ~0.2 s after letting go, on app switch/lock and on leaving; camera and location are blocked by Permissions-Policy. Added a Content-Security-Policy allowing just those hosts (plus blob: workers and wasm for Stockfish) and X-Frame-Options DENY. A new outside host must be added to the policy in vercel.json or it will be blocked.
