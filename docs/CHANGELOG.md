@@ -29,6 +29,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Improved
+- Settings switches now spring across with a little bounce, and the knob stretches while you press it, like iOS. Before, the list redrew instantly, so the switch never visibly moved.
+- Segmented controls (Computer speed, Moving pieces, Timer, …) slide the highlight to your choice instead of jumping.
+
 ## 2026-12-03 — Swipe-to-close sheets, smoother sign-in, Online/Offline (deployed 5:18 PM)
 
 ### Improved

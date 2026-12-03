@@ -1133,9 +1133,16 @@ body.pregame .bottom-bar, body.pregame .plate, body.pregame #status, body.pregam
 .set-seg button[aria-checked="true"] { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; font-weight: 600; }
 .set-switch { position: relative; flex: none; width: 51px; height: 31px; border: 0; border-radius: 999px; background: var(--fill); cursor: pointer; transition: background 0.2s ease; }
 /* the knob's thin edge keeps it distinct on a light colour */
-.set-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
+.set-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,0.3); transition: transform .32s cubic-bezier(.3,1.45,.55,1), width .18s ease; }
 .set-switch[aria-checked="true"] { background: var(--accent); }
 .set-switch[aria-checked="true"]::after { transform: translateX(20px); }
+/* pressing stretches the knob toward the far side, like iOS; letting go springs it across with a little overshoot */
+.set-switch:active::after { width: 33px; }
+.set-switch[aria-checked="true"]:active::after { transform: translateX(14px); }
+.set-seg { position: relative; }
+.set-seg .set-glide { position: absolute; top: 2px; bottom: 2px; border-radius: 7px; background: rgba(255,255,255,.16); pointer-events: none; transition: left .28s cubic-bezier(.32,.72,0,1), width .28s cubic-bezier(.32,.72,0,1); }
+.set-seg.gliding button[aria-checked="true"] { background: transparent !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { .set-switch::after { transition: none; } }
 @media (max-width: 370px) { .set-label { font-size: 14px; } .set-seg button { padding: 0 6px; font-size: 12px; } }
 .pawn-pick-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 14px;border-radius:14px;background:rgba(28,28,30,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f7;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .pawn-pick-bar button{flex:none;border:0;border-radius:9px;padding:7px 11px;background:#3a3a3c;color:#f2f2f7;font:600 13px/1 -apple-system,sans-serif}
@@ -1506,7 +1513,7 @@ body.clock-in-chat #plateTop .chess-clock, body.clock-in-plate #plateTop .chess-
 body.pregame .watch-bar, body.training-open .watch-bar { display: none; }
 </style>
 
-<link rel="stylesheet" href="./chess-skin.css?v=21">
+<link rel="stylesheet" href="./chess-skin.css?v=22">
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Three-dimensional chess board"></canvas>
@@ -7673,13 +7680,28 @@ function openSettings() {
     const g = el('div', 'set-seg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', aria);
     for (const [v, label] of items) {
       const o = el('button', ''); o.type = 'button'; o.setAttribute('role', 'radio'); o.setAttribute('aria-checked', String(cur === v)); o.textContent = label;
-      o.addEventListener('click', () => { onPick(v); render(); }); g.append(o);
+      o.addEventListener('click', () => { const was = g.querySelector('[aria-checked="true"]'); if (was === o) return; glideFrom.set(aria, was ? [was.offsetLeft, was.offsetWidth] : null); onPick(v); render(); }); g.append(o);
     }
     return g;
   };
+  /* segmented controls: the selected pill slides to the new choice instead of jumping */
+  const glideFrom = new Map();
+  const glideSegs = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { glideFrom.clear(); return; }
+    for (const g of body.querySelectorAll('.set-seg')) {
+      const from = glideFrom.get(g.getAttribute('aria-label')); if (!from) continue;
+      const to = g.querySelector('[aria-checked="true"]'); if (!to) continue;
+      const pill = el('i', 'set-glide'); pill.style.left = from[0] + 'px'; pill.style.width = from[1] + 'px';
+      g.classList.add('gliding'); g.append(pill); void pill.offsetWidth;
+      pill.style.left = to.offsetLeft + 'px'; pill.style.width = to.offsetWidth + 'px';
+      setTimeout(() => { pill.remove(); g.classList.remove('gliding'); }, 300);
+    }
+    glideFrom.clear();
+  };
   const toggle = (on, onPick, aria) => {
     const t = el('button', 'set-switch'); t.type = 'button'; t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', String(!!on)); t.setAttribute('aria-label', aria);
-    t.addEventListener('click', () => { onPick(!on); render(); });
+    /* flip in place so the knob springs across; the list refreshes once it lands */
+    t.addEventListener('click', () => { const next = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', String(next)); onPick(next); clearTimeout(t._r); t._r = setTimeout(render, 320); });
     return t;
   };
   function render() {
@@ -7740,6 +7762,7 @@ function openSettings() {
         : 'With 10 seconds left, you can trade one of your pawns for 1:30 more. If your time runs out, your opponent removes one of your pawns and your clock resets to 3:00.';
       expRow.append(note);
     }
+    glideSegs();
   }
   render();
 }

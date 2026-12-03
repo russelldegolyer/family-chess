@@ -139,3 +139,5 @@ html body.compact:not(.landscape) .fab:active { transform: scale(.94); }
 /* Headings wrap into even lines; paragraphs avoid a lone last word */
 h1, h2, h3, h4 { text-wrap: balance; }
 p { text-wrap: pretty; }
+/* the sliding pill matches the larger stacked controls (timer, when time runs out) */
+html body .set-row.set-row-stack .set-seg .set-glide { top: 3px; bottom: 3px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.35), inset 0 .5px 0 rgba(255,255,255,.08); }
