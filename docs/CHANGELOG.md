@@ -32,6 +32,9 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 ## Unreleased
 
 ### Improved
+- Swipe down to close sheets, like iOS: Play online (on phones), "Your game, read", Training's pop-up cards and the phone chat sheet follow your finger and close when you let go far enough down.
+- Friends now show just Online or Offline (no more "Last online …"), and the app no longer reports your last-seen time every minute.
+- The live-games list stops refreshing while the app is in the background.
 - Easier tapping: Pause, Resign, Piece colors, Reset camera and Training's close button respond to taps in a slightly bigger area (they look the same).
 - Headings wrap into balanced lines and paragraphs avoid a lone last word.
 

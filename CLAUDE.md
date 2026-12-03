@@ -15,6 +15,7 @@ Repo: russelldegolyer/family-chess (main deploys to Vercel automatically on push
   3D piece builder (`#masterSrc`), side chooser, review, settings, toolbar, chat panel shell.
 - `chess-online.js` — Play online sheet, profiles/colours sync, match load/sync, invites, My matches.
 - `chess-social.js` / `chess-social.css` — players + presence, 60 s challenges, push subscribe.
+- `chess-sheet-swipe.js` — swipe down to close bottom sheets.
 - `chess-chat.js` — match + spectator chat. `chess-clock.js` — clocks, pause, pawn-for-time.
 - `chess-review-analysis.js` — post-game move grading. `auth-gate.js` / `auth.css` — sign-in.
 - `supabase/functions/*` — move commit, clock action, challenge push. `database/*.sql` — change scripts.

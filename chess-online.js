@@ -946,7 +946,7 @@
       if (old) { stopMatch(); window.familyChessNative?.leaveToPractice(); }
       await ensureProfile();
       if(window.familyChessLobbyRequested){window.familyChessLobbyRequested=false;show();}
-      if(!livePoll)livePoll=setInterval(()=>{if(player)void refreshLive(false);},30000);
+      if(!livePoll)livePoll=setInterval(()=>{if(player&&document.visibilityState==='visible')void refreshLive(false);},30000);   /* paused while the app is in the background */
       if(pattern.test(invite)&&!invitePresented){
         invitePresented=true;
         const {data:part}=await api.from('chess_games')
