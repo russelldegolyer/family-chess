@@ -133,3 +133,6 @@ Russell: the buttons and highlights must match the piece color you picked, faint
 
 ## D-48 Hints against the computer (2026-11-28)
 Russell approved a hint button for computer games. Three hints per game; each shows one good move for your side as a green arrow (green = a good move, per D-45) and names it. Showing the same hint again is free. Hints exist only in games against the computer (never online; Training keeps its own hints) and nothing about them is saved or synced.
+
+## D-49 Disagreeing with the engine (2026-12-03)
+Russell: on review cards from your games you can tap I disagree, give a reason (and optionally say more), and the built-in engine (Stockfish, no AI service) looks deeper at both moves. If your move holds up (within 0.6 pawns, more slack as it learns; or still clearly winning for "It's safer" / "It wins too"), the card is removed, that move in that position is never flagged again, and the smallest flagged mistake rises (from 15% of winning chances, at most 25%). Otherwise both lines are shown and you can keep the card or remove it anyway. Review → From your games lists the cards and what the engine learned, with a reset.

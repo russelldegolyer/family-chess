@@ -71,3 +71,11 @@ test('Blunder check uses Stockfish-verified answers, re-checks old review cards,
  const ids=new Set([...Object.keys(V.safe),...V.lost,...V.notBad]);
  for(const p of dev.puzzles)if(TH.test(p[4]))assert.ok(ids.has(p[0]),'built-in drill puzzle '+p[0]+' has a verdict');
 });
+
+test('speed rounds keep going on a miss and review misses at the end; disagree learns',()=>{
+ assert.match(tr,/if \(!ok\) PATH\.missed\.push\(PZ\.p\);/);
+ assert.match(tr,/function startSpeedFix\(list, th, label\)/);
+ assert.match(tr,/btn\('I disagree', 'quiet', \(\) => disagree\(item/);
+ assert.match(tr,/!tunedAway\(m\)\) reviewAdd\('game', m/);
+ assert.match(tr,/T\.minDrop = Math\.min\(25,/);
+});

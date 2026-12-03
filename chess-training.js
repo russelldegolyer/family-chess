@@ -321,7 +321,7 @@
   let screen = null; /* 'hub' | 'puzzle' | 'lesson' | 'challenge' */
   let session = 0; /* bumps on every screen change so stale async work stops */
   function setTop(title, right) {
-    top.replaceChildren();
+    top.replaceChildren(); panel.classList.remove('tr-dis-panel');
     const back = btn('', 'tr-back', () => (RETURN ? RETURN() : openHub()));
     back.innerHTML = BACK_TRAINING;
     if (RETURN) { const sp = back.querySelector('span'); if (sp) sp.textContent = RETURN.label || 'Chapter'; }
@@ -2595,6 +2595,7 @@
       const under = el('div', 'tr-swipe-under'); under.append(el('span', 'tr-swipe-send', ''), el('span', 'tr-swipe-del', 'Remove 🗑'));
       row.append(under, r); list.append(row);
       swipeRow(row, r, { canSend: false, onDelete: () => reviewRemove(row, k, label, tot) });
+      if (k === 'game') { r.classList.remove('static'); r.setAttribute('role', 'button'); r.tabIndex = 0; r.addEventListener('click', openGameCards); r.querySelector('.tr-card-text span').textContent = tot + ' in the deck · tap to see them or disagree'; }
     }
     if (list.childNodes.length) hub.append(list, el('p', 'tr-about-foot tr-rv-foot', 'Swipe a row left to remove those cards from your review.'));
     else hub.append(el('div', 'tr-empty', 'Nothing here yet. Puzzles, drills and game moves you miss will land here automatically.'));
@@ -2650,13 +2651,14 @@
     let misses = 0, hints = 0;
     const msg = lessonPanel('Move ' + Math.ceil(d.ply / 2) + ' of your game', [
       btn('Hint', 'hint', () => { hints++; mark(hints === 1 ? { lift: d.best.slice(0, 2) } : { lift: d.best.slice(0, 2), arrows: [[d.best.slice(0, 2), d.best.slice(2, 4)]] }); say(msg, hints === 1 ? 'Hint: move the highlighted piece.' : 'Hint: play the move the arrow shows.'); }, 'hint'),
+      btn('I disagree', 'quiet', () => disagree(item, () => startGameCard(item)), 'flag'),
       btn('Next card', 'quiet', () => { reviewResult(item, false); reviewNext(); }, 'skip')],
       'In the game you played ' + playedSan + '. There was something much better. Find it.');
     B().onMove(async (uci) => {
       if (my !== session) return;
       B().busy(true); say(msg, 'Checking…');
       let ok = uci === d.best;
-      if (!ok) { const a = await engine(d.fen, 5, 900, uci); if (my !== session) return; ok = !!(a && a.playedScore != null && a.bestScore != null && a.playedScore >= a.bestScore - 40); }
+      if (!ok) { const a = await engine(d.fen, 5, 900, uci); if (my !== session) return; ok = !!(a && a.playedScore != null && a.bestScore != null && a.playedScore >= a.bestScore - 40 - tune().cp); }
       if (ok) {
         const clean = !misses && !hints; reviewResult(item, clean);
         say(msg, (uci === d.best ? 'Yes — ' + sanOf(d.fen, d.best) + '.' : 'That works too (' + sanOf(d.fen, d.best) + ' was the engine\'s choice).') + ' ' + (clean ? reviewNote(item) : 'It comes back tomorrow.'), 'good');
@@ -2667,6 +2669,134 @@
       say(msg, uci === d.played ? 'That’s the move you played in the game. Look again — there’s something stronger.' : 'Not it. Look at checks, captures and threats first.', 'bad');
       await sleep(1500); if (my !== session) return; B().takeBack(1); B().busy(false);
     });
+  }
+
+  /* ---------------- disagree: tell the engine why your game move was fine; it looks deeper and learns ----------------
+     P.tune = { minDrop: smallest flagged loss of winning chances (starts at 15%), cp: extra slack when checking a review
+     answer, ok: { position: [moves you showed are fine] }, log: [what you said and what the engine found] } */
+  const tune = () => P.tune || (P.tune = { minDrop: 15, cp: 0, ok: {}, log: [] });
+  const posKey = (fen) => fen.split(' ').slice(0, 4).join(' ');
+  const tunedAway = (m) => (m.drop != null && m.drop < tune().minDrop) || (tune().ok[posKey(m.fen)] || []).includes(m.played);
+  const REASONS = [['safer', 'It’s safer'], ['plan', 'I had a plan'], ['wins', 'It wins too'], ['risky', 'The engine’s move looks risky'], ['other', 'Something else']];
+  const daysUntil = (k) => Math.round((Date.parse(k) - Date.parse(dayKey())) / 864e5);
+  function openGameCards() {
+    session++; screen = 'review'; PATH = null; RV = null; top.hidden = true; panel.hidden = true; B().onMove(null); B().onTap(null); mark({});
+    hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
+    hub.append(subHead('From your games', openReview, 'Review'), el('p', 'tr-note', 'Moves from your games where the engine found something better. Think your move was fine? Open it and tap I disagree: the engine looks deeper and, if you’re right, learns from it.'));
+    const items = (P.review || []).filter((x) => x.kind === 'game');
+    const list = el('div', 'tr-list');
+    for (const it of items) {
+      const d = it.data, n = daysUntil(it.due);
+      const b = btn('', 'tr-item', () => openGameCard(it));
+      b.innerHTML = '<span class="tr-card-text"><b></b><span></span></span><span class="tr-badge"></span>';
+      b.querySelector('b').textContent = 'Move ' + Math.ceil(d.ply / 2) + ' · you played ' + sanOf(d.fen, d.played);
+      b.querySelector('.tr-card-text span').textContent = 'Engine: ' + sanOf(d.fen, d.best) + (d.drop ? ' · cost ' + d.drop + '% of your winning chances' : '');
+      b.querySelector('.tr-badge').textContent = n <= 0 ? 'Due' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days';
+      list.append(b);
+    }
+    hub.append(items.length ? list : el('div', 'tr-empty', 'No game moves in your deck right now.'));
+    const T = tune(), log = T.log || [];
+    if (log.length || T.minDrop !== 15) {
+      hub.append(el('div', 'tr-dis-sec', 'What the engine learned from you'));
+      const box = el('div', 'tr-about');
+      const head = el('div', 'tr-about-item'); head.append(el('b', '', T.minDrop > 15 ? 'Flags moves that cost ' + T.minDrop + '% or more' : 'Flags moves that cost 15% or more'),
+        el('p', '', (T.minDrop > 15 ? 'Up from 15%, because you showed smaller slips were fine. ' : '') + Object.values(T.ok).reduce((a, x) => a + x.length, 0) + ' of your moves are remembered as fine and won’t be flagged again.'));
+      box.append(head);
+      for (const e of log.slice(-6).reverse()) {
+        const r = el('div', 'tr-about-item');
+        r.append(el('b', '', e.san + (e.upheld ? ' — you were right' : e.kept ? ' — engine still disagrees' : ' — removed anyway')),
+          el('p', '', '“' + (e.text || (REASONS.find((x) => x[0] === e.reason) || [, ''])[1]) + '” · ' + (e.gap / 100).toFixed(1) + ' pawns apart on a deeper look'));
+        box.append(r);
+      }
+      hub.append(box);
+      const rs = el('div', 'tr-actions'); rs.append(btn('Forget what it learned', 'quiet', () => { P.tune = null; save(); openGameCards(); }, 'retry')); hub.append(rs);
+    }
+    hub.hidden = false; hub.scrollTop = 0;
+  }
+  function openGameCard(item) {
+    session++; screen = 'drill'; hub.hidden = true; RV = null;
+    const d = item.data, back = withLabel(() => openGameCards(), 'Your games'); RETURN = back;
+    setTop('From your game', el('span', 'tr-chip dim', 'Move ' + Math.ceil(d.ply / 2)));
+    B().setup({ fen: d.fen, side: new (B().Chess)(d.fen).turn(), opponent: 'Your game' }); B().busy(true);
+    mark({ arrows: [[d.played.slice(0, 2), d.played.slice(2, 4)]] });
+    lessonPanel('Move ' + Math.ceil(d.ply / 2) + ' of your game', [btn('Find the better move', 'primary', () => { RETURN = back; startGameCard(item); }, 'play'), btn('I disagree', 'quiet', () => disagree(item, () => openGameCard(item)), 'flag')],
+      'You played ' + sanOf(d.fen, d.played) + ' (the arrow). The engine thinks there was something much better.');
+  }
+  function disagree(item, back) {
+    const my = ++session, d = item.data; B().busy(true); B().onMove(null);
+    B().setup({ fen: d.fen, side: new (B().Chess)(d.fen).turn(), opponent: 'Your game' }); B().busy(true);
+    mark({ arrows: [[d.played.slice(0, 2), d.played.slice(2, 4)]] });
+    setTop('I disagree', el('span', 'tr-chip dim', sanOf(d.fen, d.played)));
+    panel.hidden = false; panel.replaceChildren(); panel.classList.add('tr-dis-panel');
+    const head = el('div', 'tr-head2'); head.append(el('span', 'tr-turn lesson', '♔'), el('b', 'tr-h-title', 'Why was ' + sanOf(d.fen, d.played) + ' good?'));
+    let reason = '';
+    const seg = el('div', 'tr-seg tr-dis-seg');
+    for (const [k, label] of REASONS) { const b = btn(label, '', () => { reason = k; seg.querySelectorAll('.tr-btn').forEach((x) => x.classList.toggle('on', x === b)); go.disabled = false; }); seg.append(b); }
+    const ta = el('textarea', 'tr-dis-text'); ta.rows = 2; ta.maxLength = 200; ta.placeholder = 'Say more (optional): what were you going for?';
+    ta.addEventListener('input', () => { if (ta.value.trim()) go.disabled = false; });
+    const row = el('div', 'tr-actions');
+    const go = btn('Check again', 'primary', () => void disagreeCheck(item, reason || 'other', ta.value.trim(), back, my), 'eye'); go.disabled = true;
+    row.append(go, btn('Cancel', 'quiet', back, 'skip'));
+    panel.append(head, el('div', 'tr-say', 'Pick a reason. The engine will look much deeper at both moves and show you what it finds.'), seg, ta, row);
+  }
+  /* a deep look at both moves: score, the line, and what it means in material */
+  async function deepLook(fen, uci) {
+    const SF = window.ChessStockfish;
+    if (SF && SF.available()) {
+      try {
+        const best = await SF.search({ fen, ms: 2200 });
+        const mine = uci === best.move ? best : await SF.search({ fen, ms: 2200, searchmoves: uci });
+        return { best: best.move, bestScore: best.score, bestPv: (best.pv || best.move || '').split(' ').filter(Boolean), score: mine.score, pv: (mine.pv || uci).split(' ').filter(Boolean) };
+      } catch { /* fall back */ }
+    }
+    const a = await jsEngine(fen, 5, 2500, uci);
+    return a && { best: a.move, bestScore: a.bestScore, bestPv: [a.move], score: a.playedScore, pv: [uci] };
+  }
+  function lineWords(fen, pv, score) {
+    const C = B().Chess, c = new C(fen), me = c.turn(), sans = [];
+    const mat = () => { let m = 0; for (const r of c.board()) for (const q of r) if (q && q.type !== 'k') m += (q.color === me ? 1 : -1) * VAL[q.type]; return m; };
+    const m0 = mat(); let dm = 0;
+    /* the material count is read where the line settles: after the last move that wasn't a capture */
+    for (const u of pv.slice(0, 8)) { let mv = null; try { mv = c.move(mvOf(u)); } catch { } if (!mv) break; sans.push(mv.san); if (!mv.captured) dm = mat() - m0; }
+    const what = (v) => (v >= 9 ? 'a queen' : v >= 5 ? 'a rook' : v >= 3 ? 'a knight or bishop' : v === 1 ? 'a pawn' : v + ' pawns');
+    if ((dm < 0 && score > -60) || (dm > 0 && score < 60)) dm = 0;   /* a short line can stop mid-trade; trust the score */
+    const said = Math.abs(score) >= MATE - 1500 ? (score > 0 ? 'it leads to mate for you' : 'it runs into mate') : dm <= -1 ? 'you end up ' + what(-dm) + ' down' : dm >= 1 ? 'you come out ' + what(dm) + ' up' : 'material stays even';
+    return { sans: sans.slice(0, 6), said, pawns: Math.abs(score) >= MATE - 1500 ? (score > 0 ? 'mate' : '−mate') : (score >= 0 ? '+' : '−') + Math.abs(score / 100).toFixed(1) };
+  }
+  async function disagreeCheck(item, reason, text, back, my) {
+    if (my !== session) return;
+    const d = item.data, T = tune();
+    panel.querySelector('.tr-say').textContent = 'Taking a deeper look at both moves…'; panel.querySelectorAll('.tr-btn, textarea').forEach((x) => { x.disabled = true; });
+    const a = await deepLook(d.fen, d.played);
+    if (my !== session) return;
+    if (!a || a.score == null || a.bestScore == null) { panel.querySelector('.tr-say').textContent = 'The engine couldn’t finish. Try again in a moment.'; panel.querySelectorAll('.tr-btn').forEach((x) => { x.disabled = false; }); return; }
+    const gap = Math.max(0, a.bestScore - a.score), mineW = lineWords(d.fen, a.pv, a.score), bestW = lineWords(d.fen, a.bestPv, a.bestScore);
+    const bestSan = sanOf(d.fen, a.best || d.best), mySan = sanOf(d.fen, d.played);
+    const upheld = gap <= 60 + T.cp || (reason === 'wins' && a.score >= 300 && gap <= 200) || (reason === 'safer' && a.score >= 150 && gap <= 120);
+    const entry = { at: Date.now(), fen: d.fen, played: d.played, san: mySan, reason, text, gap, upheld };
+    T.log = (T.log || []).concat(entry).slice(-30);
+    if (upheld) {
+      const k = posKey(d.fen); T.ok[k] = [...new Set([...(T.ok[k] || []), d.played])];
+      if (d.drop != null && d.drop >= T.minDrop) T.minDrop = Math.min(25, Math.max(T.minDrop, Math.min(d.drop + 1, T.minDrop + 3)));
+      T.cp = Math.min(40, T.cp + 10);
+      P.review = (P.review || []).filter((x) => x !== item);
+    }
+    save();
+    panel.replaceChildren(); panel.classList.add('tr-dis-panel');
+    panel.append(el('div', 'tr-result ' + (upheld ? 'good' : 'bad'), upheld ? 'You’re right' : 'The engine still prefers ' + bestSan));
+    const cmp = el('div', 'tr-dis-cmp');
+    const col = (label, w, cls) => { const c = el('div', 'tr-dis-col ' + cls); c.append(el('span', '', label), el('b', '', w.pawns), el('em', '', w.sans.join(' ')), el('small', '', w.said)); return c; };
+    cmp.append(col('Your ' + mySan, mineW, 'tr-dis-you'), col('Engine ' + bestSan, bestW, 'tr-dis-eng'));
+    panel.append(cmp);
+    panel.append(el('div', 'tr-say', upheld
+      ? (gap <= 30 ? 'On a deeper look the two moves are practically equal. ' : 'On a deeper look your move holds up — only ' + (gap / 100).toFixed(1) + ' pawns apart' + (reason === 'safer' || reason === 'wins' ? ', and you stay clearly better. ' : '. ')) + 'The card is gone, and this move won’t be flagged again.'
+      : 'Even looking deeper, ' + mySan + ' costs about ' + (gap / 100).toFixed(1) + ' pawns. Play both lines to see why.'));
+    const row = el('div', 'tr-actions tr-dis-act');
+    const show = (pv, label) => btn(label, 'quiet', async () => { const me2 = ++session; B().setup({ fen: d.fen, side: new (B().Chess)(d.fen).turn(), opponent: 'Your game' }); B().busy(true); mark({}); for (const u of pv.slice(0, 6)) { await sleep(650); if (me2 !== session) return; B().play(u); } }, 'play');
+    if (upheld) row.append(btn('Done', 'primary', () => (RV ? reviewNext() : openGameCards()), 'next'), show(a.pv, 'Show my line'));
+    else row.append(btn('Keep the card', 'primary', () => { entry.kept = true; save(); back(); }, 'next'), show(a.pv, 'My line'), show(a.bestPv, 'Engine line'),
+      btn('Remove anyway', 'quiet', () => { const k = posKey(d.fen); T.ok[k] = [...new Set([...(T.ok[k] || []), d.played])]; P.review = (P.review || []).filter((x) => x !== item); save(); if (RV) reviewNext(); else openGameCards(); }, 'skip'));
+    panel.append(row);
   }
 
   /* ---------------- spot the threat: the opponent has a tactic ready; see it, then stop it ---------------- */
@@ -3307,7 +3437,7 @@
       const row = { key: g.key, at: prev?.at || g.at, side: g.side, res: g.res, mode: g.mode, plies: g.plies, acc: g.acc ?? prev?.acc ?? null, tags: g.tags, tip: g.tip, notes: g.notes || prev?.notes || undefined };
       if (i >= 0) G[i] = row; else G.push(row);
       if (G.length > 30) G.splice(0, G.length - 30);
-      if (g.misses && g.misses.length && !(prev && prev.misses)) { row.misses = g.misses.length; for (const m of g.misses) if (m.fen && m.best) reviewAdd('game', m, g.key + ':' + m.ply); }
+      if (g.misses && g.misses.length && !(prev && prev.misses)) { row.misses = g.misses.length; for (const m of g.misses) if (m.fen && m.best && !tunedAway(m)) reviewAdd('game', m, g.key + ':' + m.ply); }
       else if (prev && prev.misses) row.misses = prev.misses;
       save();
     };
