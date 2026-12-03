@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 4 |
+| 2026-12-03 | 6 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -29,7 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — New sign-in screen (deployed 2:03 PM)
 
 ### Improved
 - New sign-in screen. Artwork of the app's own red knight facing the black army, then the name and two buttons within thumb reach: "Sign in with email" and "Create account". There are no more tabs. The form opens in one sheet (back arrow, show-password eye, errors right under the button) that also handles password resets.
