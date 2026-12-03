@@ -145,3 +145,6 @@ Russell asked for a visual overhaul of sign-in and create account. No tabs and n
 
 ## D-52 Google sign-in (2026-12-03)
 Russell asked for Google/Apple sign-in if free. Google is free; the button is built in and appears automatically once the Google provider is switched on in Supabase Auth (checked live via /auth/v1/settings). Switching it on is Russell's step in the dashboard (shared with League Lab). Supabase links a Google sign-in to an existing email account with the same address. Apple needs a paid Apple Developer account, so it's not included. Supersedes the "only email" line of D-51.
+
+## D-53 Email sign-in only (2026-12-03)
+Russell: skip Google sign-in; email is fine. The Google button stays in the code but hidden, because the provider is off (D-52). Nothing to set up in Google Cloud or Supabase.
