@@ -36,7 +36,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ### Improved
 - New app icon: a sculpted red knight on black. It's used on the home screen, the browser tab, notifications and the sign-in screen.
-- Sign-in screen restyled with pill buttons. "Continue with Google" (white, appears once Google sign-in is switched on) sits above "Continue with email". A "Last used" tag sits on the edge of the one you used last. Create account now lives inside the email sheet.
+- Sign-in screen restyled: no logo row, so the knight artwork fills more of the screen, with pill buttons below. "Continue with Google" (white, appears once Google sign-in is switched on) sits above "Continue with email". A "Last used" tag sits on the edge of the one you used last. Create account now lives inside the email sheet.
 
 ## 2026-12-03 — New sign-in screen (deployed 2:03 PM)
 
