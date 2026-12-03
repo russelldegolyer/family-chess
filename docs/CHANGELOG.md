@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 10 |
+| 2026-12-03 | 11 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -28,6 +28,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-12-03 — Steel-blue app icon (deployed 4:20 PM)
+
+### Improved
+- App icon is now a sculpted steel-blue knight on black (home screen, browser tab, notifications).
 
 ## 2026-12-03 — New icon, Google-ready sign-in, no white flash (deployed 4:05 PM)
 

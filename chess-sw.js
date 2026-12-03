@@ -12,7 +12,7 @@ self.addEventListener('push',event=>{
  const path=typeof payload.url==='string'&&/^\/\?challenge=[0-9a-f-]{36}$/i.test(payload.url)?
    payload.url:'/';
  event.waitUntil(self.registration.showNotification(title,{
-  body,icon:'/icon-192-v5.png',badge:'/favicon-v5.png',
+  body,icon:'/icon-192-v6.png',badge:'/favicon-v6.png',
   tag:String(payload.tag||'family-chess-invite').slice(0,90),
   data:{url:path},timestamp:Date.now()
  }).then(async()=>{
