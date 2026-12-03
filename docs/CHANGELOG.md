@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 6 |
+| 2026-12-03 | 10 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -29,7 +29,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — New icon, Google-ready sign-in, no white flash (deployed 4:05 PM)
 
 ### Fixed
 - Opening the app from the home screen in light mode no longer flashes white: iPhones and iPads now get black launch screens.
