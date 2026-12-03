@@ -875,7 +875,7 @@
       ['Overall', 'The ring on the Training page averages three things: puzzles solved (up to 100), lessons mastered and challenges won (up to 20).'],
     ]);
     sec(COURSE_LEN + '-day course', [
-      ['Two sessions a day', 'A morning and an evening session of about two hours. The morning teaches an idea; the evening makes it stick. On two-chapter days the morning is the attack and the evening is how to stop it. Each unit ends with a test.', 'Coming back to an idea hours later, after a break, makes it stick far better than the same time spent in one sitting.'],
+      ['Two sessions a day', 'A morning and an evening session, each under 90 minutes. The morning teaches an idea; the evening makes it stick. On two-chapter days the morning is the attack and the evening is how to stop it. Each unit ends with a test.', 'Coming back to an idea hours later, after a break, makes it stick far better than the same time spent in one sitting.'],
       ['Opens as you go', 'Finish a day to open the next one. Chapters, Endgame Academy lessons and Endgame Challenges open on the day the course uses them; the rest open when the course is done.'],
       ['Your path', CHAPTERS.length + ' chapters in course order, including ' + CHAPTERS.filter((c) => c.defend).length + ' defense chapters (🛡). Each one: learn the idea, practice it, then prove it in a row with no help. The first open, unfinished chapter is recommended next, or once your style profile has enough games, the open chapter that fixes what keeps costing you.'],
     ]);
@@ -987,7 +987,8 @@
     void startPuzzle();
   }
   function puzzleTop() {
-    if (PATH && PATH.speed) { PATH.chip = el('span', 'tr-chip dim tr-timer', speedChip()); setTop('Speed · ' + PATH.label, PATH.chip); return; }
+    if (PATH && PATH.speed) { setTop('Speed · ' + PATH.label, el('span', 'tr-chip dim', Math.min(PATH.res.length + 1, SPEED_N) + '/' + SPEED_N)); return; }
+    if (PATH && PATH.speedFix) { setTop('Missed · ' + PATH.label, el('span', 'tr-chip dim', (PATH.i + 1) + '/' + PATH.list.length)); return; }
     if (PATH && PATH.review) { setTop('Review', el('span', 'tr-chip dim', (RV ? RV.i + 1 : 1) + '/' + (RV ? RV.items.length : 1))); return; }
     if (PATH && PATH.daily) { setTop('Daily puzzle', el('span', 'tr-chip dim', '🔥 ' + (P.daily.streak || 0))); return; }
     if (PATH && PATH.course) { const S = cstate(PATH.course); setTop(PATH.label, el('span', 'tr-chip dim', PATH.exam ? (S.streak || 0) + '/' + PATH.count + ' in a row' : Math.min(S.n || 0, PATH.count) + '/' + PATH.count)); return; }
@@ -1018,14 +1019,14 @@
     const my = ++session; screen = 'puzzle';
     puzzleTop(); panel.hidden = false; panel.replaceChildren();
     const msg = el('div', 'tr-say', 'Loading a puzzle…'); panel.append(msg);
-    const p = retry && PZ ? PZ.p : PATH && PATH.review ? unpackP(PATH.item.data) : await nextPuzzle(PATH && PATH.opt || null);
+    const p = retry && PZ ? PZ.p : PATH && PATH.review ? unpackP(PATH.item.data) : PATH && PATH.speedFix ? PATH.list[PATH.i] : await nextPuzzle(PATH && PATH.opt || null);
     if (my !== session) return;
     if (!p && PATH) { say(msg, 'Couldn’t load a puzzle for this chapter. Check your connection and try again.', 'bad'); const r = el('div', 'tr-actions'); r.append(btn('Try again', 'primary', () => void startPuzzle()), btn('Back to chapter', 'quiet', () => RETURN && RETURN())); panel.append(r); return; }
     if (!p) { say(msg, 'No puzzles available for this filter. Try Mixed.', 'bad'); panel.append(btn('Settings', '', puzzleSettings)); return; }
     const C = B().Chess, c0 = new C(p.fen);
     const side = other(c0.turn());
-    const casual = !!(PATH && (PATH.review || PATH.speed));   /* review cards and speed rounds never move your rating */
-    PZ = { p, side, i: 1, hints: 0, failed: !!retry, done: false, retry, rated: !retry && !casual, recorded: !!retry };
+    const casual = !!(PATH && (PATH.review || PATH.speed || PATH.speedFix));   /* review cards and speed rounds never move your rating */
+    PZ = { p, side, i: 1, hints: 0, failed: !!retry, done: false, retry, rated: !retry && !casual, recorded: !!retry || !!(PATH && PATH.speedFix) };   /* a speed-round miss was already counted (and put in the review deck) */
     /* skewer puzzles (not mates) know their skewer: hints point at the line, the result says what happened */
     if (/\bskewer\b/.test(p.themes) && ((PATH && PATH.theme === 'skewer') || !/mate/i.test(p.themes))) PZ.sk = skewerIn(p.fen, p.moves, 1);
     if (PATH && PATH.opt) { P.seen = (P.seen || []).concat(p.id).slice(-300); }
@@ -1036,12 +1037,14 @@
     B().play(p.moves[0]); /* the opponent's last move, then the player's turn */
     await sleep(350); if (my !== session) return;
     B().busy(false);
-    say(PZ.msgNode, PATH && PATH.review ? 'You missed this one before. Find the best move.' : focusName && !retry ? 'Find the best move. Practicing ' + focusName.toLowerCase() + ', a theme you miss more often.' : 'Find the best move.');
+    if (PATH && PATH.speed) say(PZ.msgNode, 'Go!');
+    else say(PZ.msgNode, PATH && PATH.speedFix ? 'You missed this one in the round. No clock now — take your time.' : PATH && PATH.review ? 'You missed this one before. Find the best move.' : focusName && !retry ? 'Find the best move. Practicing ' + focusName.toLowerCase() + ', a theme you miss more often.' : 'Find the best move.');
     if (PATH && PATH.speed) { PATH.t0 = performance.now(); speedTick(my); }
     B().onMove((uci) => void onPuzzleMove(uci, my));
   }
   function renderPuzzlePanel(level) {
     panel.replaceChildren();
+    if (PATH && PATH.speed) return speedPanel();
     const head = el('div', 'tr-head2');
     head.append(el('span', 'tr-turn ' + PZ.side, PZ.side === 'w' ? '♔' : '♚'), el('b', 'tr-h-title', (PZ.side === 'w' ? 'White' : 'Black') + ' to move'));
     const tags = el('span', 'tr-h-tags'); tags.append(el('span', 'tr-tag', level + ' ' + PZ.p.rating));
@@ -1051,8 +1054,7 @@
     const row = el('div', 'tr-actions');
     PZ.hintBtn = btn('Hint', 'hint', () => hint(), 'hint'); PZ.hintBtn.setAttribute('aria-label', 'Hint (level 1 of 3)');
     const pips = el('span', 'tr-pips'); for (let k = 0; k < 3; k++) pips.append(el('i')); PZ.hintBtn.append(pips);
-    if (PATH && PATH.speed) row.append(btn('Pass', 'quiet', () => speedResult(false), 'skip'), btn('Stop round', 'quiet', () => openSpeed(), 'flag'));
-    else row.append(PZ.hintBtn, btn('Solution', 'quiet', () => void showSolution(), 'eye'), btn(PATH && PATH.review ? 'Next card' : 'Skip', 'quiet', () => { if (PATH && PATH.review) { reviewResult(PATH.item, false); return reviewNext(); } if (PATH && PATH.step === 'prove' && !pathState(PATH.ch).prove) { pathState(PATH.ch).streak = 0; save(); } if (PATH && PATH.exam && !cstate(PATH.course).done) { cstate(PATH.course).streak = 0; save(); } void startPuzzle(); }, 'skip'));
+    row.append(PZ.hintBtn, btn('Solution', 'quiet', () => void showSolution(), 'eye'), btn(PATH && PATH.review ? 'Next card' : PATH && PATH.speedFix ? 'Next' : 'Skip', 'quiet', () => { if (PATH && PATH.speedFix) return speedFixNext(); if (PATH && PATH.review) { reviewResult(PATH.item, false); return reviewNext(); } if (PATH && PATH.step === 'prove' && !pathState(PATH.ch).prove) { pathState(PATH.ch).streak = 0; save(); } if (PATH && PATH.exam && !cstate(PATH.course).done) { cstate(PATH.course).streak = 0; save(); } void startPuzzle(); }, 'skip'));
     PZ.rowNode = row;
     panel.append(head, msg, row);
   }
@@ -1133,7 +1135,7 @@
         const s = pz.cats[t] || (pz.cats[t] = { a: 0, s: 0 }); s.a++; if (ok) s.s++;
       }
       if (rated) { delta = ratingChange(ok); pz.rating = Math.max(100, pz.rating + delta); pz.peak = Math.max(pz.peak, pz.rating); }
-      if (!ok && !(PATH && PATH.review)) reviewAdd('puzzle', PZ.p);
+      if (!ok && !(PATH && (PATH.review || PATH.speedFix))) reviewAdd('puzzle', PZ.p);
       pz.history.push({ id: PZ.p.id, ok, h: PZ.hints, r: PZ.p.rating, d: delta, t: Date.now() });
       if (pz.history.length > 400) pz.history = pz.history.slice(-400);
       PZ.recorded = true; save();
@@ -1181,6 +1183,7 @@
     panel.append(el('div', 'tr-result bad', 'Puzzle failed'), el('div', 'tr-say', PZ.sk ? skewerSay(PZ.sk) : th.length ? (NAME[th[0]] || th[0]) + ' — ' + IDEA[th[0]] : ''));
     const row = el('div', 'tr-actions');
     if (PATH && PATH.review) { reviewResult(PATH.item, false); panel.append(el('div', 'tr-say', 'It will come back tomorrow.')); row.append(btn('Next card', 'primary', reviewNext, 'next')); }
+    else if (PATH && PATH.speedFix) row.append(speedFixBtn(), btn('Retry', 'quiet', () => void startPuzzle(true), 'retry'));
     else row.append(btn('Next puzzle', 'primary', () => void startPuzzle(), 'next'), btn('Retry', 'quiet', () => void startPuzzle(true), 'retry'));
     panel.append(row);
     puzzleTop();
@@ -2086,8 +2089,8 @@
   };
 
   /* ------------------------------------------------------------------ 21-day course (D-43, D-44)
-     One locked course for every account. Each day teaches one topic: a morning session to learn it (about 2 hours)
-     and an evening session to make it stick (about 2 hours). A day opens when the day before is finished; chapters,
+     One locked course for every account. Each day teaches one topic: a morning session to learn it and an evening
+     session to make it stick (each well under 90 minutes; estimates come from estMin). A day opens when the day before is finished; chapters,
      Academy lessons and endgame challenges open on the day the course reaches them, and everything else once it's done. */
   /* 21 days, each skill resting on the ones before it. 'a+b' days pair two chapters that belong together: the morning
      teaches the first (usually the attack), the evening the second (usually how to stop it). */
@@ -2123,7 +2126,7 @@
   function dayPlan(d) {
     const D = DAYS[d], ch = CHAPTERS.find((c) => c.id === D.topic), ch2 = D.topics[1] && CHAPTERS.find((c) => c.id === D.topics[1]), unit = D.unit;
     const lo = 600 + unit * 100, hi = 1300 + unit * 100, today = TOPIC_THEME[D.topic], past = themesThrough(d - 1), topicName = (NAME[today] || today || '').toLowerCase();
-    const blk = (id, kind, title, sub, min, x = {}) => ({ id: 'd' + (d + 1) + id, kind, title, sub, min, lo, hi, ...x });
+    const blk = (id, kind, title, sub, _min, x = {}) => { const b = { id: 'd' + (d + 1) + id, kind, title, sub, lo, hi, ...x }; b.min = estMin(b); return b; };
     const warm = blk('m1', 'review', 'Warm-up', d ? 'Your review cards, or 10 puzzles from earlier days' : '10 easy mate-in-one puzzles', 15, { n: 10, themes: d ? past : ['mateIn1'], lo: 400, hi: 1100 });
     const game = (id, after, sub) => blk(id, 'game', 'Play a full game', sub + ' It’s checked off when the game ends.', 35, { after: 'd' + (d + 1) + after });
     if (!ch) {
@@ -2166,6 +2169,23 @@
         game('e5', 'e4', 'Against the computer or a friend.')],
     };
   }
+  /* honest time estimates, from what a block holds (timed against real sessions: an easy puzzle is well under a minute) */
+  function estMin(b) {
+    const n = b.n || 0;
+    if (b.kind === 'review') return Math.max(3, Math.round(n * 0.4));
+    if (b.kind === 'puzzles') return Math.max(5, Math.round(n * 0.7));
+    if (b.kind === 'exam') return 10;
+    if (b.kind === 'threat' || b.kind === 'blunder') return Math.max(4, n);
+    if (b.kind === 'speed') return 3;
+    if (b.kind === 'game') return 20;
+    const s = b.ch[b.step];
+    if (s.lesson) return 6;
+    if (s.challenge) return 8;
+    if (s.drill) return Math.max(4, s.count + 1);
+    if (b.step === 'learn') return s.demo ? 5 : 3;
+    return Math.max(4, Math.round(s.count * (b.step === 'prove' ? 1.5 : 1)));
+  }
+  const minsLabel = (m) => (m < 90 ? 'about ' + Math.max(5, Math.round(m / 5) * 5) + ' min' : 'about ' + Math.round(m / 30) / 2 + ' hours');
   function blockDone(b) {
     const S = cstate(b.id); if (S.done) return true;
     const ok = b.kind === 'step' ? stepDone(b.ch, b.step)
@@ -2196,7 +2216,7 @@
   }
   /* a finished block: put "back to today" first on whatever result panel is showing */
   function courseBlockFinished() {
-    const row = panel.querySelector('.tr-actions'); if (!row || row.querySelector('.tr-course-back')) return;
+    const row = panel.querySelector('.tr-actions'); if (!row || row.querySelector('.tr-course-back') || row.classList.contains('tr-later')) return;   /* tr-later: misses to go over first */
     row.querySelectorAll('.primary').forEach((x) => x.classList.replace('primary', 'quiet'));
     row.prepend(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'));
   }
@@ -2256,7 +2276,7 @@
     for (const [label, list, open] of [[names[0], pl.morning, d <= cd], [names[1], pl.evening, d <= cd && sessionDone(pl.morning)]]) {
       const sec = el('div', 'tr-course-session');
       const mins = list.reduce((a, b) => a + b.min, 0);
-      const h = el('div', 'tr-course-sec'); const em = el('em', '', sessionDone(list) ? 'Done ✓' : open ? 'about ' + Math.round(mins / 30) / 2 + ' hours' : ' after the morning'); if (!open && !sessionDone(list)) em.insertAdjacentHTML('afterbegin', LOCK_SM); h.append(el('span', '', label), em);
+      const h = el('div', 'tr-course-sec'); const em = el('em', '', sessionDone(list) ? 'Done ✓' : open ? minsLabel(mins) : ' after the morning'); if (!open && !sessionDone(list)) em.insertAdjacentHTML('afterbegin', LOCK_SM); h.append(el('span', '', label), em);
       sec.append(h);
       let lockRest = !open;
       list.forEach((b, i) => {
@@ -2330,6 +2350,7 @@
   function pathPuzzleResult(clean, noHints, row) {
     if (PATH.daily) return dailyResult(row);
     if (PATH.course) return coursePuzzleResult(clean, noHints, row);
+    if (PATH.speedFix) { row.replaceChildren(speedFixBtn(), btn('Retry', 'quiet', () => void startPuzzle(true), 'retry')); return null; }
     if (PATH.review) {
       const ok = clean && noHints && !PZ.retry; if (!PZ.retry) reviewResult(PATH.item, ok);
       row.replaceChildren(btn('Next card', 'primary', reviewNext, 'next'));
@@ -2471,15 +2492,24 @@
     hub.classList.remove('tr-sg-page', 'tr-ed-page', 'tr-style-page'); hub.replaceChildren();
     const back = LEARN_BACK || (() => openChapter(ch));
     hub.append(subHead('The idea', back, back.label || ch.title));
-    const card = el('div', 'tr-learn');
-    card.append(el('h3', '', ch.title));
-    for (const t of ch.learn.text) card.append(el('p', '', t));
-    if (ch.learn.look) { card.append(el('span', 'tr-label', 'Look for')); const ul = el('ul'); for (const t of ch.learn.look) ul.append(el('li', '', t)); card.append(ul); }
-    hub.append(card);
+    /* iOS reading layout: the chapter and a short meta line, the text in one inset card, then what to look for as a list */
+    const words = ch.learn.text.join(' ').split(/\s+/).length, nd = ch.learn.demo ? ch.learn.demo.length : 0;
+    const head = el('div', 'tr-idea-head');
+    head.append(el('h3', '', ch.title), el('span', '', Math.max(1, Math.round(words / 200)) + ' min read' + (nd ? ' · then ' + (nd === 1 ? 'an example' : nd + ' examples') + ' on the board' : '')));
+    const card = el('div', 'tr-learn tr-idea');
+    ch.learn.text.forEach((t, i) => card.append(el('p', i ? '' : 'lead', t)));
+    hub.append(head, card);
+    if (ch.learn.look) {
+      hub.append(el('div', 'tr-section tr-idea-sec', 'What to look for'));
+      const ul = el('ul', 'tr-idea-look');
+      for (const t of ch.learn.look) { const li = el('li'); li.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="m6 10.3 2.6 2.6L14 7.5"/></svg>'; li.append(el('span', '', t)); ul.append(li); }
+      hub.append(ul);
+    }
     const row = el('div', 'tr-actions tr-chap-actions');
     const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice', LEARN_BACK && LEARN_BACK.label === 'Today' ? LEARN_BACK : null); };
-    if (ch.learn.demo) { row.classList.add('tr-stack'); row.append(btn('See it on the board', 'primary', () => openLearnDemo(ch), 'play'), btn('Got it — practice', 'quiet', go, 'next')); }
-    else row.append(btn('Got it — practice', 'primary', go, 'play'));
+    if (ch.learn.demo) { row.classList.add('tr-stack'); row.append(btn('See it on the board', 'primary', () => openLearnDemo(ch), 'play'), btn('Start practice', 'tinted', go, 'next')); }
+    else row.append(btn('Start practice', 'primary', go, 'play'));
+    row.classList.add('tr-idea-act');
     hub.append(row); hub.hidden = false; hub.scrollTop = 0;
   }
   /* the chapter's worked examples on the board: each tap plays the next step and says what it shows */
@@ -2491,7 +2521,7 @@
     setTop(ch.title, el('span', 'tr-chip dim', 'Example ' + (ex + 1) + '/' + demo.length));
     const go = () => { pathState(ch).learn = true; save(); runStep(ch, 'practice', LEARN_BACK && LEARN_BACK.label === 'Today' ? LEARN_BACK : null); };
     const next = () => (st + 1 < D.steps.length ? openLearnDemo(ch, ex, st + 1) : openLearnDemo(ch, ex + 1, 0));
-    const buttons = last ? [btn('Got it — practice', 'primary', go, 'play'), btn('Watch again', 'quiet', () => openLearnDemo(ch), 'retry')] : [btn('Next', 'primary', next, 'next')];
+    const buttons = last ? [btn('Start practice', 'primary', go, 'play'), btn('Watch again', 'quiet', () => openLearnDemo(ch), 'retry')] : [btn('Next', 'primary', next, 'next')];
     const msg = lessonPanel(D.title, buttons, '');
     buttons.forEach((b) => { b.disabled = true; });
     /* start from the position this step begins in (no flash when it is already on the board) */
@@ -3020,34 +3050,50 @@
   }
   function startSpeed(theme, label) {
     const r = Math.round(P.puzzle.rating);
-    PATH = { speed: true, theme0: theme, label, opt: { theme, lo: Math.max(400, r - 550), hi: Math.max(900, r - 150) }, res: [], t0: 0 };
+    PATH = { speed: true, theme0: theme, label, opt: { theme, lo: Math.max(400, r - 550), hi: Math.max(900, r - 150) }, res: [], missed: [], t0: 0 };
     RETURN = withLabel(() => openSpeed(), 'Speed');
     hub.hidden = true; screen = 'puzzle'; void startPuzzle();
   }
-  const speedChip = () => Math.min(PATH.res.length + 1, SPEED_N) + '/' + SPEED_N + ' · ' + (PATH.t0 ? secs(performance.now() - PATH.t0).replace('.0 ', ' ') : '0 s');
+  /* during a round: a big clock that fills toward the 15-second pace, and one dot per puzzle */
+  function speedPanel() {
+    panel.replaceChildren();
+    const live = el('div', 'tr-sp-live'), clock = el('div', 'tr-sp-clock'), num = el('b', '', '0.0');
+    clock.append(num, el('small', '', 's'));
+    const track = el('div', 'tr-sp-track'), fill = el('i'); track.append(fill);
+    const dots = el('div', 'tr-sp-dots');
+    for (let k = 0; k < SPEED_N; k++) { const x = PATH.res[k]; dots.append(el('i', x ? (x.ok ? (x.t <= PACE ? 'fast' : 'ok') : 'miss') : k === PATH.res.length ? 'now' : '')); }
+    const side = el('div', 'tr-sp-side'); side.append(el('b', '', (PZ.side === 'w' ? 'White' : 'Black') + ' to move'), el('span', '', 'Target: under 15 s'));
+    live.append(clock, side, track, dots);
+    const msg = el('div', 'tr-say', ''); PZ.msgNode = msg;
+    const row = el('div', 'tr-actions'); row.append(btn('Pass', 'quiet', () => speedResult(false), 'skip'), btn('Stop round', 'quiet', () => openSpeed(), 'flag'));
+    PZ.rowNode = row; PATH.clock = { live, num, fill };
+    panel.append(live, msg, row);
+  }
   function speedTick(my) {
     if (my !== session || !PATH || !PATH.speed || !PZ || PZ.done) return;
-    if (PATH.chip) { PATH.chip.textContent = speedChip(); PATH.chip.classList.toggle('slow', performance.now() - PATH.t0 > PACE); }
-    setTimeout(() => speedTick(my), 250);
+    const t = performance.now() - PATH.t0, C = PATH.clock;
+    if (C) { C.num.textContent = (t / 1000).toFixed(1); C.fill.style.transform = 'scaleX(' + Math.min(1, t / PACE) + ')'; C.live.classList.toggle('slow', t > PACE); }
+    setTimeout(() => speedTick(my), 100);
   }
+  /* a miss doesn't stop the round: no answer shown, it's saved for the end */
   async function speedResult(ok) {
     if (!PZ || PZ.done || !PATH || !PATH.speed) return;
     PZ.done = true; B().busy(true); B().onMove(null);
     const my = session, t = PATH.t0 ? performance.now() - PATH.t0 : 0;
     PATH.res.push({ ok, t }); record(ok);
-    if (ok) say(PZ.msgNode, '✓ ' + secs(t), 'good');
-    else { const want = PZ.p.moves[PZ.i]; if (want) mark({ arrows: [[want.slice(0, 2), want.slice(2, 4)]], lift: want.slice(0, 2) }); say(PZ.msgNode, 'The move was ' + (want ? sanOf(B().fen(), want) : '—') + '. It goes into your review deck.', 'bad'); }
-    if (PATH.chip) PATH.chip.textContent = Math.min(PATH.res.length, SPEED_N) + '/' + SPEED_N + ' · ' + secs(t);
-    await sleep(ok ? 500 : 1700); if (my !== session || !PATH || !PATH.speed) return;
+    if (!ok) PATH.missed.push(PZ.p);
+    const C = PATH.clock;
+    if (C) { C.num.textContent = (t / 1000).toFixed(1); C.live.classList.add(ok ? 'hit' : 'miss'); const d = C.live.querySelector('.tr-sp-dots .now'); if (d) d.className = ok ? (t <= PACE ? 'fast' : 'ok') : 'miss'; }
+    say(PZ.msgNode, ok ? '✓ ' + secs(t) : 'Missed — you’ll go over it at the end.', ok ? 'good' : 'bad');
+    await sleep(ok ? 550 : 800); if (my !== session || !PATH || !PATH.speed) return;
     if (PATH.res.length >= SPEED_N) return speedDone();
     void startPuzzle();
   }
   function speedDone() {
-    const R = PATH.res, th = PATH.theme0, label = PATH.label;
+    const R = PATH.res, th = PATH.theme0, label = PATH.label, missed = PATH.missed;
     const right = R.filter((x) => x.ok).length, total = R.reduce((a, x) => a + x.t, 0);
     const st = P.speed[th] || (P.speed[th] = { runs: 0, best: 0, last: 0 });
     st.runs++; st.last = Math.round(total);
-    courseTick('speed', true);
     const record = right === SPEED_N && (!st.best || total < st.best);
     if (record) st.best = Math.round(total);
     save(); B().busy(true); mark({});
@@ -3056,9 +3102,31 @@
     panel.append(el('div', 'tr-result ' + (right === SPEED_N ? 'good' : 'bad'), right === SPEED_N ? (record ? 'New best: ' + secs(total) + '!' : 'Perfect round · ' + secs(total)) : right + ' of ' + SPEED_N + ' · ' + secs(total)));
     const strip = el('div', 'tr-speed'); R.forEach((x) => strip.append(el('span', 'tr-speed-cell ' + (x.ok ? (x.t <= PACE ? 'fast' : 'ok') : 'miss'), x.ok ? secs(x.t) : '✗')));
     panel.append(strip);
-    panel.append(el('div', 'tr-say', right < SPEED_N ? 'Misses go into your review deck and come back tomorrow.' : total <= SPEED_N * PACE ? 'Under the target pace — this pattern is sticking.' : 'All right. Next time aim for under 15 seconds each.'));
-    const row = el('div', 'tr-actions'); row.append(btn('Go again', 'primary', () => startSpeed(th, label), 'retry'), btn('All rounds', 'quiet', openSpeed)); panel.append(row);
+    panel.append(el('div', 'tr-say', missed.length ? 'Go over ' + (missed.length === 1 ? 'the one you missed' : 'the ' + missed.length + ' you missed') + ' now, with no clock. ' + (missed.length === 1 ? 'It’s' : 'They’re') + ' in your review deck too.' : total <= SPEED_N * PACE ? 'Under the target pace — this pattern is sticking.' : 'All right. Next time aim for under 15 seconds each.'));
+    const row = el('div', 'tr-actions' + (missed.length ? ' tr-later' : ''));
+    if (missed.length) row.append(btn('Go over ' + (missed.length === 1 ? 'the miss' : missed.length + ' misses'), 'primary', () => startSpeedFix(missed, th, label), 'play'), btn('Go again', 'quiet', () => startSpeed(th, label), 'retry'));
+    else row.append(btn('Go again', 'primary', () => startSpeed(th, label), 'retry'), btn('All rounds', 'quiet', openSpeed));
+    panel.append(row);
     PATH = null;
+    courseTick('speed', true);
+  }
+  /* after the round: the misses one by one, untimed, with hints and the solution */
+  function startSpeedFix(list, th, label) {
+    PATH = { speedFix: true, list, i: 0, th, label };
+    hub.hidden = true; screen = 'puzzle'; void startPuzzle();
+  }
+  const speedFixBtn = () => (PATH.i + 1 < PATH.list.length ? btn('Next miss', 'primary', speedFixNext, 'next') : btn('Finish', 'primary', speedFixNext, 'next'));
+  function speedFixNext() {
+    if (!PATH || !PATH.speedFix) return;
+    if (++PATH.i < PATH.list.length) return void startPuzzle();
+    const { th, label } = PATH; PATH = null; session++; B().busy(true); B().onMove(null); mark({});
+    setTop('Speed · ' + label, el('span', 'tr-chip dim', 'Done'));
+    panel.replaceChildren(el('div', 'tr-result good', 'Round finished'), el('div', 'tr-say', 'Your misses come back in review tomorrow, then after 3 days and a week.'));
+    const row = el('div', 'tr-actions');
+    const blk = ACTIVE && ACTIVE.kind === 'speed' && blockDone(ACTIVE);
+    if (blk) row.append(btn('Done ✓ Back to today', 'primary tr-course-back', () => openCourse(), 'next'), btn('Go again', 'quiet', () => startSpeed(th, label), 'retry'));
+    else row.append(btn('Go again', 'primary', () => startSpeed(th, label), 'retry'), btn('All rounds', 'quiet', openSpeed));
+    panel.append(row);
   }
 
   /* ---------------- path steps that use the drills ---------------- */

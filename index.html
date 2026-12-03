@@ -57,7 +57,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=11">
 <script defer src="./chess-social.js?v=32"></script>
-<link rel="stylesheet" href="./chess-training.css?v=70">
+<link rel="stylesheet" href="./chess-training.css?v=71">
 <link rel="stylesheet" href="./chess-plan.css?v=6">
 <link rel="stylesheet" href="./chess-stats.css?v=8">
 <script defer src="./chess-stats.js?v=9"></script>
@@ -2702,7 +2702,7 @@ for (const t of ['p', 'n', 'b', 'r', 'q', 'k']) if (t === 'k' || ONLY.includes(t
    Training, a link into it, a finished game being recorded, or quietly a moment after start-up so it's ready (and
    cached for offline). Until then this stand-in puts the Training button up exactly as Training does and passes
    every call through. Inline modules run in page order, so the button arrives at the same point as before. */
-const TRAINING_SRC = './chess-training.js?v=73';
+const TRAINING_SRC = './chess-training.js?v=74';
 let trainingLoad = null;
 const loadTraining = () => trainingLoad || (trainingLoad = new Promise((ok, fail) => {
   const s = document.createElement('script'); s.src = TRAINING_SRC;

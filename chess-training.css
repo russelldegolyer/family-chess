@@ -466,8 +466,29 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-actions .tr-choice { flex: 1 1 40%; min-height: 50px; font-size: 16px; }
 .tr-actions .tr-choice.safe { background: rgba(48,209,88,.16); color: #6be38a; }
 .tr-actions .tr-choice.unsafe { background: rgba(255,69,58,.16); color: #ff6b63; }
-.tr-chip.tr-timer { min-width: 76px; text-align: center; }
-.tr-chip.tr-timer.slow { color: var(--tr-warn); }
+/* speed round: live clock */
+.tr-sp-live { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--tr-bg2); transition: background .25s; }
+.tr-sp-clock { display: flex; align-items: baseline; gap: 2px; min-width: 92px; }
+.tr-sp-clock b { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #f2f2f7; transition: color .25s; }
+.tr-sp-clock small { font-size: 17px; font-weight: 600; color: #8e8e93; }
+.tr-sp-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-sp-side b { font-size: 16px; font-weight: 650; color: #f2f2f7; }
+.tr-sp-side span { font-size: 13px; color: #8e8e93; }
+.tr-sp-track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tr-sp-track i { display: block; height: 100%; background: #30d158; transform-origin: left; transform: scaleX(0); transition: transform .1s linear, background .25s; }
+.tr-sp-live.slow .tr-sp-track i { background: var(--tr-warn); }
+.tr-sp-live.slow .tr-sp-clock b { color: var(--tr-warn); }
+.tr-sp-live.hit { background: rgba(48,209,88,.14); }
+.tr-sp-live.hit .tr-sp-clock b { color: #6be38a; }
+.tr-sp-live.miss { background: rgba(255,69,58,.14); }
+.tr-sp-live.miss .tr-sp-clock b { color: #ff6b63; }
+.tr-sp-dots { grid-column: 1 / -1; display: flex; gap: 6px; }
+.tr-sp-dots i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); }
+.tr-sp-dots i.now { background: rgba(255,255,255,.45); }
+.tr-sp-dots i.fast { background: #30d158; }
+.tr-sp-dots i.ok { background: #8e8e93; }
+.tr-sp-dots i.miss { background: #ff453a; }
+@media (prefers-reduced-motion: reduce) { .tr-sp-track i, .tr-sp-live { transition: none; } }
 .tr-speed { display: flex; flex-wrap: wrap; gap: 6px; }
 .tr-speed-cell { padding: 5px 10px; border-radius: 9px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; background: var(--tr-bg2); color: #d1d1d6; }
 .tr-speed-cell.fast { background: rgba(48,209,88,.16); color: #6be38a; }
@@ -911,3 +932,21 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
   transition: background .15s ease, opacity .2s ease; }
 .tr-edge-back.go { background: rgba(var(--accent-rgb),.92); }
 .tr-edge-back svg { margin-left: -2px; }
+
+/* ---- The idea: iOS reading layout ---- */
+.tr-idea-head { display: flex; flex-direction: column; gap: 4px; margin: 4px 4px 12px; }
+.tr-idea-head h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--tr-fg); text-wrap: balance; }
+.tr-idea-head span { font-size: 14px; color: #8e8e93; }
+.tr-learn.tr-idea { margin-top: 0; padding: 16px 18px 6px; background: #1c1c1e; }
+.tr-learn.tr-idea p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; color: #c7c7cc; letter-spacing: -.005em; }
+.tr-learn.tr-idea p.lead { font-size: 17px; color: var(--tr-fg); }
+.tr-idea-sec { margin: 22px 4px 8px; }
+.tr-idea-look { list-style: none; margin: 0; padding: 0; border-radius: 18px; background: #1c1c1e; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); overflow: hidden; }
+.tr-idea-look li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; font-size: 16px; line-height: 1.35; color: var(--tr-fg); }
+.tr-idea-look li + li { background: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)) 48px 0 / calc(100% - 48px) .5px no-repeat; }
+.tr-idea-look svg { flex: none; width: 20px; height: 20px; margin-top: 0; fill: rgba(var(--accent-rgb),.16); stroke: var(--accent-hi); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tr-idea-look svg circle { stroke: none; }
+.tr-idea-look span { min-width: 0; }
+.tr-actions.tr-idea-act { margin-top: 22px; gap: 10px; }
+.tr-actions.tr-idea-act .tr-btn { min-height: 52px; border-radius: 14px; font-size: 17px; font-weight: 600; }
+.tr-btn.tinted { background: rgba(var(--accent-rgb),.16); color: var(--accent-hi); box-shadow: none; }

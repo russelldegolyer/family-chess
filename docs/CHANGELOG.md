@@ -28,6 +28,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+## Unreleased
+
+### Improved
+- Speed rounds: a big clock that fills toward the 15-second target and a dot for each puzzle. A miss no longer stops the round to show the answer; you go over your misses at the end, with no clock, and they still go into your review deck.
+- Course times are honest now: each step's estimate comes from what it holds (the first morning is about 45 minutes, not 2 hours), and every session stays under 90 minutes.
+- "The idea" lesson page has an iOS reading layout: a read-time line, the text in one card, "What to look for" as a checklist, and full-width buttons ("Start practice").
+
 ## 2026-11-29 — New About Training and swipe back everywhere (deployed 2:00 PM)
 ### Improved
 - About Training is rewritten and redesigned. It opens with your own numbers: your rating on the five difficulty bands, how settled it is, and your chance of solving a puzzle below, at and above your level with exactly what a solve or a miss would do to your rating right now. Each section now explains why things work the way they do (Elo, where Lichess puzzles come from, spaced review, Lucena and Philidor) in a quieter line under the row, and shows your Review deck.

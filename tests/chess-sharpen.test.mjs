@@ -6,8 +6,8 @@ const tr=read('chess-training.js'),plan=read('chess-plan.js'),page=read('index.h
 
 test('mistakes come back: 1, 3, 7 days, three right = learned, never rated',()=>{
  assert.match(tr,/const GAPS = \[1, 3, 7\];/);
- assert.match(tr,/if \(!ok && !\(PATH && PATH\.review\)\) reviewAdd\('puzzle', PZ\.p\);/);
- assert.match(tr,/const casual = !!\(PATH && \(PATH\.review \|\| PATH\.speed\)\);/);
+  assert.match(tr,/if \(!ok && !\(PATH && \(PATH\.review \|\| PATH\.speedFix\)\)\) reviewAdd\('puzzle', PZ\.p\);/);
+ assert.match(tr,/const casual = !!\(PATH && \(PATH\.review \|\| PATH\.speed \|\| PATH\.speedFix\)\);/);
  assert.match(tr,/rated: !retry && !casual/);
  assert.match(tr,/review: \[\], drills: \{/);
 });
