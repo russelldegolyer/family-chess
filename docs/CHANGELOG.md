@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-03 | 18 |
+| 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
 | 2026-11-27 | 20 |
@@ -29,10 +29,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
-## Unreleased
+## 2026-12-03 — Security headers and cleanup (deployed 6:12 PM)
 
 ### Improved
 - Security: the site now sends a Content-Security-Policy that only allows the app's own files, the code libraries on jsDelivr, your Supabase project and the lichess endgame tablebase. Any other connection is refused. Other sites can no longer show the app inside a frame. Checked in a browser: the computer, Stockfish, puzzles and 2D/3D all still work.
+
+### Removed
+- Cleanup with no visible change: 9 CSS declarations that were always overridden, the hidden logo image on the sign-in screen (it was still downloading) and its styles, and duplicate line-wrapping rules. Measured on 26 screens: no style or pixel changes outside run-to-run noise.
 
 ## 2026-12-03 — Springy switches and sliding segmented controls (deployed 5:37 PM)
 
