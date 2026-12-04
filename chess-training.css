@@ -638,7 +638,7 @@ body.training.view-2d #stage { opacity: 0 !important; }
 .tr-axis-ends b.on { color: #fff; }
 .tr-axis-track { position: relative; height: 22px; margin: 0 9px; }
 .tr-axis-track span { position: absolute; left: -9px; right: -9px; top: 9px; border-radius: 2px; }
-.tr-axis-track span::after { content: ''; position: absolute; left: 50%; top: -3px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: #48484a; }
+.tr-axis-track span::after { content: ''; position: absolute; left: 50%; top: -3px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; }
 .tr-axis-track em { position: absolute; top: 9px; height: 4px; }
 .tr-axis-track i { position: absolute; border-radius: 50%; }
 .tr-axis p { margin: 0; font-size: 14px; line-height: 1.45; color: #d1d1d6; }
@@ -748,17 +748,14 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 
 /* Training home fits one phone screen: tighter rhythm, same look (scoped to the hub, which is the only sheet with the hero) */
 .tr-sheet:has(> .tr-hero) { --gap: 10px; }
-.tr-sheet:has(> .tr-hero) > .tr-head { margin-bottom: 10px; }
-.tr-sheet:has(> .tr-hero) > .tr-hero { border-radius: 20px; }
 .tr-sheet:has(> .tr-hero) .tr-hero-num { margin: 0; }
 .tr-sheet:has(> .tr-hero) .tr-ring { width: 70px; height: 70px; }
 .tr-sheet:has(> .tr-hero) .tr-ring-label b { font-size: 16px; }
-.tr-sheet:has(> .tr-hero) > .tr-mini { margin-top: var(--gap); border-radius: 16px; }
+.tr-sheet:has(> .tr-hero) > .tr-mini { margin-top: var(--gap); }
 .tr-sheet:has(> .tr-hero) > .tr-mini div { gap: 2px; }
 .tr-sheet:has(> .tr-hero) > .tr-course-card { margin-top: var(--gap); }
 .tr-sheet:has(> .tr-hero) > .tr-course-card > .tr-path-bar { margin-top: 8px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards { margin-top: var(--gap); }
-.tr-sheet:has(> .tr-hero) > .tr-cards .tr-card { padding-top: 8px; padding-bottom: 8px; }
 .tr-sheet:has(> .tr-hero) > .tr-cards .tr-card-ico { width: 40px; height: 40px; border-radius: 11px; font-size: 22px; }
 /* Training home icons: one quiet dark tile for every row, same size, same light glyph */
 .tr-sheet:has(> .tr-hero) .tr-card-ico { color: var(--accent-hi) !important; font: 400 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; font-style: normal !important; letter-spacing: 0 !important; }
@@ -935,7 +932,7 @@ body.tr-setting #stage, body.tr-setting #board2d { opacity: .15; transition: opa
 
 /* ---- The idea: iOS reading layout ---- */
 .tr-idea-head { display: flex; flex-direction: column; gap: 4px; margin: 4px 4px 12px; }
-.tr-idea-head h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--tr-fg); text-wrap: balance; }
+.tr-idea-head h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--tr-fg); }
 .tr-idea-head span { font-size: 14px; color: #8e8e93; }
 .tr-learn.tr-idea { margin-top: 0; padding: 16px 18px 6px; background: #1c1c1e; }
 .tr-learn.tr-idea p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; color: #c7c7cc; letter-spacing: -.005em; }

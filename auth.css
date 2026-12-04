@@ -10,9 +10,6 @@
 .auth-card { position: relative; z-index: 1; width: 100%; max-width: 420px; box-sizing: border-box; margin: auto auto 0; display: flex; flex-direction: column;
   padding: 24px max(20px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); animation: authUp .6s .25s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes authUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.auth-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 48px; }
-.auth-mark { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 0 0 .5px rgba(255,255,255,.12), 0 8px 24px rgba(200,0,24,.25); }
-.auth-brand h1 { margin: 0; font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: -.035em; }
 .auth-home { display: flex; flex-direction: column; gap: 14px; }
 .auth-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 0 22px; border: 0; border-radius: 999px;
   background: var(--a-fill); color: var(--a-fg); font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, filter .12s ease, opacity .2s; }

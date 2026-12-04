@@ -128,9 +128,9 @@ test('Skewers chapter: two worked examples, then a skewer puzzle with a ringed h
   await page.evaluate(() => [...document.querySelectorAll('.tr-step')][0].click());
   await tap('See it on the board');
   for (let k = 0; k < 5; k++) { await ready('Next'); await tap('Next'); }
-  await ready('Got it');
+  await ready('Start practice');
   assert.equal(await page.evaluate(() => familyChessBoard.fen().split(' ')[0]), 'Bn4k1/p4ppp/1p2q3/8/8/P7/1P3PPP/6K1');
-  await tap('Got it');
+  await tap('Start practice');
   await page.waitForFunction(() => familyChessTraining._test.pz()?.sk && familyChessBoard.moves().length === 1, null, { timeout: 15000, polling: 100 });
   const pz = await page.evaluate(() => { const z = familyChessTraining._test.pz(); return { moves: z.p.moves, sk: z.sk }; });
   assert.equal(pz.sk.set, 1);   /* practice puzzles open with the skewer itself */

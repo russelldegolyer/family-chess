@@ -48,7 +48,7 @@
     #cgLobby[hidden]{display:none!important}
     #cgLobby{position:fixed;inset:0;z-index:180;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f5f5}
     .cgShade{position:absolute;inset:0;background:#000c}
-    .cgPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #000c}
+    .cgPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;}
     .cgRow{display:flex;gap:9px;align-items:center}
     .cgMuted{color:#aaa;font-size:12px;line-height:1.6}
     .cgLabel{display:block;color:#ccc;font-size:12px;font-weight:650;margin:17px 0 7px}
@@ -58,7 +58,7 @@
     .cgButton:disabled{opacity:.5;cursor:default}
     #cgGames{margin-top:6px;overflow:hidden;}
     .cgGame{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
-    .cgBadge{flex:none;display:grid;place-items:center;font-family:inherit;font-size:14px;font-weight:700;line-height:1;}
+    .cgBadge{flex:none;display:grid;place-items:center;font-family:inherit;font-weight:700;line-height:1;}
     .cgBadge.win{background:rgba(48,209,88,.16);color:#7ee99a}.cgBadge.loss{background:rgba(255,69,58,.16);color:#ff8a83}
     .cgBadge.draw{background:rgba(255,255,255,.08);color:#e5e5ea}.cgBadge.live{font-size:9px}
     .cgBadge.wait{font-size:9px}.cgBadge.void{background:#262628;color:#8e8e93}
