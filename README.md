@@ -110,7 +110,7 @@ Other Chess database RPCs are referenced from the frontend and SQL, including fu
 | chess-clock.js | Local and online clock HUD and timing behaviors |
 | chess-review-analysis.js | Post-game/move review features |
 | chess-sw.js | Push service worker; opens game invitation when clicked |
-| manifest-v6.webmanifest | Installable web app manifest |
+| manifest-v7.webmanifest | Installable web app manifest |
 | icon-*, favicon*, apple-touch-icon* | Branding and PWA icons |
 | database/*.sql | Chess-specific SQL change scripts and policy/function updates |
 | supabase/functions/*/index.ts | Source for the three Chess Supabase Edge Functions |

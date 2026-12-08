@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-12-08 | 1 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
@@ -28,6 +29,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 
 
+
+## 2026-12-08 — New app icon (deployed 4:02 PM)
+
+### Improved
+- App icon is a sculpted red knight on black (home screen, browser tab, notifications).
 
 ## 2026-12-03 — Security headers and cleanup (deployed 6:12 PM)
 
