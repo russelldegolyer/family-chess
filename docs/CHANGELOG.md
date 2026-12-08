@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-08 | 1 |
+| 2026-12-08 | 3 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
@@ -26,7 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-12-08 — All Season look, part 1 (deployed 5:00 PM)
 
 ### Improved
 - Visual upgrade, part 1: the app now matches the All Season / bugRoots look. Geist type everywhere, charcoal background, graphite cards lit from the top left, glass pills and bars, silver titles and small spaced labels.
