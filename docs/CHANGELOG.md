@@ -26,9 +26,12 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
 
-
-
+### Improved
+- Visual upgrade, part 1: the app now matches the All Season / bugRoots look. Geist type everywhere, charcoal background, graphite cards lit from the top left, glass pills and bars, silver titles and small spaced labels.
+- Restyled: sign-in, home screen and side picker, in-game plates, toolbar, Hint and gear, Settings, piece color picker, Boards, Play online, challenge pop-up, chat, end-of-game card and confirm dialogs.
+- The board itself is unchanged.
 
 ## 2026-12-08 — New app icon (deployed 4:02 PM)
 

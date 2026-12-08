@@ -1,0 +1,267 @@
+/* ======================================================================================================
+   bugRoots / All Season theme (Russell, 2026-12-08): the chess app wears the same look as allseasonpestllc.com,
+   bugroots.com and the bugRoots app. Values are copied from the website's :root (repo allseasonpest css/site.css)
+   and the CRM's "WEBSITE THEME" layer: charcoal #141414 page (never pure black), Geist type, Geist Mono for small
+   spaced capitals, silver-gradient titles and big numbers, graphite cards lit from the top-left corner with a
+   1px hairline and a top sheen, glass pills, and one lit colour pill for the main action.
+   The player's colour plays the part of bugRoots' team colour: a quiet accent, never hard-coded.
+   THE BOARD IS NOT TOUCHED: no rule here styles the 3D canvas, the 2D board SVG, pieces, squares or coordinates.
+   The 3D board is fitted to the space between the on-screen controls, so the controls it is measured against
+   (name plates, toolbar, status, banner, side-picker cards, clocks) must keep their exact heights: on those,
+   outlines are inset shadow rings (never borders) and line boxes are unchanged. tools check: scratch geo.mjs.
+   This file loads last on purpose (after chess-skin.css) so it wins over the older layers.
+   Phase 1 = foundation everywhere + sign-in, home, in-game controls, Play online, Settings, colours, Boards, chat.
+   ====================================================================================================== */
+@font-face { font-family: "Geist"; src: url(fonts/geist.woff2) format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 100.4%; ascent-override: 100.6%; descent-override: 29.9%; line-gap-override: 0%; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  --th-font: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --th-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --th-bg: #141414; --th-ink: #f4f4f5; --th-ink-2: #b4b4b9; --th-ink-3: #93939a;
+  --th-line: rgba(255,255,255,.1); --th-line-2: rgba(255,255,255,.17);
+  /* anywhere white appears: white → #CDD1D6 at 40% → gunmetal, top-left to bottom-right (locked 2026-12-08) */
+  --th-silver: linear-gradient(135deg, #ffffff 0%, #cdd1d6 40%, #7a8088 100%);
+  --th-silver-text: linear-gradient(100deg, #ffffff 0%, #f4f4f5 38%, #a3a3a8 100%);
+  --th-tile: linear-gradient(160deg, #2c2c2f 0%, #212123 48%, #1b1b1c 100%);
+  --th-card: radial-gradient(55% 45% at 0% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 70%), radial-gradient(50% 45% at 100% 100%, rgba(255,255,255,.045), rgba(255,255,255,0) 70%), linear-gradient(160deg, #2b2b2e 0%, #212123 50%, #1c1c1d 100%);
+  --th-sheet: radial-gradient(60% 30% at 0% 0%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%), linear-gradient(180deg, #232325 0%, #1b1b1c 100%);
+  --th-glass: rgba(28,28,30,.72);
+  --th-sheen: inset 0 1px 0 rgba(255,255,255,.07);
+  --th-drop: 0 40px 80px -50px rgba(0,0,0,.9);
+  --th-ease: cubic-bezier(.22, 1, .36, 1);
+  /* the main action: the player's colour, lit from the top like the website's red */
+  --th-lit: radial-gradient(120% 140% at 30% 0%, var(--accent-lt) 0%, var(--accent) 55%, var(--accent-dk) 100%);
+  --th-lit-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 24px -12px rgba(var(--accent-rgb),.7);
+  --sem-red: #e5484d; --sem-green: #30a46c; --sem-amber: #f5a524;
+
+  /* the app's own tokens, re-pointed at the theme */
+  --display: var(--th-font); --body: var(--th-font);
+  --bg: #141414; --ink: #f4f4f5; --ink-2: #b4b4b9; --ink-3: #93939a;
+  --line: rgba(255,255,255,.1); --line-2: rgba(255,255,255,.17);
+  --fill: rgba(255,255,255,.07); --fill-2: rgba(255,255,255,.045);
+  --mat: rgba(28,28,30,.72); --mat-thick: rgba(27,27,28,.94);
+  --surface: #1c1c1d; --hair: rgba(255,255,255,.1); --label: #93939a;
+  --ios-sheet: #141414; --ios-card: #1f1f21; --ios-card-2: #2a2a2c;
+  --glass: rgba(28,28,30,.72);
+}
+
+/* ---------- type: Geist everywhere (the board's own SVG lettering is left alone) ---------- */
+html body, html body :where(button, input, select, textarea) { font-family: var(--th-font) !important; }
+html body :where(*:not(svg):not(svg *)) { font-family: var(--th-font) !important; }
+/* no letter-spacing or text-rendering on <body>: the 2D board's coordinate letters inherit both and would shift */
+html body :is(p, li, small) { text-wrap: pretty; }
+
+/* ---------- page: charcoal, never pure black. The 3D scene keeps its own backdrop. ---------- */
+html, html body.view-2d, html body .loading { background-color: #141414; }
+html body .tr-root .tr-sheet, html body .tr-root .tr-pop, html body .tr-root .tr-panel,
+html body #cgLobby .cgPanel, html body .st-sheet, html body .pl-sheet, html body .pl-head, html body .col-shell, html body #panel { background: #141414 !important; }
+
+/* shared pieces ------------------------------------------------------------------------------------- */
+/* small spaced capitals in Geist Mono */
+html body :is(.pg-mid, .pg-diff-head > span, #cgLobby .cgSection, #cgLobby .cgLabel, #cgLobby .cgNameTop .cgLabel, .col-shell .col-sec, .col-shell h3, .set-sec,
+  .auth-field > span, .auth-footer, .end-kv small, .cap-more) {
+  font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .16em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+/* inside the side-picker card the labels keep their old 13px line box, so the card is exactly as tall as before */
+html body :is(.pg-mid, .pg-diff-head > span) { line-height: 13px !important; }
+/* name-plate tags: same size and line box as before (the 3D board is fitted around the plates, so they must not change height) */
+html body :is(.ptag, .plate-side-label) { font-family: var(--th-mono) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+/* silver titles */
+html body :is(.card h2, .settings-card h2, #cgLobby .cgTop h2, .col-shell h2, .auth-sheet-head h2, .train-top b, #cgLaunch b, .pname) {
+  background: var(--th-silver-text); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; letter-spacing: -.03em !important; font-weight: 600 !important; }
+
+/* ---------- home: the two top cards ---------- */
+html body.pregame .train-top, html body.pregame .auth-account #cgLaunch, html body.pregame .auth-account-toggle {
+  background: var(--th-card) !important; border: 1px solid var(--th-line) !important; border-radius: 20px !important;
+  box-shadow: var(--th-sheen), var(--th-drop) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--th-ink) !important; }
+html body.pregame .train-top small, html body.pregame #cgLaunch small, html body.pregame .auth-account-toggle small { color: var(--th-ink-3) !important; letter-spacing: -.005em; }
+/* in a game they shrink to quiet glass pills: silver words, no colour */
+html body:not(.pregame) .train-top, html body:not(.pregame) .auth-account #cgLaunch, html body:not(.pregame) .auth-account-toggle {
+  background: var(--th-glass) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink) !important;
+  box-shadow: var(--th-sheen), 0 18px 40px -18px rgba(0,0,0,.9) !important; -webkit-backdrop-filter: saturate(170%) blur(22px) !important; backdrop-filter: saturate(170%) blur(22px) !important;
+  font-weight: 500 !important; letter-spacing: -.01em !important; }
+
+/* ---------- home: side picker + difficulty ---------- */
+html body .pg-bottom { background: var(--th-card) !important; border-radius: 24px !important; box-shadow: var(--th-sheen), inset 0 0 0 1px var(--th-line), var(--th-drop) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .pg-guide-pill { background: rgba(255,255,255,.045) !important; box-shadow: var(--th-sheen), inset 0 0 0 1px var(--th-line) !important; }
+html body .pg-arm { color: var(--th-ink) !important; font-weight: 500 !important; letter-spacing: -.01em !important; }
+html body .pg-arm i { color: var(--th-ink-3) !important; }
+html body .pg-diff { background: transparent !important; }
+html body #pgLevelName { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase;
+  line-height: 13px !important; background: rgba(var(--accent-rgb),.16) !important; color: var(--accent-hi) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.3); border-radius: 999px !important; }
+html body .pg-ticks span { font-family: var(--th-mono) !important; font-size: 11px !important; line-height: 13px !important; color: var(--th-ink-3) !important; }
+html body .pg-ticks span.on { color: var(--th-ink) !important; }
+
+/* ---------- in game: name plates, status, toolbar, round buttons ---------- */
+html body #plateTop, html body #plateBottom, html body #plateBottom.plate-floating { background: var(--th-glass) !important; border-radius: 18px !important;
+  -webkit-backdrop-filter: saturate(170%) blur(22px) !important; backdrop-filter: saturate(170%) blur(22px) !important; }
+html body .plate:not(.turn) { box-shadow: var(--th-sheen), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -18px rgba(0,0,0,.9) !important; }
+html body .status { background: var(--th-glass) !important; color: var(--th-ink) !important; font-weight: 500 !important;
+  -webkit-backdrop-filter: saturate(170%) blur(22px) !important; backdrop-filter: saturate(170%) blur(22px) !important; box-shadow: var(--th-sheen), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -18px rgba(0,0,0,.9); }
+html body .status.alert { background: rgba(229,72,77,.9) !important; color: #fff !important; }
+html body.compact:not(.landscape) { --glass: rgba(28,28,30,.72); --glass-edge: inset 0 1px 0 rgba(255,255,255,.07), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -18px rgba(0,0,0,.9); }
+html body .bottom-bar { background: var(--th-glass) !important; }
+html body .bottom-bar .ctl-word { letter-spacing: -.01em; }
+html body .ctl, html body .icon-btn.round { color: var(--th-ink); }
+html body .badge { background: var(--sem-red) !important; font-weight: 600; }
+html body .cap-strip { color: var(--th-ink-2); }
+
+/* ---------- pop-up cards (settings, colours, end of game, confirmations) ---------- */
+html body .overlay { background: rgba(8,8,8,.55) !important; }
+html body .card, html body .settings-card { background: var(--th-sheet) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 26px !important;
+  box-shadow: var(--th-sheen), 0 40px 80px -30px rgba(0,0,0,.9) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .card p { color: var(--th-ink-2) !important; }
+html body .banner, html body .confirm, html body .toast { background: var(--th-sheet) !important; box-shadow: var(--th-sheen), inset 0 0 0 1px rgba(255,255,255,.12), 0 24px 50px -24px rgba(0,0,0,.95) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--th-ink) !important; }
+
+/* buttons: one lit colour pill for the main action, glass pills for the rest */
+html body .btn { min-height: 50px; border-radius: 999px !important; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink) !important;
+  font-weight: 500 !important; letter-spacing: -.01em !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
+html body .btn.gold, html body .btn.primary { background: var(--th-lit) !important; border: 1px solid rgba(255,255,255,.08) !important; color: var(--on-accent, #fff) !important; box-shadow: var(--th-lit-shadow) !important; font-weight: 600 !important; }
+html body .btn:focus-visible { outline: 2px solid rgba(255,255,255,.7) !important; outline-offset: 3px !important; }
+html body .btn.danger, html body .btn.warn { background: rgba(229,72,77,.14) !important; border-color: rgba(229,72,77,.4) !important; color: #ff8a8d !important; }
+
+/* settings list */
+html body .set-list { background: var(--th-card) !important; border: 1px solid var(--th-line) !important; border-radius: 18px !important; box-shadow: var(--th-sheen) !important; }
+html body .set-row + .set-row { border-top-color: var(--th-line) !important; }
+html body .set-label { color: var(--th-ink) !important; font-weight: 450; letter-spacing: -.01em; }
+html body .set-seg { background: rgba(0,0,0,.28) !important; border: 1px solid var(--th-line); border-radius: 999px !important; padding: 2px !important; }
+html body .set-seg button { border-radius: 999px !important; color: var(--th-ink-2) !important; font-weight: 500 !important; }
+html body .set-seg button[aria-checked="true"] { background: var(--th-tile) !important; color: var(--th-ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.14), 0 6px 14px -8px rgba(0,0,0,.9) !important; }
+html body .set-seg .set-glide { background: var(--th-tile) !important; border-radius: 999px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.14) !important; top: 2px !important; bottom: 2px !important; }
+html body .set-pick { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important; color: var(--th-ink) !important; font-weight: 500 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+html body .set-pick:disabled { color: var(--th-ink-3) !important; }
+html body .set-switch { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html body .set-switch[aria-checked="true"] { background: var(--th-lit); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+html body .set-switch::after { background: var(--th-silver); }
+html body .set-row.set-timer-row .set-amount { color: var(--th-ink-2) !important; }
+html body .set-row.set-timer-row .set-amount input { background: rgba(255,255,255,.035) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; border-radius: 12px !important; }
+html body .set-row.set-row-stack .set-note { color: var(--th-ink-3) !important; }
+
+/* ---------- Play online ---------- */
+html body #cgLobby .cgShade { background: rgba(8,8,8,.55) !important; }
+html body #cgLobby .cgPanel { border-top: 1px solid rgba(255,255,255,.12); box-shadow: 0 -30px 60px -30px rgba(0,0,0,.9) !important; }
+html body #cgLobby .cgGrab { background: rgba(255,255,255,.22) !important; }
+html body #cgLobby .cgTop h2 { font-size: 26px !important; }
+html body #cgLobby .cgX, html body .col-shell .col-x, html body .tr-root .tr-x { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
+html body #cgLobby .cgSection, html body #cgLobby .cgNameTop .cgLabel { margin: 24px 4px 8px !important; }
+html body #cgLobby .cgNameTop .cgLabel { margin-top: 0 !important; }
+/* the small actions beside a section title: quiet words, not colour */
+html body #cgLobby .cgSection button, html body #cgLobby .cgSection .cgLink, html body #cgLobby .cgEditFriends { font-family: var(--th-font) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: -.005em !important; text-transform: none !important; color: var(--th-ink-2) !important; }
+/* grouped cards */
+html body #cgLobby :is(.cgSocialList, #cgGames, .cgSettings, .cgMatchesLink, .cgLiveList, .cgCreatedLink, .cgNameTop .cgRow, .cgMyCode, .cgAddForm) {
+  background: var(--th-card) !important; border: 1px solid var(--th-line) !important; border-radius: 18px !important; box-shadow: var(--th-sheen) !important; }
+html body #cgLobby .cgSocialRow + .cgSocialRow::before { background: var(--th-line) !important; }
+html body #cgLobby .cgSocialName, html body #cgLobby .cgGameText b, html body #cgLobby .cgRowText b { color: var(--th-ink) !important; font-weight: 500 !important; letter-spacing: -.015em !important; }
+html body #cgLobby .cgSocialSub, html body #cgLobby .cgGameText span, html body #cgLobby .cgRowText span, html body #cgLobby .cgMuted, html body #cgLobby #cgAccountEmail { color: var(--th-ink-3) !important; }
+html body #cgLobby .cgInput, html body #cgLobby input { color: var(--th-ink) !important; }
+html body #cgLobby input::placeholder { color: var(--th-ink-3) !important; }
+html body #cgLobby .cgAddForm input, html body #cgLobby .cgSettingsBody .cgInput { background: rgba(255,255,255,.035) !important; }
+/* row actions: glass pills */
+html body #cgLobby :is(.cgSocialAction, .cgSave, .cgFriendAdd, .cgButton, .cgWatch) { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important;
+  color: var(--th-ink) !important; font-weight: 500 !important; letter-spacing: -.005em !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
+html body #cgLobby :is(.cgSocialAction, .cgSave, .cgFriendAdd):disabled { color: var(--th-ink-3) !important; }
+html body #cgLobby .cgSmallLink, html body #cgLobby .cgBack, html body #cgLobby > .cgPanel > .cgLink { color: var(--th-ink-2) !important; font-weight: 500 !important; text-decoration: underline; text-decoration-color: rgba(255,255,255,.25); text-underline-offset: 4px; }
+html body #cgLobby .cgMyCode b, html body #cgLobby .cgMyCode strong, html body #cgLobby .cgMyCode code { font-family: var(--th-mono) !important; letter-spacing: .1em !important; color: var(--th-ink) !important; }
+html body #cgLobby .cgBadge { font-family: var(--th-mono) !important; font-size: 9.5px !important; font-weight: 500 !important; letter-spacing: .12em !important; border-radius: 10px !important; }
+html body #cgLobby .cgGameCopy, html body #cgLobby .cgGameCancel, html body #cgLobby .cgIconBtn { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink-2) !important; }
+html body #cgLobby .cgAccountSignOut { background: rgba(229,72,77,.12) !important; border: 1px solid rgba(229,72,77,.35) !important; border-radius: 999px !important; color: #ff8a8d !important; font-weight: 500 !important; }
+
+/* ---------- Boards + piece colour ---------- */
+html body .col-shell h2 { font-size: 28px !important; }
+
+/* ---------- chat ---------- */
+html body #panel { border-color: rgba(255,255,255,.12) !important; }
+
+/* ---------- sign-in ---------- */
+html body .auth-gate { --a-bg: #141414; --a-fg: #f4f4f5; --a-dim: #b4b4b9; --a-faint: #93939a; --a-group: #1f1f21; --a-hair: rgba(255,255,255,.1); background: #141414; }
+html body .auth-art::after { background: linear-gradient(180deg, rgba(20,20,20,.7) 0, rgba(20,20,20,0) 22%, rgba(20,20,20,0) 46%, rgba(20,20,20,.85) 80%, #141414 97%); }
+html body .auth-btn { font-weight: 500; letter-spacing: -.01em; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+html body .auth-btn:not(.primary) { background: rgba(255,255,255,.06); }
+/* the main action: the lit red pill with a round arrow chip, like "Start your company" */
+html body .auth-btn.primary { background: radial-gradient(120% 140% at 30% 0%, #b8261a 0%, #91180D 55%, #7a130a 100%); border: 1px solid rgba(255,255,255,.08); color: #fff; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 24px -12px rgba(145,24,13,.7); }
+html body #authGoSignIn.primary, html body #authSubmit { justify-content: space-between; padding: 0 8px 0 24px; }
+html body #authGoSignIn.primary::after, html body #authSubmit::after { content: ""; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat, linear-gradient(135deg, #ffffff 0%, #cdd1d6 40%, #7a8088 100%);
+  box-shadow: 0 2px 10px rgba(0,0,0,.4), inset 0 -1px 0 rgba(0,0,0,.15); }
+html body #authGoogle.primary { background: linear-gradient(135deg, #ffffff 0%, #e9ebee 45%, #c3c7cd 100%); color: #111113; border-color: rgba(255,255,255,.6); box-shadow: 0 14px 34px -14px rgba(0,0,0,.8); }
+html body .auth-badge { background: var(--th-tile); border: 1px solid rgba(255,255,255,.14); color: var(--th-ink-2); font-family: var(--th-mono) !important; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 0 0 3px #141414; }
+/* fields: a spaced-capitals label above a hairline field */
+html body .auth-fields { background: none; border-radius: 0; overflow: visible; display: grid; gap: 16px; }
+html body .auth-field { flex-direction: column; align-items: stretch; min-height: 0; padding: 0; gap: 8px; }
+html body .auth-field + .auth-field::before { display: none; }
+html body .auth-field > span { width: auto; }
+html body .auth-field input { height: 54px; padding: 0 16px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.12); caret-color: var(--th-ink); transition: border-color .2s, box-shadow .2s; }
+html body .auth-field input:focus { border-color: rgba(255,255,255,.35); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+html body .auth-field:focus-within { background: none; }
+html body #passwordGroup input { padding-right: 52px; }
+html body .auth-eye { top: auto; bottom: 5px; transform: none; }
+html body .auth-field input:-webkit-autofill, html body .auth-field input:-webkit-autofill:hover, html body .auth-field input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #1c1c1d inset; box-shadow: 0 0 0 1000px #1c1c1d inset; }
+html body .auth-back { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+html body .auth-link { color: var(--th-ink-2); }
+html body .auth-message.error { color: #ff8a8d; }
+html body .auth-footer { margin-top: 24px; }
+
+/* ---------- second pass ---------- */
+/* keyboard focus: a silver ring, not the player's colour */
+html body :focus-visible { outline-color: rgba(255,255,255,.7) !important; }
+/* round buttons carry silver icons; colour is kept for the main action and for meaning */
+html body #btnMenu.menu-floating, html body.compact:not(.landscape) .fab, html body .fab { color: var(--th-ink) !important; }
+html body #btnMenu.menu-floating, html body #btnHint.hint-floating, html body.compact:not(.landscape) .fab { background: var(--th-glass) !important; -webkit-backdrop-filter: saturate(170%) blur(22px) !important; backdrop-filter: saturate(170%) blur(22px) !important; }
+html body .pg-range::-webkit-slider-thumb { background: var(--th-silver) !important; box-shadow: 0 2px 10px rgba(0,0,0,.45), inset 0 -1px 0 rgba(0,0,0,.15) !important; }
+html body .pg-range::-moz-range-thumb { background: var(--th-silver) !important; }
+html body #cgLobby .cgSection button, html body #cgLobby .cgSection .cgLink { text-decoration: none !important; }
+html body #cgLobby .cgAddForm button { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important; color: var(--th-ink) !important; font-weight: 500 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
+html body #cgLobby .cgAddForm button:disabled { color: var(--th-ink-3) !important; }
+html body #cgLobby .cgRowIco, html body #cgLobby .cgMatchesLink svg { color: var(--th-ink) !important; }
+html body #cgLobby .cgNameTop .cgRow:focus-within { box-shadow: var(--th-sheen), 0 0 0 3px rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.35) !important; }
+
+/* ---------- third pass: end card, chat, challenges, side pick, clocks ---------- */
+/* sign-in fields keep their height in the stacked layout */
+html body .auth-field input { flex: none; width: 100%; box-sizing: border-box; }
+
+/* end of game */
+html body #endCard .ec-verdict { background: var(--th-silver-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600 !important; letter-spacing: -.035em !important; }
+html body #endCard .ec[data-res="win"] .ec-verdict { background: none; -webkit-text-fill-color: currentColor; color: #4cc38a !important; }
+html body #endCard .ec[data-res="loss"] .ec-verdict { background: none; -webkit-text-fill-color: currentColor; color: #ff8a8d !important; }
+html body #endCard .ec-badge { background: var(--th-tile) !important; border: 1px solid var(--th-line-2); box-shadow: var(--th-sheen); }
+html body #endCard :is(.ec-acc, .ec-plan) { background: rgba(0,0,0,.22) !important; border: 1px solid var(--th-line) !important; border-radius: 18px !important; }
+html body #endCard .end-actions .btn { border-radius: 999px !important; }
+html body #endCard .ec-meta > * { background: rgba(255,255,255,.06) !important; border: 1px solid var(--th-line); color: var(--th-ink-2) !important; font-family: var(--th-mono) !important; font-size: 10.5px !important; letter-spacing: .1em !important; text-transform: uppercase; }
+html body #endCard .end-actions .btn.quiet, html body #endCard .end-actions .btn.link { background: none !important; border-color: transparent !important; box-shadow: none !important; color: var(--th-ink-2) !important; }
+
+/* chat */
+html body .chat-form { border-top: 1px solid var(--th-line) !important; }
+html body .chat-form input { background: rgba(255,255,255,.035) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink) !important; }
+html body .chat-form input:focus { border-color: rgba(255,255,255,.35) !important; box-shadow: 0 0 0 3px rgba(255,255,255,.06) !important; }
+html body .chat-form button[type="submit"], html body #chatSend { background: var(--th-lit) !important; box-shadow: var(--th-lit-shadow) !important; color: var(--on-accent, #fff) !important; }
+html body #chatList .fc-bubble { background: var(--th-tile) !important; border: 1px solid var(--th-line); color: var(--th-ink) !important; box-shadow: var(--th-sheen); }
+html body #chatList .fc-row.own .fc-bubble { background: var(--th-lit) !important; border-color: rgba(255,255,255,.08); color: var(--on-accent, #fff) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+html body #chatList .fc-name, html body #chatList .fc-row.own .fc-name { color: var(--th-ink-3) !important; }
+html body #chatList .fc-time, html body #chatList .fc-day { font-family: var(--th-mono) !important; letter-spacing: .08em; color: var(--th-ink-3) !important; }
+
+/* challenge pop-up */
+html body .cgAlertCard { background: var(--th-sheet) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 26px !important; box-shadow: var(--th-sheen), 0 40px 80px -30px rgba(0,0,0,.9) !important; }
+html body .cgAlertCard h2 { background: var(--th-silver-text); -webkit-background-clip: text; background-clip: text; color: transparent !important; letter-spacing: -.03em; font-weight: 600; }
+html body .cgAlertCard p { color: var(--th-ink-2) !important; }
+html body .cgAlertButtons button { border-radius: 999px !important; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; color: var(--th-ink) !important; font-weight: 500 !important; }
+html body .cgAlertButtons button.primary { background: var(--th-lit) !important; border-color: rgba(255,255,255,.08) !important; color: var(--on-accent, #fff) !important; box-shadow: var(--th-lit-shadow) !important; font-weight: 600 !important; }
+html body .cgAlertClock { font-family: var(--th-mono) !important; letter-spacing: .06em; }
+
+/* side pick (before an online game's first move), spectator bar, clocks, mic */
+html body #sidePick { background: var(--th-card) !important; border-radius: 22px !important; box-shadow: var(--th-sheen), inset 0 0 0 1px var(--th-line) !important;   /* no drop shadow: it sits over the board's letters */ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .watch-bar { background: var(--th-glass) !important; box-shadow: var(--th-sheen), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -18px rgba(0,0,0,.9) !important; }
+html body .watch-bar button { background: rgba(255,255,255,.08) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; font-weight: 500 !important; }
+html body #chessClockHud .chess-clock-time { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* ---------- fourth pass: small details ---------- */
+html body #cgLobby .cgAddForm input { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html body #cgLobby .cgMyCode small { font-family: var(--th-mono) !important; font-size: 9.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--th-ink-3) !important; }
+html body #cgLobby .cgTop { margin-bottom: 16px; }
+/* a quiet text link inside cards (Review ›, etc.) */
+html body #endCard .ec-acc a, html body #endCard .ec-acc button, html body #endCard .ec-plan button { color: var(--th-ink-2) !important; }
+/* the two home cards carry their icon in a small graphite tile */
+html body.pregame .train-top svg, html body.pregame #cgLaunch svg { color: var(--accent-hi); }

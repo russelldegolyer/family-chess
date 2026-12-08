@@ -16,6 +16,7 @@ Repo: russelldegolyer/family-chess (main deploys to Vercel automatically on push
 - `chess-online.js` — Play online sheet, profiles/colours sync, match load/sync, invites, My matches.
 - `chess-social.js` / `chess-social.css` — players + presence, 60 s challenges, push subscribe.
 - `chess-sheet-swipe.js` — swipe down to close bottom sheets.
+- `chess-theme.css` + `fonts/` — All Season visual theme, loaded last (D-55).
 - `chess-chat.js` — match + spectator chat. `chess-clock.js` — clocks, pause, pawn-for-time.
 - `chess-review-analysis.js` — post-game move grading. `auth-gate.js` / `auth.css` — sign-in.
 - `supabase/functions/*` — move commit, clock action, challenge push. `database/*.sql` — change scripts.
@@ -41,6 +42,7 @@ contradiction can't be resolved.
 - Bump the `?v=` query on a script/style tag in `index.html` when its file changes (cache busting;
   `chess-training.js` loads on demand, so its `?v=` lives in `TRAINING_SRC`).
 - vercel.json sends a Content-Security-Policy: any new outside host (script, fetch, websocket) must be added there or it is blocked (D-54).
+- Never change the board's look; themed controls keep their exact heights (inset rings, not borders) so the 3D board fit stays the same (D-55).
 - Every `<script type="module">` stays below the import map; one above it breaks Firefox, Safari < 18.4 and Chrome < 133.
 
 ## Workflow (token-efficient)

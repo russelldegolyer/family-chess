@@ -103,13 +103,20 @@ test('RLS permits authenticated spectators to read live games and moves, not to 
  assert.doesNotMatch(sql,/for (update|insert|delete)/i);
 });
 
-test('the dark skin loads last and only darkens surfaces (iOS buttons and system font stay)',()=>{
+test('the dark skin loads before the theme and only darkens surfaces',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const skin=readFileSync(new URL('../chess-skin.css',import.meta.url),'utf8');
- assert.match(html,/<link rel="stylesheet" href="\.\/chess-skin\.css\?v=\d+">\n<\/head>/);
+ assert.match(html,/<link rel="stylesheet" href="\.\/chess-skin\.css\?v=\d+">\n<link rel="stylesheet" href="\.\/chess-theme\.css\?v=\d+">\n<\/head>/);
  assert.doesNotMatch(skin,/font-family|@font-face/);
  assert.match(skin,/html body #status:empty, html body\.reviewing #status \{ display: none !important; \}/);
  assert.match(skin,/\.set-row\.set-row-stack \{ flex-direction: column/);
+});
+
+test('theme (D-55) loads last, self-hosts Geist and never shifts the board (no borders on fitted controls, nothing inherited from body)',()=>{
+ const theme=readFileSync(new URL('../chess-theme.css',import.meta.url),'utf8');
+ assert.match(theme,/@font-face[\s\S]*url\(["']?fonts\/geist\.woff2/);
+ assert.doesNotMatch(theme,/html body\s*\{[^}]*(letter-spacing|text-rendering)/);
+ assert.doesNotMatch(theme,/fonts\.googleapis|url\(["']?https?:/);
 });
 
 test('pop-up rules only react to an OPEN pop-up (hidden overlays always exist in the page)',()=>{
