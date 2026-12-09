@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-08 | 3 |
+| 2026-12-08 | 5 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
@@ -26,7 +26,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-12-08 — All Season look, part 2 (deployed 8:04 PM)
 
 ### Improved
 - Visual upgrade, part 2: the All Season look now covers the rest of the app. Training (home, 21-day course, chapters, lessons, drills, speed rounds, Review, Endgame Academy and Challenges, saved games, the position editor, About, Your style), Matches, the stats pages, the "Your game, read" sheet, and the accuracy and plan blocks on the end-of-game card.
