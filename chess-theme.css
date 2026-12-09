@@ -11,6 +11,7 @@
    outlines are inset shadow rings (never borders) and line boxes are unchanged. tools check: scratch geo.mjs.
    This file loads last on purpose (after chess-skin.css) so it wins over the older layers.
    Phase 1 = foundation everywhere + sign-in, home, in-game controls, Play online, Settings, colours, Boards, chat.
+   Phase 2 (further down) = Training, Matches, stats, the plan sheet, end-card blocks and the desktop column.
    ====================================================================================================== */
 @font-face { font-family: "Geist"; src: url(fonts/geist.woff2) format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 100.4%; ascent-override: 100.6%; descent-override: 29.9%; line-gap-override: 0%; }
@@ -265,3 +266,141 @@ html body #cgLobby .cgTop { margin-bottom: 16px; }
 html body #endCard .ec-acc a, html body #endCard .ec-acc button, html body #endCard .ec-plan button { color: var(--th-ink-2) !important; }
 /* the two home cards carry their icon in a small graphite tile */
 html body.pregame .train-top svg, html body.pregame #cgLaunch svg { color: var(--accent-hi); }
+
+/* ======================================================================================================
+   Phase 2 (2026-12-08): Training (hub, course, chapters, drills, speed rounds, Review, saved games, editor,
+   About, Your style), Matches + stats pages and the plan sheet. Same recipe as phase 1.
+   Full pages (.tr-sheet, .st-sheet, .pl-sheet) can change freely; the drill bar and panel (.tr-top, .tr-panel)
+   sit around the board, so there only colours, radii and shadows change, never sizes.
+   ====================================================================================================== */
+/* page titles in silver */
+html body :is(.tr-root .tr-head h2, .tr-root .tr-pop h3, .st-title h2, .pl-title h2) {
+  background: var(--th-silver-text); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent;
+  letter-spacing: -.03em !important; font-weight: 600 !important; text-wrap: balance; }
+/* big numbers in silver */
+html body :is(.tr-hero-num, .tr-mini b, .tr-record-big b, .st-rec-big b, .tr-ab-big, .tr-record-nums b, .st-rec-nums b, .tr-sp-clock b) {
+  background: var(--th-silver-text); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; font-weight: 600 !important; }
+/* small spaced capitals */
+html body :is(.tr-root .tr-section, .tr-hero-label, .tr-mini span, .tr-root .tr-label, .tr-sg-label, .st-label, .tr-course-sec, .tr-idea-sec, .pl-label, .pl-dl dt, .tr-ring-label small, .tr-spark-head span, .tr-axis-ends) {
+  font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+html body .tr-mini span { font-size: 9px !important; letter-spacing: .1em !important; }
+html body .tr-root .tr-section { margin-top: 24px; margin-bottom: 8px; }
+/* body copy tones */
+html body .tr-root .tr-sheet :is(p, .tr-muted, .tr-note, .tr-course-sub, .tr-path-sub), html body .st-muted, html body .st-title span { color: var(--th-ink-2); }
+
+/* back link: a quiet glass pill */
+html body .tr-root .tr-sheet .tr-head .tr-back, html body .st-back {
+  flex: 0 0 auto !important; align-self: flex-start; min-height: 32px; margin: 0 auto 8px 0 !important; padding: 0 12px 0 8px !important; border-radius: 999px !important;
+  background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; color: var(--th-ink-2) !important; font-size: 13.5px !important; font-weight: 500 !important; }
+html body .tr-root .tr-sheet .tr-head:has(.tr-back) h2 { flex-basis: 100% !important; }
+html body .tr-root .tr-top .tr-back { color: var(--th-ink-2) !important; }
+
+/* cards: graphite, lit from the top-left, hairline ring, top sheen */
+html body .tr-root :is(.tr-hero, .tr-mini, .tr-cards, .tr-course-card, .tr-course-hero, .tr-list, .tr-record, .tr-empty, .tr-style-card, .tr-about, .tr-create, .tr-saved, .tr-saved-empty, .tr-chap-goal,
+  .tr-focus, .tr-speed, .tr-phase-tile, .tr-path-list, .tr-rv-list, .tr-sg-info, .tr-dis-panel),
+html body .st-card, html body :is(.pl-phase, .pl-more) {
+  background: var(--th-card) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; }
+html body .tr-root :is(.tr-hero, .tr-cards, .tr-course-card, .tr-course-hero, .tr-list, .tr-record, .tr-style-card, .tr-about, .tr-create, .tr-saved), html body .st-card { border-radius: 20px !important; }
+html body .tr-root .tr-empty, html body .tr-root .tr-saved-empty { color: var(--th-ink-3) !important; }
+/* rows inside a grouped card */
+html body .tr-root :is(.tr-card, .tr-item, .tr-record-row) { color: var(--th-ink) !important; }
+html body .tr-root .tr-card-text > span, html body .tr-root .tr-item small { color: var(--th-ink-3) !important; }
+html body .tr-root .tr-list .tr-group { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+html body .tr-root :is(.tr-card + .tr-card, .tr-item + .tr-item) { box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important; }
+html body .tr-root .tr-card-ico { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), var(--th-sheen) !important; border-radius: 11px !important; color: var(--accent-hi) !important; }
+html body .tr-root .tr-card-badge, html body .tr-root :is(.tr-tag, .tr-pill, .tr-rev, .tr-match-badge), html body .pl-verdict {
+  font-family: var(--th-mono) !important; font-size: 10.5px !important; letter-spacing: .08em !important; font-weight: 500 !important; }
+html body .tr-root .tr-card-badge, html body .tr-root :is(.tr-tag:not(.hot), .tr-pill) { background: rgba(255,255,255,.07) !important; color: var(--th-ink-2) !important; }
+
+/* buttons: one lit pill for the main action, glass pills for the rest */
+html body .tr-root .tr-btn.primary, html body .tr-root .tr-hero-play, html body .pl-btn.primary, html body .tr-root .tr-ed-save, html body .tr-root .tr-sg-primary {
+  border-radius: 999px !important; background: var(--th-lit) !important; color: var(--on-accent, #fff) !important; box-shadow: var(--th-lit-shadow), inset 0 0 0 1px rgba(255,255,255,.08) !important; font-weight: 600 !important; }
+html body .tr-root .tr-btn.primary:disabled, html body .tr-root .tr-btn.primary[disabled] { background: rgba(255,255,255,.06) !important; color: var(--th-ink-3) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; opacity: 1 !important; }
+html body .tr-root :is(.tr-btn.quiet, .tr-link, .tr-ed-tool, .tr-sg-go, .tr-saved-go), html body .pl-btn:not(.primary), html body .st-alllv {
+  border-radius: 999px !important; background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; color: var(--th-ink) !important; }
+html body .tr-root .tr-link { font-size: 15px !important; font-weight: 500 !important; color: var(--th-ink-2) !important; }
+html body .tr-root .tr-btn.hint { border-radius: 999px !important; background: rgba(var(--accent-rgb),.14) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.4) !important; }
+html body .tr-root .tr-choice { border-radius: 999px !important; }
+html body .tr-root .tr-choice.safe { background: rgba(48,164,108,.16) !important; box-shadow: inset 0 0 0 1px rgba(48,164,108,.45) !important; color: #5fd39a !important; }
+html body .tr-root .tr-choice.unsafe { background: rgba(229,72,77,.14) !important; box-shadow: inset 0 0 0 1px rgba(229,72,77,.42) !important; color: #ff8a8d !important; }
+html body .tr-root .tr-ed-tool.on { box-shadow: inset 0 0 0 2px var(--accent) !important; }
+
+/* segmented switches */
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg):not(.tr-lv) { border-radius: 999px !important; }
+html body .tr-root .tr-sheet > .tr-seg, html body .tr-root .tr-match-seg { background: rgba(0,0,0,.28) !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; padding: 3px !important; }
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button) { border-radius: 999px !important; color: var(--th-ink-2) !important; font-weight: 500 !important; }
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button).on {
+  background: var(--th-tile) !important; color: var(--th-ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.14), 0 6px 14px -8px rgba(0,0,0,.9) !important; }
+html body .tr-root .tr-pop .tr-lv .tr-btn { border-radius: 16px !important; }
+
+/* course: steps, days */
+html body .tr-root .tr-course-row { border-radius: 18px !important; background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; }
+html body .tr-root .tr-course-row.next { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.55), var(--th-sheen) !important;
+  background: radial-gradient(70% 120% at 0% 0%, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),0) 70%), var(--th-card) !important; }
+html body .tr-root .tr-course-row.locked { opacity: .62; }
+html body .tr-root :is(.tr-step-num, .tr-chap-num, .tr-th-num) { border-radius: 50% !important; }
+html body .tr-root .tr-step-num:not(.lock) { background: var(--th-lit) !important; box-shadow: var(--th-lit-shadow) !important; color: var(--on-accent, #fff) !important; }
+html body .tr-root .tr-step-num.lock { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html body .tr-root .tr-course-day { border-radius: 16px !important; background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; }
+html body .tr-root .tr-course-day.on { box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), var(--th-sheen) !important; }
+html body .tr-root .tr-cc-day { border-radius: 14px !important; background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html body .tr-root :is(.tr-path-bar, .tr-record-bar, .tr-sp-track), html body .st-qtrack { background: rgba(255,255,255,.08) !important; }
+
+/* drills: top bar and panel around the board (sizes untouched) */
+html body .tr-root .tr-panel { background: var(--th-sheet) !important; border-color: var(--th-line) !important; }
+html body .tr-root .tr-top .tr-title { color: var(--th-ink) !important; }
+html body .tr-root .tr-chip { font-family: var(--th-mono) !important; letter-spacing: .06em !important; }
+html body .tr-root .tr-chip.dim { background: rgba(255,255,255,.07) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; color: var(--th-ink-2) !important; }
+html body .tr-root .tr-chip.tr-view { background: rgba(255,255,255,.07) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; color: var(--th-ink) !important; }
+html body .tr-root .tr-turn { border-radius: 50% !important; background: rgba(var(--accent-rgb),.16) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.35) !important; }
+html body .tr-root .tr-th-step { border-radius: 999px !important; background: rgba(255,255,255,.04) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; color: var(--th-ink-3) !important; }
+html body .tr-root .tr-th-step.on { background: rgba(var(--accent-rgb),.14) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.45) !important; color: var(--th-ink) !important; }
+html body .tr-root .tr-sp-live { background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; }
+html body .tr-root .tr-say:not(.good):not(.bad):not(.warn) { color: var(--th-ink-2) !important; }
+html body .tr-root .tr-say.good, html body .tr-root .tr-result.good { color: #5fd39a !important; }
+html body .tr-root .tr-say.bad, html body .tr-root .tr-result.bad { color: #ff8a8d !important; }
+html body .tr-root .tr-pop { background: var(--th-sheet) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 -30px 60px -30px rgba(0,0,0,.9) !important; }
+
+/* stats pages */
+html body .st-level { border-radius: 12px !important; }
+html body .st-level.on { background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16) !important; }
+html body .st-lvnum { border-radius: 50% !important; background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; font-family: var(--th-mono) !important; font-size: 11.5px !important; }
+html body .st-alllv { color: var(--th-ink-2) !important; }
+html body :is(.st-row, .st-end, .st-side) { color: var(--th-ink-2) !important; }
+
+/* plan sheet ("Your game, read") */
+html body .pl-sheet { background: var(--th-sheet) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 -30px 60px -30px rgba(0,0,0,.9) !important; }
+html body .pl-head { background: none !important; }
+html body .pl-x { background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; color: var(--th-ink) !important; }
+html body .pl-tip { border-radius: 20px !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.45), var(--th-sheen) !important;
+  background: radial-gradient(70% 120% at 0% 0%, rgba(var(--accent-rgb),.22), rgba(var(--accent-rgb),0) 70%), var(--th-card) !important; }
+html body .pl-phase { border-radius: 20px !important; border-left: 0 !important; position: relative; overflow: hidden; }
+html body .pl-phase::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--th-ink-3); }
+html body .pl-phase.good::before { background: var(--sem-green); } html body .pl-phase.bad::before { background: var(--sem-red); }
+html body .good .pl-verdict { background: rgba(48,164,108,.16) !important; color: #5fd39a !important; } html body .bad .pl-verdict { background: rgba(229,72,77,.15) !important; color: #ff8a8d !important; }
+html body .pl-more { border-radius: 20px !important; }
+html body .pl-link { color: var(--th-ink) !important; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
+html body :is(.pl-tip p, .pl-dl dd, .pl-more li) { color: var(--th-ink-2) !important; }
+/* Your style: the one white button becomes silver; list heading as a label */
+html body .tr-root .tr-style-page .tr-focus .tr-btn, html body .tr-root .tr-style-page .tr-focus .tr-btn * { color: #111114 !important; -webkit-text-fill-color: #111114; }
+html body .tr-root .tr-style-page .tr-focus .tr-btn { background: var(--th-silver) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 24px -14px rgba(0,0,0,.9) !important; border-radius: 999px !important; }
+html body .tr-root .tr-match-head > span:first-child { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+html body .tr-root .tr-ed-tool:has(.tr-ed-pc) { border-radius: 12px !important; background: rgba(255,255,255,.11) !important; }
+/* end-of-game card: accuracy and plan blocks */
+html body #endCard .ec-acc { background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; border-radius: 20px !important; }
+html body #endCard .ec-acc-head, html body #endCard .ec-plan-btn > span, html body #endCard .ec-acc-tip > span { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
+html body #endCard .ec-acc-cell { border-radius: 14px !important; background: rgba(255,255,255,.04) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+html body #endCard .ec-acc-cell.me { background: rgba(var(--accent-rgb),.12) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.45) !important; }
+html body #endCard .ec-acc-cell span { color: var(--th-ink-3) !important; }
+html body #endCard :is(.ec-plan-btn, .ec-acc-tip) { border-radius: 18px !important; background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; color: var(--th-ink) !important; }
+html body #endCard :is(.ec-plan-btn, .ec-acc-tip) em { color: var(--th-ink-2) !important; font-weight: 500 !important; font-size: 13px !important; }
+html body #endCard .ec-plan-btn small { color: var(--th-ink-3) !important; }
+/* review stepper under the board: same sizes, round shapes */
+html body .review-dock .review-stepper :is(.icon-btn, .review-play-button, .review-exit-button) { border-radius: 999px !important; }
+/* desktop pass: every block sits in the same centered column */
+html body .tr-root .tr-sheet > * { margin-left: auto !important; margin-right: auto !important; }
+html body .tr-root .tr-sheet .tr-head .tr-back { margin-left: 0 !important; }
+html body .st-scroll > * { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; flex: none; }
+@media (min-width: 900px) {
+  html body .tr-root .tr-sheet, html body .st-scroll { padding-top: 40px !important; }
+}

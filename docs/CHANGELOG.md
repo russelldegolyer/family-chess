@@ -26,6 +26,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+### Improved
+- Visual upgrade, part 2: the All Season look now covers the rest of the app. Training (home, 21-day course, chapters, lessons, drills, speed rounds, Review, Endgame Academy and Challenges, saved games, the position editor, About, Your style), Matches, the stats pages, the "Your game, read" sheet, and the accuracy and plan blocks on the end-of-game card.
+- On a computer, the course and stats pages now sit in one centered column (the course card used to hang to the left, and stats stretched across the whole screen).
+- The board is unchanged, and the drill screens keep the board exactly where it was.
+
 ## 2026-12-08 — All Season look, part 1 (deployed 5:00 PM)
 
 ### Improved
