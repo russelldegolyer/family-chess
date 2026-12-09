@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-08 | 6 |
+| 2026-12-08 | 7 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
@@ -25,6 +25,14 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 | 2026-11-08 | 8 |
 
 ---
+
+## 2026-12-08 — Buttons, tabs and spacing pass (deployed 8:42 PM)
+
+### Improved
+- Tabs no longer show doubled outlines. The Matches filter and the Settings switches are one dark track with the chosen tab lit inside it; every other set of tabs (Endgame Challenges, Your style, the editor) is a row of separate pills.
+- Play online: the friend code and "Friend's code" boxes are two clean cards; the extra outline behind them is gone.
+- Training, Matches and stats pages now use one spacing scale (4, 8, 16, 24, 32): 8 between cards, 16 after a title, 24 before a new section, 16 inside every card.
+- Position editor: the piece palette is readable again (black pieces sit on light tiles) and its buttons match the rest.
 
 ## 2026-12-08 — Game-over banner fix (deployed 8:23 PM)
 

@@ -161,9 +161,9 @@ html body #cgLobby .cgInput, html body #cgLobby input { color: var(--th-ink) !im
 html body #cgLobby input::placeholder { color: var(--th-ink-3) !important; }
 html body #cgLobby .cgAddForm input, html body #cgLobby .cgSettingsBody .cgInput { background: rgba(255,255,255,.035) !important; }
 /* row actions: glass pills */
-html body #cgLobby :is(.cgSocialAction, .cgSave, .cgFriendAdd, .cgButton, .cgWatch) { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important;
+html body #cgLobby :is(.cgSocialAction, .cgSave, .cgButton, .cgWatch) { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important;
   color: var(--th-ink) !important; font-weight: 500 !important; letter-spacing: -.005em !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
-html body #cgLobby :is(.cgSocialAction, .cgSave, .cgFriendAdd):disabled { color: var(--th-ink-3) !important; }
+html body #cgLobby :is(.cgSocialAction, .cgSave):disabled { color: var(--th-ink-3) !important; }
 html body #cgLobby .cgSmallLink, html body #cgLobby .cgBack, html body #cgLobby > .cgPanel > .cgLink { color: var(--th-ink-2) !important; font-weight: 500 !important; text-decoration: underline; text-decoration-color: rgba(255,255,255,.25); text-underline-offset: 4px; }
 html body #cgLobby .cgMyCode b, html body #cgLobby .cgMyCode strong, html body #cgLobby .cgMyCode code { font-family: var(--th-mono) !important; letter-spacing: .1em !important; color: var(--th-ink) !important; }
 html body #cgLobby .cgBadge { font-family: var(--th-mono) !important; font-size: 9.5px !important; font-weight: 500 !important; letter-spacing: .12em !important; border-radius: 10px !important; }
@@ -316,7 +316,7 @@ html body .tr-root .tr-card-badge, html body .tr-root :is(.tr-tag:not(.hot), .tr
 html body .tr-root .tr-btn.primary, html body .tr-root .tr-hero-play, html body .pl-btn.primary, html body .tr-root .tr-ed-save, html body .tr-root .tr-sg-primary {
   border-radius: 999px !important; background: var(--th-lit) !important; color: var(--on-accent, #fff) !important; box-shadow: var(--th-lit-shadow), inset 0 0 0 1px rgba(255,255,255,.08) !important; font-weight: 600 !important; }
 html body .tr-root .tr-btn.primary:disabled, html body .tr-root .tr-btn.primary[disabled] { background: rgba(255,255,255,.06) !important; color: var(--th-ink-3) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; opacity: 1 !important; }
-html body .tr-root :is(.tr-btn.quiet, .tr-link, .tr-ed-tool, .tr-sg-go, .tr-saved-go), html body .pl-btn:not(.primary), html body .st-alllv {
+html body .tr-root :is(.tr-btn.quiet, .tr-link, .tr-ed-row.tools .tr-ed-tool, .tr-ed-load, .tr-sg-go, .tr-saved-go), html body .pl-btn:not(.primary), html body .st-alllv {
   border-radius: 999px !important; background: rgba(255,255,255,.06) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; color: var(--th-ink) !important; }
 html body .tr-root .tr-link { font-size: 15px !important; font-weight: 500 !important; color: var(--th-ink-2) !important; }
 html body .tr-root .tr-btn.hint { border-radius: 999px !important; background: rgba(var(--accent-rgb),.14) !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.4) !important; }
@@ -326,10 +326,10 @@ html body .tr-root .tr-choice.unsafe { background: rgba(229,72,77,.14) !importan
 html body .tr-root .tr-ed-tool.on { box-shadow: inset 0 0 0 2px var(--accent) !important; }
 
 /* segmented switches */
-html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg):not(.tr-lv) { border-radius: 999px !important; }
-html body .tr-root .tr-sheet > .tr-seg, html body .tr-root .tr-match-seg { background: rgba(0,0,0,.28) !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; padding: 3px !important; }
-html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button) { border-radius: 999px !important; color: var(--th-ink-2) !important; font-weight: 500 !important; }
-html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-ab-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button).on {
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg):not(.tr-lv) { border-radius: 999px !important; }
+html body .tr-root .tr-match-seg { background: rgba(0,0,0,.28) !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; padding: 3px !important; }
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button) { border-radius: 999px !important; color: var(--th-ink-2) !important; font-weight: 500 !important; }
+html body .tr-root :is(.tr-seg, .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button).on {
   background: var(--th-tile) !important; color: var(--th-ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.14), 0 6px 14px -8px rgba(0,0,0,.9) !important; }
 html body .tr-root .tr-pop .tr-lv .tr-btn { border-radius: 16px !important; }
 
@@ -385,7 +385,7 @@ html body :is(.pl-tip p, .pl-dl dd, .pl-more li) { color: var(--th-ink-2) !impor
 html body .tr-root .tr-style-page .tr-focus .tr-btn, html body .tr-root .tr-style-page .tr-focus .tr-btn * { color: #111114 !important; -webkit-text-fill-color: #111114; }
 html body .tr-root .tr-style-page .tr-focus .tr-btn { background: var(--th-silver) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 24px -14px rgba(0,0,0,.9) !important; border-radius: 999px !important; }
 html body .tr-root .tr-match-head > span:first-child { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
-html body .tr-root .tr-ed-tool:has(.tr-ed-pc) { border-radius: 12px !important; background: rgba(255,255,255,.11) !important; }
+html body .tr-root .tr-ed-tool:has(.tr-ed-pc) { border-radius: 12px !important; }
 /* end-of-game card: accuracy and plan blocks */
 html body #endCard .ec-acc { background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; border-radius: 20px !important; }
 html body #endCard .ec-acc-head, html body #endCard .ec-plan-btn > span, html body #endCard .ec-acc-tip > span { font-family: var(--th-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--th-ink-3) !important; }
@@ -404,3 +404,59 @@ html body .st-scroll > * { width: 100%; max-width: 560px; margin-left: auto; mar
 @media (min-width: 900px) {
   html body .tr-root .tr-sheet, html body .st-scroll { padding-top: 40px !important; }
 }
+
+/* ======================================================================================================
+   Buttons, tabs and spacing pass (2026-12-08). One spacing scale: 4 · 8 · 16 · 24 · 32.
+   8 between cards in a group, 16 after a title or intro line, 24 before a new section, 16 inside every card,
+   16 page margin. Two kinds of tabs, never mixed:
+   - a track (Matches filter, Settings switches): dark pill, 4px inside, the chosen tab is a lit pill drawn with
+     inset lines only, so it never doubles up with the track's own outline;
+   - chips (everything else): separate glass pills 8 apart, the chosen one brighter. No track behind chips.
+   ====================================================================================================== */
+/* --- tracks --- */
+html body .set-seg, html body .tr-root .tr-match-seg { padding: 4px !important; gap: 4px !important; border: 0 !important; background: rgba(0,0,0,.32) !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; border-radius: 999px !important; }
+html body .set-seg button[aria-checked="true"], html body .set-seg .set-glide, html body .tr-root .tr-match-seg .tr-btn.on {
+  background: var(--th-tile) !important; color: var(--th-ink) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+html body .set-seg .set-glide { top: 4px !important; bottom: 4px !important; }
+html body .set-seg:has(.set-glide) button[aria-checked="true"] { background: none !important; box-shadow: none !important; }
+html body .tr-root .tr-match-seg .tr-btn { min-height: 36px !important; }
+/* --- chips --- */
+html body .tr-root :is(.tr-seg:not(.tr-match-seg), .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) { gap: 8px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+html body .tr-root .tr-path-seg { padding: 2px var(--gl, 16px) 4px !important; }
+html body .tr-root :is(.tr-seg:not(.tr-match-seg), .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button):not(.on) { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html body .tr-root :is(.tr-seg:not(.tr-match-seg), .tr-sg-seg, .tr-style-seg, .tr-path-seg, .tr-dis-seg) :is(.tr-btn, button).on { box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+html body .tr-root .tr-pop .tr-lv .tr-btn { border-radius: 16px !important; }
+/* --- Play online: friend code row (two cards side by side, no shell around them) --- */
+html body #cgLobby .cgFriendAdd { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; gap: 8px !important; margin-top: 8px !important; padding: 0 !important; }
+html body #cgLobby .cgMyCode { padding: 8px 16px !important; }
+html body #cgLobby .cgAddForm { padding: 8px 8px 8px 16px !important; gap: 8px !important; }
+html body #cgLobby .cgAddForm input { padding: 0 !important; }
+html body #cgLobby .cgAddForm button { padding: 0 16px !important; }
+/* --- Training pages: one vertical rhythm --- */
+html body .tr-root .tr-sheet { padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
+html body .tr-root .tr-sheet > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+html body .tr-root .tr-sheet > * + * { margin-top: 8px !important; }
+html body .tr-root .tr-sheet > :is(.tr-head, .tr-note, .tr-seg, .tr-ab-hero) + * { margin-top: 16px !important; }
+html body .tr-root .tr-sheet > .tr-seg + .tr-note { margin-top: 8px !important; }
+html body .tr-root .tr-sheet > :is(.tr-actions, .tr-ed-actions) { margin-top: 16px !important; }
+html body .tr-root .tr-sheet > :is(.tr-section, .tr-link, .tr-course-session + .tr-course-session) { margin-top: 24px !important; }
+html body .tr-root .tr-sheet > .tr-ed-board + * { margin-top: 16px !important; }
+html body .tr-root :is(.tr-steps, .tr-path-list, .tr-course-session) { gap: 8px !important; margin-top: 0; }
+/* 16 inside every card */
+html body .tr-root :is(.tr-hero, .tr-course-card, .tr-course-hero, .tr-chap-goal, .tr-empty, .tr-create, .tr-focus, .tr-style-card) { padding: 16px !important; }
+html body .tr-root :is(.tr-step, .tr-chap, .tr-card, .tr-item, .tr-record-row) { padding-left: 16px !important; padding-right: 16px !important; }
+html body .tr-root .tr-chap-goal { border-radius: 20px !important; }
+html body .tr-root .tr-empty { border-radius: 20px !important; }
+html body .tr-root .tr-mini span { letter-spacing: .06em !important; }
+/* chapter step tags */
+html body .tr-root .tr-step .tr-card-text small { font-family: var(--th-mono) !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase !important; }
+/* editor */
+html body .tr-root .tr-ed-pal { padding: 8px !important; gap: 8px !important; border-radius: 20px !important; background: var(--th-card) !important; box-shadow: inset 0 0 0 1px var(--th-line), var(--th-sheen) !important; }
+html body .tr-root .tr-ed-row { gap: 8px !important; }
+html body .tr-root .tr-ed-actions { gap: 8px !important; }
+/* stats pages */
+html body .st-scroll { gap: 8px !important; }
+html body .st-head { padding-bottom: 8px !important; gap: 8px !important; }
+html body .st-back { margin-bottom: 0 !important; }
+html body .tr-root .tr-ed-row.tools .tr-ed-tool.on { box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), inset 0 1px 0 rgba(255,255,255,.12) !important; background: var(--th-tile) !important; }
+html body .tr-root .tr-ed-tool:has(.tr-ed-pc).on { box-shadow: inset 0 0 0 2px var(--accent) !important; }
