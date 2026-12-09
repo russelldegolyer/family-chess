@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-08 | 5 |
+| 2026-12-08 | 6 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
 | 2026-11-28 | 46 |
@@ -25,6 +25,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 | 2026-11-08 | 8 |
 
 ---
+
+## 2026-12-08 — Game-over banner fix (deployed 8:23 PM)
+
+### Fixed
+- On phones, the "Check" / "Checkmate — White wins" notice no longer sits on top of the captured-pieces strip under the top name plate. It now slides to the right of the strip; on very narrow phones the strip steps aside instead.
 
 ## 2026-12-08 — All Season look, part 2 (deployed 8:04 PM)
 

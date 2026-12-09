@@ -3969,6 +3969,7 @@ function updateStatus() {
   if(s.textContent!==copy)s.textContent=copy;
   s.classList.toggle('notice',notice);
   s.classList.toggle('alert',alert||penalty);
+  placeStatusNotice();
   $('btnUndo').disabled=$('btnChatUndo').disabled=!canUndo();
   updateHint();
 }
@@ -4111,6 +4112,19 @@ function updateCapStrips() {
     if (rr && rr.height && !chat) bot.dataset.covered = '1'; else delete bot.dataset.covered;
   }
   top.hidden = !tHas; bot.hidden = !bHas || !bar || !!bot.dataset.covered;
+  placeStatusNotice();
+}
+/* phones: a notice ("Check", "Checkmate — White wins") is centered just under the top plate, where the captured-pieces
+   strip also sits. When the two would overlap, the notice slides to the right of the strip, level with it; with no room the strip steps aside. */
+function placeStatusNotice() {
+  const st = $('status'), top = $('capTop'); if (!st) return;
+  st.style.marginLeft = st.style.marginRight = st.style.marginTop = '';
+  if (!top || top.hidden || !st.classList.contains('notice') || !st.getClientRects().length) return;
+  const sr = st.getBoundingClientRect(), tr = top.getBoundingClientRect();
+  if (!tr.width || sr.left >= tr.right + 6 || sr.right <= tr.left - 6 || sr.top >= tr.bottom || sr.bottom <= tr.top) return;
+  const left0 = sr.left - (parseFloat(getComputedStyle(st).marginLeft) || 0);   /* where margin 0 would put it */
+  if (tr.right + 8 + sr.width <= window.innerWidth - 8) { st.style.marginLeft = Math.round(tr.right + 8 - left0) + 'px'; st.style.marginRight = '0'; st.style.marginTop = Math.round(tr.top - sr.top) + 'px'; }
+  else top.hidden = true;   /* very narrow phones: the notice matters more than the strip */
 }
 { let capRaf = 0; const later = () => { if (!capRaf) capRaf = requestAnimationFrame(() => { capRaf = 0; if (G.pos) updateCapStrips(); }); };
   new MutationObserver(() => { later(); setTimeout(later, 220); setTimeout(later, 520); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });

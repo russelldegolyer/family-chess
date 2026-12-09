@@ -35,6 +35,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | Piece colours | `index.html` `myColor`, `setMyColor`, `sideColors` (`BLACK_PIECES`), `openQuickColors`; sync in `chess-online.js` (`piece_color`) | one colour per account, paints White only |
 | Toolbar / chat header / ⋯ menu | `index.html` `.controls`, `.chat-tools`, `openMenu`; phones: `placeGear` floats `#btnMenu` as a gear above `#chatFab` | |
 | Settings dialog | `index.html` `openSettings` | one compact list: segmented controls + switches, no help text |
+| Status notice vs captured strip | `index.html` `placeStatusNotice` (called from `updateCapStrips` and the status update) | phones: the notice moves right of the top captured-pieces strip when they would overlap |
 | Sound | `index.html` `Sound` (Web Audio), `fxForMove` | unlocked by any tap/key (document listeners); `navigator.audioSession.type='playback'` on iPhone |
 | Game review | `index.html` `startReview`, `reviewStep`, `renderHistory`; `chess-review-analysis.js` | key-moments stepping |
 | Analysis engine (Stockfish 18 lite WASM) | `chess-stockfish.js` (`ChessStockfish.search/evalMove`), `engine/stockfish-18-lite-single.{js,wasm}` (GPL-3.0, `engine/COPYING.txt`) | loaded on first use by review, stats accuracy, training checks and hints; the `#engineSrc` engine stays the opponent and the fallback |
