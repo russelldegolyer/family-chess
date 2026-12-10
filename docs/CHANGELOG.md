@@ -27,6 +27,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
+## Unreleased
+
+### Improved
+- Wooden board: more depth, closer to a real hand-carved set. A warm light from one side now shades the pieces and casts real shadows across the board. The dark pieces are a deep ebony-brown instead of red mahogany, the squares are golden maple and dark chocolate walnut, the board has a satin lacquer with visible grain and fine seams between squares, and the frame is dark walnut. The cuts under each collar of a piece now sit in shadow, so they read as carved. The Default board is unchanged.
+
 ## 2026-12-09 — Tap to talk, both at once (deployed 8:40 PM)
 
 ### Improved

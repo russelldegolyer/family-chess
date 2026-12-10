@@ -3075,8 +3075,8 @@ scene.add(rig);
 for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + Math.PI / 4, l = new THREE.DirectionalLight(0xffffff, 0); l.position.set(Math.sin(a) * 10, 6.5, Math.cos(a) * 10); rig.add(l); }
 
 /* ------------------------------------------------------------------ Wooden board (theme id 'cats')
-   A light, heavily figured wooden board in a hand-rubbed mahogany frame, played with the Master Staunton
-   pieces in pale boxwood and dark mahogany. (The id 'cats' is kept so saved choices still find it.) */
+   Golden maple and deep walnut squares in a dark walnut frame, lacquered, lit by one warm low key light that
+   casts real shadows; the Master Staunton pieces in honey boxwood and dark ebonised rosewood (2026-12-10, D-59). (The id 'cats' is kept so saved choices still find it.) */
 function prepPart(g) {
   g = g.index ? g.toNonIndexed() : g;
   for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
@@ -3115,32 +3115,45 @@ let catsTex = null, GEO_CATS = null, CATS_SET = null;
 const cats = new THREE.Group();
 cats.visible = false;
 scene.add(cats);
+/* the top is painted twice with the same random sequence: once in colour, once as a height map (bump), so the
+   light catches the grain, the inlay seams between squares read as fine grooves, and the frame stands a little
+   proud of the playing field with a soft bevel (2026-12-10: more depth, closer to a real lacquered board) */
 function drawCatsTop() {
-  const S = 2048, k = S / CATS_TOP, o = (CATS_TOP / 2 - 4) * k, E = 8 * k, rnd = mulberry(301);
+  const S = 2048, k = S / CATS_TOP, o = (CATS_TOP / 2 - 4) * k, E = 8 * k;
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return [c, c.getContext('2d')]; };
-  const [base, b] = mk();
-  const MAPLE = '#b47a48', MAPLE_L = '#6a3a18', WAL = '#4a2410'; /* light oak-and-teak frame, dark walnut stringing */ /* hand-rubbed mahogany frame, dark rosewood stringing */
-  /* frame: maple boards, mitred, with walnut stringing inside and out */
-  woodFill(b, 0, 0, S, o, rnd, MAPLE, MAPLE_L, 'h'); woodFill(b, 0, S - o, S, o, rnd, MAPLE, MAPLE_L, 'h');
-  woodFill(b, 0, o, o, E, rnd, MAPLE, MAPLE_L, 'v'); woodFill(b, S - o, o, o, E, rnd, MAPLE, MAPLE_L, 'v');
-  b.strokeStyle = 'rgba(80,46,20,0.5)'; b.lineWidth = 2;
-  for (const [x1, y1, x2, y2] of [[0, 0, o, o], [S, 0, S - o, o], [0, S, o, S - o], [S, S, S - o, S - o]]) { b.beginPath(); b.moveTo(x1, y1); b.lineTo(x2, y2); b.stroke(); }
-  for (const [inset, w] of [[0.06, 0.05], [0.42, 0.035]]) { b.strokeStyle = WAL; b.lineWidth = w * k; b.strokeRect(inset * k, inset * k, S - 2 * inset * k, S - 2 * inset * k); }
-  b.strokeStyle = WAL; b.lineWidth = 0.05 * k; b.strokeRect(o - 0.07 * k, o - 0.07 * k, E + 0.14 * k, E + 0.14 * k);
-  /* a plain walnut corner inlay: a small square stringing at each corner */
-  { const mid = o * 0.5; for (const [cx, cy] of [[mid, mid], [S - mid, mid], [mid, S - mid], [S - mid, S - mid]]) { b.fillStyle = WAL; b.fillRect(cx - 0.16 * k, cy - 0.16 * k, 0.32 * k, 0.32 * k); b.strokeStyle = 'rgba(40,20,8,0.5)'; b.lineWidth = 2; b.strokeRect(cx - 0.16 * k, cy - 0.16 * k, 0.32 * k, 0.32 * k); } }
-  /* squares: pale maple and warm walnut-tan, grain alternating direction, every board slightly different */
-  for (let rr = 0; rr < 8; rr++) for (let f = 0; f < 8; f++) {
-    const x = Math.round(o + f * k), y = Math.round(o + (7 - rr) * k), w = Math.round(o + (f + 1) * k) - x, h = Math.round(o + (8 - rr) * k) - y, light = (f + rr) % 2 === 1;
-    const v = (rnd() - 0.5) * 14;
-    const tone = (hex) => { const n = parseInt(hex.slice(1), 16); const c = (sh) => Math.max(0, Math.min(255, ((n >> sh) & 255) + v)); return `rgb(${c(16)},${c(8)},${c(0)})`; };
-    woodFill(b, x, y, w, h, rnd, light ? tone('#ecd0a2') : tone('#a8683a'), light ? 'rgba(150,98,48,1)' : 'rgba(70,34,12,1)', (f + rr) % 4 < 2 ? 'h' : 'v', 1.1);
-    b.strokeStyle = 'rgba(60,34,14,0.35)'; b.lineWidth = 1.5; b.strokeRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5);
-  }
-  const [cv, g] = mk();
+  const paint = (b, H) => {
+    const rnd = mulberry(301);
+    /* colour: golden maple and deep walnut squares in a dark walnut frame with boxwood stringing;
+       height: grain lines are shallow dips, the frame sits higher than the squares */
+    const FR = H ? '#b8b8b8' : '#4e2a14', FR_L = H ? 'rgba(0,0,0,1)' : '#2c1408', STR = H ? '#9a9a9a' : '#d9b27a';
+    woodFill(b, 0, 0, S, o, rnd, FR, FR_L, 'h'); woodFill(b, 0, S - o, S, o, rnd, FR, FR_L, 'h');
+    woodFill(b, 0, o, o, E, rnd, FR, FR_L, 'v'); woodFill(b, S - o, o, o, E, rnd, FR, FR_L, 'v');
+    b.strokeStyle = H ? 'rgba(40,40,40,0.9)' : 'rgba(20,8,2,0.6)'; b.lineWidth = H ? 3 : 2;
+    for (const [x1, y1, x2, y2] of [[0, 0, o, o], [S, 0, S - o, o], [0, S, o, S - o], [S, S, S - o, S - o]]) { b.beginPath(); b.moveTo(x1, y1); b.lineTo(x2, y2); b.stroke(); }
+    for (const [inset, w] of [[0.06, 0.04], [0.42, 0.03]]) { b.strokeStyle = STR; b.lineWidth = w * k; b.strokeRect(inset * k, inset * k, S - 2 * inset * k, S - 2 * inset * k); }
+    { const mid = o * 0.5; for (const [cx, cy] of [[mid, mid], [S - mid, mid], [mid, S - mid], [S - mid, S - mid]]) { b.fillStyle = STR; b.fillRect(cx - 0.14 * k, cy - 0.14 * k, 0.28 * k, 0.28 * k); b.fillStyle = H ? '#b8b8b8' : '#3a1a0a'; b.fillRect(cx - 0.08 * k, cy - 0.08 * k, 0.16 * k, 0.16 * k); } }
+    /* squares, grain alternating direction, every board slightly different */
+    for (let rr = 0; rr < 8; rr++) for (let f = 0; f < 8; f++) {
+      const x = Math.round(o + f * k), y = Math.round(o + (7 - rr) * k), w = Math.round(o + (f + 1) * k) - x, h = Math.round(o + (8 - rr) * k) - y, light = (f + rr) % 2 === 1;
+      const v = (rnd() - 0.5) * 16;
+      const tone = (hex) => { const n = parseInt(hex.slice(1), 16); const c = (sh) => Math.max(0, Math.min(255, ((n >> sh) & 255) + v)); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+      const base = H ? '#8c8c8c' : light ? tone('#ddb478') : tone('#4c2c18');
+      const line = H ? 'rgba(0,0,0,1)' : light ? 'rgba(150,92,40,1)' : 'rgba(34,14,4,1)';
+      woodFill(b, x, y, w, h, rnd, base, line, (f + rr) % 4 < 2 ? 'h' : 'v', 1.1);
+      if (!H) { /* a lighter sheen across each board, as lacquer gathers on the grain */
+        const gr = b.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, 'rgba(255,230,190,0.07)'); gr.addColorStop(0.5, 'rgba(255,230,190,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.06)'); b.fillStyle = gr; b.fillRect(x, y, w, h); }
+      /* the inlay seam: a fine dark groove */
+      b.strokeStyle = H ? 'rgba(20,20,20,0.9)' : 'rgba(30,12,4,0.55)'; b.lineWidth = H ? 3 : 1.6; b.strokeRect(x + 0.8, y + 0.8, w - 1.6, h - 1.6);
+    }
+    /* the frame's inner bevel: a dark fillet in the colour pass, a soft ramp in the height pass */
+    if (H) { for (let i = 0; i < 10; i++) { b.strokeStyle = `rgba(184,184,184,${0.5 - i * 0.05})`; b.lineWidth = 2; b.strokeRect(o - 0.05 * k - i * 2, o - 0.05 * k - i * 2, E + 0.1 * k + i * 4, E + 0.1 * k + i * 4); } }
+    b.strokeStyle = H ? '#5a5a5a' : '#1c0a03'; b.lineWidth = 0.05 * k; b.strokeRect(o - 0.03 * k, o - 0.03 * k, E + 0.06 * k, E + 0.06 * k);
+  };
+  const [cv, g] = mk(); paint(g, false);
+  const [hv, hg] = mk(); paint(hg, true);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  g.drawImage(base, 0, 0);
-  return { color: tex };
+  const bump = new THREE.CanvasTexture(hv); bump.anisotropy = tex.anisotropy;
+  return { color: tex, bump };
 }
 /* turned wood, as it really grows through a Staunton piece: the billet stands upright with its heart well
    off to one side, so the growth rings cross the piece as long, gently waving lines (flat-sawn figure on the
@@ -3152,8 +3165,8 @@ function woodGrain(mat, light, dark, ringScale = 26, key = '') {
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     sh.uniforms.uWL = { value: new THREE.Color(light) }; sh.uniforms.uWD = { value: new THREE.Color(dark) };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWoodP = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; uniform vec3 uWL; uniform vec3 uWD; float woodPore;' + NOISE_GLSL)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; varying vec3 vWoodN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWoodP = position; vWoodN = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; varying vec3 vWoodN; uniform vec3 uWL; uniform vec3 uWD; float woodPore;' + NOISE_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 p = vWoodP;
   float warp = fxf(p * vec3(2.2, 0.45, 2.2)) * 0.9 + fxf(p * vec3(7.0, 1.2, 7.0)) * 0.18;
@@ -3167,11 +3180,14 @@ function woodGrain(mat, light, dark, ringScale = 26, key = '') {
   vec3 wood = mix(uWL, uWD, clamp(late * (0.22 + 0.3 * fade) + (band - 0.42) * 0.6, 0.0, 1.0));
   wood *= 0.94 + figure * 0.12;
   wood = mix(wood, uWD * 0.7, woodPore * 0.35);
+  /* carved depth: faces turned down under a bead or collar sit in shadow, like the cuts of a hand-turned piece */
+  float under = smoothstep(0.35, -0.75, normalize(vWoodN).y);
+  wood *= 1.0 - under * 0.6;
   diffuseColor.rgb = wood; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = clamp(roughnessFactor + woodPore * 0.22, 0.05, 1.0);`);
   };
-  mat.customProgramCacheKey = () => 'wood3' + light + dark + ringScale + key + (mat.userData.rimKey || '');
+  mat.customProgramCacheKey = () => 'wood4' + light + dark + ringScale + key + (mat.userData.rimKey || '');
   return mat;
 }
 function ensureCats() {
@@ -3181,24 +3197,24 @@ function ensureCats() {
   GEO_CATS = MASTER.split;
   /* oiled, hand-carved timber: satin sheen, open grain, no plastic gloss */
   /* polished boxwood (pale honey with amber latewood) and polished rosewood (deep red-brown with near-black lines) */
-  const WOOD_L = [0xe3b77a, 0x9c5a24], WOOD_D = [0x8a3a1a, 0x2a0c04];
+  const WOOD_L = [0xe2b072, 0x84461a], WOOD_D = [0x361c0e, 0x0a0402];   /* honey boxwood; dark ebonised rosewood (2026-12-10) */
   const polish = (o) => mPhys({ color: 0xffffff, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.16, specularIntensity: 0.55, envMapIntensity: 0.9, sheen: 0.25, sheenRoughness: 0.45, ...o });
   const pMaple = woodGrain(polish({ sheenColor: new THREE.Color(0xffd9a8) }), WOOD_L[0], WOOD_L[1], 22, 'l');
-  const pWalnut = woodGrain(polish({ roughness: 0.3, sheenColor: new THREE.Color(0xc8603a) }), WOOD_D[0], WOOD_D[1], 22, 'd');
-  const mapleTrim = woodGrain(polish({ roughness: 0.32 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.3 }), 0x6a2610, 0x1e0703, 32, 'dt');
+  const pWalnut = woodGrain(polish({ roughness: 0.26, clearcoat: 0.9, clearcoatRoughness: 0.12, sheenColor: new THREE.Color(0xa0562c) }), WOOD_D[0], WOOD_D[1], 22, 'd');
+  const mapleTrim = woodGrain(polish({ roughness: 0.32 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.28 }), 0x3c1a0c, 0x0c0402, 32, 'dt');
   const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, WOOD_L[0], WOOD_L[1], 22, 'lh') : woodGrain(c, WOOD_D[0], WOOD_D[1], 22, 'dh'); };
-  CATS_SET = { mat: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] }, hi: { w: [hiW(pMaple, 0x5a2a00, 0xa8723c), mapleTrim], b: [hiW(pWalnut, 0x2a1a10, 0x2a170b), walnutTrim] }, tray: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] } };
+  CATS_SET = { mat: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] }, hi: { w: [hiW(pMaple, 0x5a2a00, 0xa8723c), mapleTrim], b: [hiW(pWalnut, 0x5a3418, 0x2a170b), walnutTrim] }, tray: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] } };
   catsTex = drawCatsTop();
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, roughness: 0.62, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.45, envMapIntensity: 0.55 }));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, bumpMap: catsTex.bump, bumpScale: 4, roughness: 0.5, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.3, sheen: 0.25, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.5, envMapIntensity: 0.6 }));
   top.rotation.x = -Math.PI / 2; top.position.y = BOARD_Y; top.receiveShadow = true;
   /* the case: maple sides with a walnut band, walnut corner posts */
-  const sc = woodCanvas(1024, 128, 61, '#a86e40', 'rgba(70,36,14,1)');
-  const sg = sc.getContext('2d'); sg.fillStyle = '#4a2410'; sg.fillRect(0, 84, 1024, 14); sg.fillStyle = 'rgba(60,32,12,0.6)'; sg.fillRect(0, 84, 1024, 2); sg.fillRect(0, 96, 1024, 2);
-  sg.fillStyle = '#4a2410'; sg.fillRect(0, 0, 1024, 6);
+  const sc = woodCanvas(1024, 128, 61, '#5e3218', 'rgba(28,12,4,1)');
+  const sg = sc.getContext('2d'); sg.fillStyle = '#d9b27a'; sg.fillRect(0, 84, 1024, 8); sg.fillStyle = 'rgba(40,18,6,0.6)'; sg.fillRect(0, 84, 1024, 2); sg.fillRect(0, 96, 1024, 2);
+  sg.fillStyle = '#2c1408'; sg.fillRect(0, 0, 1024, 6);
 
   const sideTex = new THREE.CanvasTexture(sc); sideTex.colorSpace = THREE.SRGBColorSpace;
   const caseMat = mPhys({ map: sideTex, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.4, specularIntensity: 0.4, envMapIntensity: 0.5 });
-  const walnut = mPhys({ map: new THREE.CanvasTexture(woodCanvas(256, 256, 77, '#6a3a1a', 'rgba(30,12,4,1)', { dir: 'v' })), roughness: 0.5, clearcoat: 0.25, specularIntensity: 0.45, envMapIntensity: 0.5 });
+  const walnut = mPhys({ map: new THREE.CanvasTexture(woodCanvas(256, 256, 77, '#3e1e0c', 'rgba(14,6,2,1)', { dir: 'v' })), roughness: 0.5, clearcoat: 0.25, specularIntensity: 0.45, envMapIntensity: 0.5 });
   walnut.map.colorSpace = THREE.SRGBColorSpace;
   const H = CATS_TOP / 2, D = 0.5;
   const sides = [];
@@ -4238,7 +4254,7 @@ let viewSwitchAt = 0;
 const CHECK_TEX = { cats: MK.check.material.map, unnamed: radialTex('rgba(220,10,30,0.8)', 'rgba(140,0,16,0)') };
 /* Per-design presentation. Swapping never touches the game. */
 const THEMES = {
-  cats: { geo: () => GEO_CATS, set: { get mat() { return CATS_SET.mat; }, get hi() { return CATS_SET.hi; }, get tray() { return CATS_SET.tray; } }, group: cats, bg: 0x1d1a17, env: () => ENV_STUDIO, envI: 0.75, hemi: [0.55, 0xfff1de, 0x2a1a0c], fill: 0.6, key: [2.1, 0xffe9cf], keyPos: [3.5, 13, 7], rim: [0.7, 0xffe2c0], rig: 0.25, blob: 0.55, shadows: true, last: 0xb06a2a, brand: ['Wooden', 'Hand-carved mahogany'], name: 'Wooden' },
+  cats: { geo: () => GEO_CATS, set: { get mat() { return CATS_SET.mat; }, get hi() { return CATS_SET.hi; }, get tray() { return CATS_SET.tray; } }, group: cats, bg: 0x16120f, env: () => ENV_STUDIO, envI: 0.42, hemi: [0.2, 0xffe8cc, 0x1a0e06], fill: 0.22, key: [2.8, 0xffe0b8], keyLit: true, keyPos: [-6.5, 8.5, 4], rim: [1.3, 0xffd2a0], rig: 0.25, blob: 0.55, shadows: true, last: 0xb06a2a, brand: ['Wooden', 'Hand-carved boxwood & rosewood'], name: 'Wooden' },
   unnamed: { geo: () => GEO_UNNAMED, set: { get mat() { return UNNAMED_SET.mat; }, get hi() { return UNNAMED_SET.hi; }, get tray() { return UNNAMED_SET.tray; } }, group: unnamed, bg: 0x27282b, env: () => ENV_UNNAMED || ENV_GRAY, envI: 1.0, hemi: [0.1, 0xffffff, 0x2a2a2e], fill: 0.45, key: [2.4, 0xffffff], keyPos: [2, 14, 9], rim: [2.2, 0xffffff], rig: 0.6, blob: 0.7, shadows: true, last: 0xd8b0b4, camPolar: 0.8, brand: ['Default', 'Your colors'], name: 'Default' },
 };
 function applyTheme(t) {
@@ -4258,7 +4274,7 @@ function applyTheme(t) {
   hemi.intensity = D.hemi[0] * 1.6; hemi.color.setHex(D.hemi[1]); hemi.groundColor.setHex(D.hemi[2]);
   fill.intensity = D.fill;
   /* the overhead key light is kept soft: shape and shadows, no glare spot on the board */
-  key.intensity = 0; key.color.setHex(D.key[1]);
+  key.intensity = D.keyLit ? D.key[0] : 0; key.color.setHex(D.key[1]);   /* only the Wooden board uses a real key light */
   key.castShadow = D.shadows;
   rimLight.intensity = D.rim[0]; rimLight.color.setHex(D.rim[1]);
   key.position.set(...(D.keyPos || KEY_POS));
@@ -7137,7 +7153,7 @@ function registerBoard(def) {
   BOARDS.sort((x, y) => x.sortOrder - y.sortOrder);
 }
 /* Gold & Silver was retired: saved references to it resolve to the Default board */
-registerBoard({ id: 'cats', name: 'Wooden', subtitle: 'Hand-carved mahogany', sortOrder: 3, art: { bg: '#1d1a17', light: '#ecd0a2', dark: '#a8683a', frame: '#b47a48', w: '#d9a56c', b: '#7a2e16' } });
+registerBoard({ id: 'cats', name: 'Wooden', subtitle: 'Hand-carved boxwood & rosewood', sortOrder: 3, art: { bg: '#16120f', light: '#e4c08a', dark: '#4c2c18', frame: '#4e2a14', w: '#e6bb7c', b: '#24120a' } });
 registerBoard({ id: 'unnamed', name: 'Default', subtitle: 'Black & white marble · your colors', starter: true, sortOrder: 0, art: { bg: '#777779', light: '#ededef', dark: '#0c0c0e', frame: '#0c0c0e', w: '#c60018', b: '#101012', trim: '#ededef' } });
 const enabledBoards = () => BOARDS.filter((b) => b.enabled && THEMES[b.rendererKey]);
 
