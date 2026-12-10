@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-12-10 | 2 |
 | 2026-12-09 | 2 |
 | 2026-12-08 | 7 |
 | 2026-12-03 | 22 |
@@ -27,10 +28,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 ---
 
-## Unreleased
+## 2026-12-10 — Wooden board depth (deployed 1:32 PM)
 
 ### Improved
-- Wooden board: more depth, closer to a real hand-carved set. A warm light from one side now shades the pieces and casts real shadows across the board. The dark pieces are a deep ebony-brown instead of red mahogany, the squares are golden maple and dark chocolate walnut, the board has a satin lacquer with visible grain and fine seams between squares, and the frame is dark walnut. The cuts under each collar of a piece now sit in shadow, so they read as carved. The Default board is unchanged.
+- Wooden board: more depth, closer to a real hand-carved set. A warm light from one side now shades the pieces and casts real shadows across the board. The dark pieces are a deep ebony-brown instead of red mahogany, the squares are golden maple and dark chocolate walnut, the board and pieces have a hand-oiled satin finish (no plastic shine) with visible grain and pores, the squares have fine seams between them, and the frame is dark walnut. The cuts under each collar of a piece now sit in shadow, so they read as carved. The Default board is unchanged.
+- Wooden board: the inlaid lines that ran under the A–H and 1–8 letters on the frame are gone, so the coordinates sit on clean wood.
 
 ## 2026-12-09 — Tap to talk, both at once (deployed 8:40 PM)
 

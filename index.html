@@ -3130,8 +3130,8 @@ function drawCatsTop() {
     woodFill(b, 0, o, o, E, rnd, FR, FR_L, 'v'); woodFill(b, S - o, o, o, E, rnd, FR, FR_L, 'v');
     b.strokeStyle = H ? 'rgba(40,40,40,0.9)' : 'rgba(20,8,2,0.6)'; b.lineWidth = H ? 3 : 2;
     for (const [x1, y1, x2, y2] of [[0, 0, o, o], [S, 0, S - o, o], [0, S, o, S - o], [S, S, S - o, S - o]]) { b.beginPath(); b.moveTo(x1, y1); b.lineTo(x2, y2); b.stroke(); }
-    for (const [inset, w] of [[0.06, 0.04], [0.42, 0.03]]) { b.strokeStyle = STR; b.lineWidth = w * k; b.strokeRect(inset * k, inset * k, S - 2 * inset * k, S - 2 * inset * k); }
-    { const mid = o * 0.5; for (const [cx, cy] of [[mid, mid], [S - mid, mid], [mid, S - mid], [S - mid, S - mid]]) { b.fillStyle = STR; b.fillRect(cx - 0.14 * k, cy - 0.14 * k, 0.28 * k, 0.28 * k); b.fillStyle = H ? '#b8b8b8' : '#3a1a0a'; b.fillRect(cx - 0.08 * k, cy - 0.08 * k, 0.16 * k, 0.16 * k); } }
+    /* one stringing line near the outer edge only: the coordinates sit on clean frame wood (Russell, 2026-12-10) */
+    for (const [inset, w] of [[0.06, 0.04]]) { b.strokeStyle = STR; b.lineWidth = w * k; b.strokeRect(inset * k, inset * k, S - 2 * inset * k, S - 2 * inset * k); }
     /* squares, grain alternating direction, every board slightly different */
     for (let rr = 0; rr < 8; rr++) for (let f = 0; f < 8; f++) {
       const x = Math.round(o + f * k), y = Math.round(o + (7 - rr) * k), w = Math.round(o + (f + 1) * k) - x, h = Math.round(o + (8 - rr) * k) - y, light = (f + rr) % 2 === 1;
@@ -3166,28 +3166,28 @@ function woodGrain(mat, light, dark, ringScale = 26, key = '') {
     if (prev) prev(sh, r);
     sh.uniforms.uWL = { value: new THREE.Color(light) }; sh.uniforms.uWD = { value: new THREE.Color(dark) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; varying vec3 vWoodN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWoodP = position; vWoodN = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; varying vec3 vWoodN; uniform vec3 uWL; uniform vec3 uWD; float woodPore;' + NOISE_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWoodP; varying vec3 vWoodN; uniform vec3 uWL; uniform vec3 uWD; float woodPore; float woodLate;' + NOISE_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 p = vWoodP;
   float warp = fxf(p * vec3(2.2, 0.45, 2.2)) * 0.9 + fxf(p * vec3(7.0, 1.2, 7.0)) * 0.18;
   float rad = (length(p.xz - vec2(1.9, -1.35)) + warp * 0.16 + p.y * 0.02) * ${ringScale.toFixed(1)} + fxf(p * vec3(1.1, 0.25, 1.1)) * 2.5;
   float f = fract(rad);
-  float late = smoothstep(0.74, 0.92, f) * (1.0 - smoothstep(0.95, 1.0, f));
+  float late = smoothstep(0.74, 0.92, f) * (1.0 - smoothstep(0.95, 1.0, f)); woodLate = late;
   float band = fxf(p * vec3(1.3, 3.5, 1.3));
   float figure = fxf(p * vec3(3.0, 14.0, 3.0));
   woodPore = smoothstep(0.6, 0.78, fxf(p * vec3(150.0, 9.0, 150.0)));
   float fade = smoothstep(0.25, 0.7, fxf(p * vec3(2.4, 0.6, 2.4) + 3.1));   /* some rings fade out, so no two pieces repeat */
-  vec3 wood = mix(uWL, uWD, clamp(late * (0.22 + 0.3 * fade) + (band - 0.42) * 0.6, 0.0, 1.0));
+  vec3 wood = mix(uWL, uWD, clamp(late * (0.34 + 0.36 * fade) + (band - 0.42) * 0.7, 0.0, 1.0));
   wood *= 0.94 + figure * 0.12;
-  wood = mix(wood, uWD * 0.7, woodPore * 0.35);
+  wood = mix(wood, uWD * 0.7, woodPore * 0.5);
   /* carved depth: faces turned down under a bead or collar sit in shadow, like the cuts of a hand-turned piece */
   float under = smoothstep(0.35, -0.75, normalize(vWoodN).y);
-  wood *= 1.0 - under * 0.6;
+  wood *= 1.0 - under * 0.48;
   diffuseColor.rgb = wood; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + woodPore * 0.22, 0.05, 1.0);`);
+roughnessFactor = clamp(roughnessFactor + woodPore * 0.25 - woodLate * 0.08, 0.05, 1.0);`);
   };
-  mat.customProgramCacheKey = () => 'wood4' + light + dark + ringScale + key + (mat.userData.rimKey || '');
+  mat.customProgramCacheKey = () => 'wood5' + light + dark + ringScale + key + (mat.userData.rimKey || '');
   return mat;
 }
 function ensureCats() {
@@ -3198,14 +3198,15 @@ function ensureCats() {
   /* oiled, hand-carved timber: satin sheen, open grain, no plastic gloss */
   /* polished boxwood (pale honey with amber latewood) and polished rosewood (deep red-brown with near-black lines) */
   const WOOD_L = [0xe2b072, 0x84461a], WOOD_D = [0x361c0e, 0x0a0402];   /* honey boxwood; dark ebonised rosewood (2026-12-10) */
-  const polish = (o) => mPhys({ color: 0xffffff, roughness: 0.34, clearcoat: 0.75, clearcoatRoughness: 0.16, specularIntensity: 0.55, envMapIntensity: 0.9, sheen: 0.25, sheenRoughness: 0.45, ...o });
+  /* hand-oiled satin, not lacquer: soft broad highlights, the grain carries the surface (2026-12-10) */
+  const polish = (o) => mPhys({ color: 0xffffff, roughness: 0.6, clearcoat: 0.1, clearcoatRoughness: 0.6, specularIntensity: 0.32, envMapIntensity: 0.55, sheen: 0.55, sheenRoughness: 0.6, ...o });
   const pMaple = woodGrain(polish({ sheenColor: new THREE.Color(0xffd9a8) }), WOOD_L[0], WOOD_L[1], 22, 'l');
-  const pWalnut = woodGrain(polish({ roughness: 0.26, clearcoat: 0.9, clearcoatRoughness: 0.12, sheenColor: new THREE.Color(0xa0562c) }), WOOD_D[0], WOOD_D[1], 22, 'd');
-  const mapleTrim = woodGrain(polish({ roughness: 0.32 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.28 }), 0x3c1a0c, 0x0c0402, 32, 'dt');
+  const pWalnut = woodGrain(polish({ roughness: 0.52, clearcoat: 0.16, clearcoatRoughness: 0.5, sheenColor: new THREE.Color(0x8a5030) }), WOOD_D[0], WOOD_D[1], 22, 'd');
+  const mapleTrim = woodGrain(polish({ roughness: 0.58 }), 0xd5a86c, 0x8e4f20, 32, 'lt'), walnutTrim = woodGrain(polish({ roughness: 0.5 }), 0x3c1a0c, 0x0c0402, 32, 'dt');
   const hiW = (m, hex, v) => { const c = m.clone(); c.emissive.set(hex); c.emissiveIntensity = 0.28; return v === 0xa8723c ? woodGrain(c, WOOD_L[0], WOOD_L[1], 22, 'lh') : woodGrain(c, WOOD_D[0], WOOD_D[1], 22, 'dh'); };
   CATS_SET = { mat: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] }, hi: { w: [hiW(pMaple, 0x5a2a00, 0xa8723c), mapleTrim], b: [hiW(pWalnut, 0x5a3418, 0x2a170b), walnutTrim] }, tray: { w: [pMaple, mapleTrim], b: [pWalnut, walnutTrim] } };
   catsTex = drawCatsTop();
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, bumpMap: catsTex.bump, bumpScale: 4, roughness: 0.5, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.3, sheen: 0.25, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.5, envMapIntensity: 0.6 }));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(CATS_TOP, CATS_TOP), new THREE.MeshPhysicalMaterial({ map: catsTex.color, bumpMap: catsTex.bump, bumpScale: 4, roughness: 0.62, metalness: 0, clearcoat: 0.14, clearcoatRoughness: 0.55, sheen: 0.25, sheenColor: new THREE.Color(0xd0905a), specularIntensity: 0.5, envMapIntensity: 0.6 }));
   top.rotation.x = -Math.PI / 2; top.position.y = BOARD_Y; top.receiveShadow = true;
   /* the case: maple sides with a walnut band, walnut corner posts */
   const sc = woodCanvas(1024, 128, 61, '#5e3218', 'rgba(28,12,4,1)');
@@ -3213,8 +3214,8 @@ function ensureCats() {
   sg.fillStyle = '#2c1408'; sg.fillRect(0, 0, 1024, 6);
 
   const sideTex = new THREE.CanvasTexture(sc); sideTex.colorSpace = THREE.SRGBColorSpace;
-  const caseMat = mPhys({ map: sideTex, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.4, specularIntensity: 0.4, envMapIntensity: 0.5 });
-  const walnut = mPhys({ map: new THREE.CanvasTexture(woodCanvas(256, 256, 77, '#3e1e0c', 'rgba(14,6,2,1)', { dir: 'v' })), roughness: 0.5, clearcoat: 0.25, specularIntensity: 0.45, envMapIntensity: 0.5 });
+  const caseMat = mPhys({ map: sideTex, roughness: 0.62, clearcoat: 0.1, clearcoatRoughness: 0.55, specularIntensity: 0.4, envMapIntensity: 0.5 });
+  const walnut = mPhys({ map: new THREE.CanvasTexture(woodCanvas(256, 256, 77, '#3e1e0c', 'rgba(14,6,2,1)', { dir: 'v' })), roughness: 0.6, clearcoat: 0.1, specularIntensity: 0.4, envMapIntensity: 0.5 });
   walnut.map.colorSpace = THREE.SRGBColorSpace;
   const H = CATS_TOP / 2, D = 0.5;
   const sides = [];
