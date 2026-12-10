@@ -6,6 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
+| 2026-12-09 | 1 |
 | 2026-12-08 | 7 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
@@ -25,6 +26,11 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 | 2026-11-08 | 8 |
 
 ---
+
+## 2026-12-09 — Music keeps playing (deployed 8:28 PM)
+
+### Fixed
+- On iPhone, opening the app or making a move no longer stops music or podcasts playing from another app. Move sounds now mix in on top. When the ringer switch is set to silent, move sounds are muted too.
 
 ## 2026-12-08 — Buttons, tabs and spacing pass (deployed 8:42 PM)
 

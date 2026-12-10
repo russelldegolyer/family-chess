@@ -30,7 +30,7 @@
   const api = () => window.chessSupabase;
   const toast = (m) => window.familyChessToast?.(m);
   const supported = () => !!(navigator.mediaDevices?.getUserMedia && window.RTCPeerConnection);
-  /* iPhone: move sounds put the audio session in 'playback', and Safari refuses the microphone in that mode
+  /* iPhone: move sounds put the audio session in 'ambient', and Safari refuses the microphone outside a recording mode
      (InvalidStateError). Talking switches it to 'play-and-record'; closing the mic hands it back ('auto'). */
   const session = (t) => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch { /* older Safari */ } };
   /* letting go: the last syllable still goes out (TAIL), then a few silent frames (HUSH) so the other speaker fades

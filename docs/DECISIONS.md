@@ -157,3 +157,6 @@ Russell asked for the app to take on the All Season / bugRoots look (charcoal, G
 
 ## D-56 Spacing scale and two kinds of tabs (2026-12-08)
 Russell: spacing is 4 · 8 · 16 · 24 · 32 only (8 between cards, 16 after a title, 24 before a section, 16 inside a card and as the page margin). Tabs come in two kinds and are never mixed: a track (Matches filter, Settings switches) whose chosen tab is drawn with inset lines only, and chips (all other tab rows) with no track behind them. Rules live at the end of `chess-theme.css`.
+
+## D-57 Move sounds mix with other audio (2026-12-09)
+Russell wants music from other apps to keep playing while he uses the app. `Sound.ensure()` sets `navigator.audioSession.type = 'ambient'` (was `'playback'`, which stopped other audio). Trade-off accepted: the iPhone ringer switch on silent mutes move sounds. Voice chat still switches to `'play-and-record'` while the mic is open.

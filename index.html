@@ -69,7 +69,7 @@ body.short .status { left: calc(208px + (100vw - 208px - var(--area-r, 0px)) / 2
 <script defer src="./chess-clock.js?v=18"></script>
 <script defer src="./chess-online.js?v=45"></script>
 <script defer src="./chess-chat.js?v=13"></script>
-<script defer src="./chess-voice.js?v=11"></script>
+<script defer src="./chess-voice.js?v=12"></script>
 <script defer src="./chess-stockfish.js?v=1"></script>
 <script defer src="./chess-review-analysis.js?v=6"></script>
 <link rel="stylesheet" href="./chess-social.css?v=11">
@@ -3759,11 +3759,12 @@ const Sound = {
   ctx: null,
   on: store.get('sg.sound', true) !== false,
   ensure() {
-    /* iPhone: let move sounds play like a game's audio rather than being silenced as page ambience */
-    /* …but never during a voice call: Safari won't keep the microphone open in 'playback' */
+    /* iPhone: 'ambient' mixes move sounds in with whatever is already playing (music, podcasts) instead of
+       stopping it, like most games. Trade-off: the ringer switch on silent mutes them (Russell, 2026-12-09, D-57).
+       Never during a voice call: the microphone needs 'play-and-record' (chess-voice.js). */
     const vs = window.familyChessVoice?.state?.();
     if (vs !== 'mic')
-      try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch { /* older Safari */ }
+      try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch { /* older Safari */ }
     if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { this.ctx = new C(); } catch { return null; } }
     /* Safari also leaves the context 'interrupted' after a call or after the app was in the background */
     if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
