@@ -55,7 +55,7 @@ Setup, deployment and secrets: see README.md (not repeated here).
 | Players, presence, challenges, push | `chess-social.js`, `chess-sw.js` | a decline pushes the sender (`chess-notify-challenge` action `declined`, within 2 min of `responded_at`) |
 | Chat | `chess-chat.js` (+ `renderChat`/`sendChat` delegates in `index.html`) | |
 | Your plan / style | `chess-plan.js` / `.css` (`familyChessPlan.read/open`), `fillEndPlan` in `index.html`; profile + review deck in `chess-training.js` (`recordGame`, `styleStats`, `P.review`, `P.games`) | per-move drops come from `chess-stats.js` accuracy |
-| Voice chat (walkie-talkie) | `chess-voice.js` (WebRTC; `familyChessVoice.update` called from `renderChat`) | hold the mic to talk; background link while both are in the same online game (D-40) |
+| Voice chat (walkie-talkie) | `chess-voice.js` (WebRTC; `familyChessVoice.update` called from `renderChat`) | tap the mic to turn it on, tap again to turn it off; both mics can be on at once (D-58); background link while both are in the same online game (D-40) |
 | Sign-in | `auth-gate.js`, `auth.css`, `auth-hero.webp`, `config.js` | First screen: artwork, name, two buttons; one sheet for sign in / create account / reset / new password; "Last used" email in localStorage `chess.auth.last` (D-51) |
 | Visual theme (All Season look) | `chess-theme.css` (loaded last, after `chess-skin.css`), `fonts/geist*.woff2` | D-55; controls keep their heights (inset rings, not borders) so the board fit never changes |
 | Swipe-to-close sheets | `chess-sheet-swipe.js` | Drag down from the top of a bottom sheet (Online on phones, Plan, Training pop-ups, phone chat) to close it through its own close action |

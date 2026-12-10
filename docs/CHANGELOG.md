@@ -6,7 +6,7 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 
 | Day | Commits |
 | --- | --- |
-| 2026-12-09 | 1 |
+| 2026-12-09 | 2 |
 | 2026-12-08 | 7 |
 | 2026-12-03 | 22 |
 | 2026-11-29 | 41 |
@@ -26,6 +26,13 @@ come from `git log --format=%ad --date=short | sort | uniq -c`.
 | 2026-11-08 | 8 |
 
 ---
+
+## 2026-12-09 — Tap to talk, both at once (deployed 8:40 PM)
+
+### Improved
+- Voice: tap the mic button to turn your mic on and tap it again to turn it off. You no longer have to hold it.
+- Both players can have their mic on at the same time, like a phone call. The button shows "Mic on", "<name> is talking" or "Both talking".
+- Leaving the app or the game ending still turns the mic off right away.
 
 ## 2026-12-09 — Music keeps playing (deployed 8:28 PM)
 

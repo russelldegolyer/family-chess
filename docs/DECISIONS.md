@@ -94,7 +94,7 @@ engine cannot judge Lucena/Philidor), shifted/mirrored to other files.
 
 ## D-40 Walkie-talkie voice (2026-11-17)
 - Replaces the tap-and-accept call (D-31). While both players are in the same online game, the apps link up in the background (lower user id makes the offer); no ringing or Join.
-- Hold the mic button to talk: the mic track is attached to the connection only while held (`replaceTrack`), so nothing is sent otherwise. The other player's button lights green with "<name> is talking" (`talk` signal, refreshed every 2 s, clears after 5 s).
+- (Superseded by D-58: tap on / tap off.) Hold the mic button to talk: the mic track is attached to the connection only while held (`replaceTrack`), so nothing is sent otherwise. The other player's button lights green with "<name> is talking" (`talk` signal, refreshed every 2 s, clears after 5 s).
 - The mic closes when the button is released (Russell, 2026-11-19): 0.15 s tail for the last syllable, 0.06 s of silence so the other speaker fades cleanly, then the track stops. Game change/end, app hidden or an interruption close it at once. Same private channel and friendship rule as D-31; `navigator.audioSession` is set to play-and-record while the mic is open.
 
 ## D-41 Names in the app (2026-11-17)
@@ -160,3 +160,6 @@ Russell: spacing is 4 · 8 · 16 · 24 · 32 only (8 between cards, 16 after a t
 
 ## D-57 Move sounds mix with other audio (2026-12-09)
 Russell wants music from other apps to keep playing while he uses the app. `Sound.ensure()` sets `navigator.audioSession.type = 'ambient'` (was `'playback'`, which stopped other audio). Trade-off accepted: the iPhone ringer switch on silent mutes move sounds. Voice chat still switches to `'play-and-record'` while the mic is open.
+
+## D-58 Tap-to-talk, both mics at once (2026-12-09)
+Russell: tap the mic button to turn your mic on and tap again to turn it off (replaces hold-to-talk in D-40), and both players can have their mic on at the same time. The connection was already two-way; the button now shows "Mic on", "<name> is talking" or "Both talking". Leaving the app (page hidden), the game ending or the phone taking the mic (a call, Siri) still turns it off at once. Window blur no longer turns it off, so it stays on while you tap around the game. A one-time toast explains tapping again turns it off.

@@ -1,8 +1,9 @@
 /* Walkie-talkie voice between the two players of an online game (internet audio between the two apps).
    While both of you are in the same online game, the apps quietly link up in the background (no ringing, no Join).
-   Hold the mic button to talk: your voice streams live while you hold it and stops the moment you let go.
-   While you hold it, the other player's mic button lights up green with "<name> is talking".
-   Privacy: the microphone is only open while you hold the button. Letting go stops it within about 0.2 s (the last
+   Tap the mic button to turn your mic on, tap it again to turn it off (Russell, 2026-12-09). Both players can have
+   their mic on at the same time, like a phone call; echo cancellation keeps each phone's speaker out of its own mic.
+   While the other player's mic is on, your button shows "<name> is talking" (or "Both talking").
+   Privacy: the microphone is only open while your button is on. Turning it off stops it within about 0.2 s (the last
    syllable goes out, then the mic closes and the iPhone's mic light goes out); the game ending or leaving the app
    closes everything at once. Audio goes straight between the two apps, encrypted by WebRTC (DTLS-SRTP); it is never
    recorded, uploaded or stored. The "how to reach me" handshake runs on a PRIVATE realtime channel that only the two
@@ -22,7 +23,7 @@
   const S = {
     me: null, opp: null, oppName: '', gameId: null, inGame: false,
     pc: null, sid: null, sender: null, link: 'off',   /* link: off | connecting | on */
-    local: null, remote: null, holding: false, live: false, press: 0, pid: null, pressAt: 0, theyTalk: false,
+    local: null, remote: null, holding: false, live: false, press: 0, pressAt: 0, theyTalk: false,
     helloTimer: 0, linkTimer: 0, theyTimer: 0, beat: 0, reachTimer: 0, offTimer: 0,
     pendingIce: [], offering: false, meter: null, hinted: false,
   };
@@ -48,8 +49,10 @@
 #voiceBox.show{display:flex}
 #voiceBox button{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#f2f2f7;
  background:rgba(36,36,40,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
- touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s,box-shadow .12s}
+ touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s,box-shadow .12s}
 #voiceBox[data-s="arming"] .v-main{background:#1c5a33;color:#fff;transform:scale(1.06);box-shadow:0 0 0 3px rgba(48,209,88,.3),0 6px 18px rgba(0,0,0,.45)}
+#voiceBox[data-s="both"] .v-main{background:#1f8f45;color:#fff;transform:scale(1.12);animation:vPulse 1.1s ease-in-out infinite}
+#voiceBox[data-s="both"] .v-lbl{color:#30d158}
 #voiceBox[data-s="talking"] .v-main{background:#1f8f45;color:#fff;transform:scale(1.12);box-shadow:0 0 0 4px rgba(48,209,88,.55),0 0 22px rgba(48,209,88,.65)}
 #voiceBox[data-s="hearing"] .v-main{color:#30d158;box-shadow:0 0 0 2px rgba(48,209,88,.85),0 6px 18px rgba(0,0,0,.45);animation:vPulse 1.1s ease-in-out infinite}
 #voiceBox[data-s="hearing"].loud .v-main{background:rgba(31,143,69,.35)}
@@ -68,13 +71,8 @@
     mainBtn = document.createElement('button'); mainBtn.type = 'button'; mainBtn.className = 'v-main'; mainBtn.innerHTML = MIC;
     lbl = document.createElement('span'); lbl.className = 'v-lbl'; lbl.setAttribute('aria-live', 'polite');
     box.append(lbl, mainBtn); document.body.append(box);
-    /* hold to talk: pointer (touch and mouse) plus Space/Enter for keyboards */
-    mainBtn.addEventListener('pointerdown', (e) => { if (e.button > 0 || S.holding) return; e.preventDefault(); try { mainBtn.setPointerCapture(e.pointerId); } catch { /* old browser */ } void pressStart(e.pointerId); });
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) mainBtn.addEventListener(ev, (e) => pressEnd(e.pointerId));
-    mainBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); void pressStart('key'); } });
-    mainBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pressEnd('key'); } });
-    mainBtn.addEventListener('blur', () => pressEnd());
-    window.addEventListener('blur', () => pressEnd(null, true));   /* app switcher, Control Center, an incoming call */
+    /* tap to turn the mic on, tap again to turn it off (click covers touch, mouse, Space and Enter) */
+    mainBtn.addEventListener('click', () => { if (S.holding) pressEnd(); else void pressStart(); });
     box.addEventListener('contextmenu', (e) => e.preventDefault());
     audio = document.createElement('audio'); audio.autoplay = true; audio.setAttribute('playsinline', ''); audio.hidden = true; document.body.append(audio);
     new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -110,12 +108,13 @@
   }
   function paint() {
     if (!box) return;
-    const st = S.holding ? (S.live ? 'talking' : 'arming') : S.theyTalk ? 'hearing' : S.link === 'on' ? 'ready' : S.link;
+    const st = S.holding ? (!S.live ? 'arming' : S.theyTalk ? 'both' : 'talking') : S.theyTalk ? 'hearing' : S.link === 'on' ? 'ready' : S.link;
     box.dataset.s = st;
-    lbl.textContent = st === 'talking' ? (S.link === 'on' ? 'Talking…' : 'Connecting…') : st === 'hearing' ? S.oppName + ' is talking' : '';
+    lbl.textContent = st === 'talking' ? (S.link === 'on' ? 'Mic on' : 'Connecting…') : st === 'both' ? 'Both talking' : st === 'hearing' ? S.oppName + ' is talking' : '';
     const name = S.oppName || 'your opponent';
-    mainBtn.setAttribute('aria-label', 'Hold to talk to ' + name); mainBtn.setAttribute('aria-pressed', String(S.holding));
-    mainBtn.title = S.link === 'on' ? 'Hold to talk to ' + name : 'Hold to talk (connecting to ' + name + ')';
+    const what = S.holding ? 'Turn your mic off' : 'Turn your mic on to talk to ' + name;
+    mainBtn.setAttribute('aria-label', what); mainBtn.setAttribute('aria-pressed', String(S.holding));
+    mainBtn.title = S.link === 'on' || S.holding ? what : what + ' (connecting)';
     place();
   }
 
@@ -147,14 +146,14 @@
     if (m.t === 'talk') {
       clearTimeout(S.theyTimer);
       S.theyTalk = !!m.on;
-      if (S.theyTalk) { S.theyTimer = setTimeout(() => { S.theyTalk = false; paint(); }, 4000); playRemote(); }   /* refreshed every 1.5 s while they hold */
+      if (S.theyTalk) { S.theyTimer = setTimeout(() => { S.theyTalk = false; paint(); }, 4000); playRemote(); }   /* refreshed every 1.5 s while their mic is on */
       paint(); return;
     }
     if (m.t === 'bye') { relink(); }
   }
   function flushIce() { const q = S.pendingIce.splice(0); for (const c of q) S.pc?.addIceCandidate(c).catch(() => {}); }
 
-  /* ---------------- the line (connected in the background, silent until someone holds the button) ---------------- */
+  /* ---------------- the line (connected in the background, silent until someone turns their mic on) ---------------- */
   function startHello() {
     if (S.helloTimer || !S.inGame || S.link !== 'off') return;
     let n = 0;
@@ -232,7 +231,7 @@
   function playRemote() { if (audio?.srcObject && audio.paused) void audio.play().catch(() => {}); }
 
   /* ---------------- the microphone ---------------- */
-  /* one request at a time: a quick press-release-press shares the same request, so a second microphone can never
+  /* one request at a time: a quick on-off-on shares the same request, so a second microphone can never
      be opened and left running */
   let micPending = null;
   function mic() {
@@ -278,33 +277,32 @@
       : 'The microphone couldn’t start (' + n + '). Try again.');
   }
 
-  /* ---------------- hold to talk ---------------- */
-  async function pressStart(pid = null) {
+  /* ---------------- tap to talk (S.holding = your mic is switched on) ---------------- */
+  async function pressStart() {
     if (S.holding || !S.opp || !S.inGame) return;
     const press = ++S.press;
-    S.holding = true; S.live = false; S.pid = pid; S.pressAt = Date.now();
-    clearTimeout(S.offTimer); S.offTimer = 0;          /* pressed again while letting go: the same mic carries on */
+    S.holding = true; S.live = false; S.pressAt = Date.now();
+    clearTimeout(S.offTimer); S.offTimer = 0;          /* turned on again while closing: the same mic carries on */
     paint(); playRemote();
     navigator.vibrate?.(15);
     try { await mic(); } catch (e) { if (press === S.press) { S.holding = false; if (!S.local) session('auto'); paint(); micError(e); } return; }
     if (press !== S.press) return;                     /* a newer press took over */
-    if (!S.holding) return void closeMic();            /* let go before the mic was ready: nothing was sent */
+    if (!S.holding) return void closeMic();            /* turned off before the mic was ready: nothing was sent */
     for (const t of S.local.getAudioTracks()) t.enabled = true;
     await attachMic();
     if (press !== S.press || !S.holding) return;
-    S.live = true; paint();                            /* "Talking…" appears the moment your voice is going out */
+    S.live = true; paint();                            /* "Mic on" appears the moment your voice is going out */
+    if (!S.hinted) { S.hinted = true; toast('Mic on. Tap it again to turn it off.'); }
     send('talk', { on: true });
     clearInterval(S.beat); S.beat = setInterval(() => { if (S.holding) send('talk', { on: true }); }, 1500);
     if (S.link === 'off') { stopHello(); startHello(); }
     clearTimeout(S.reachTimer);
     if (S.link !== 'on') S.reachTimer = setTimeout(() => { if (S.link !== 'on') toast('Can’t reach ' + (S.oppName || 'your opponent') + ' yet. Voice works while you’re both in this game.'); }, 8000);
   }
-  function pressEnd(pid = null, now = false) {
+  function pressEnd(_unused = null, now = false) {
     if (!S.holding) return;
-    if (pid != null && S.pid != null && pid !== S.pid) return;   /* a different finger let go */
     S.holding = false; S.live = false; clearInterval(S.beat); clearTimeout(S.reachTimer);
-    if (Date.now() - S.pressAt < 300 && !S.hinted) { S.hinted = true; toast('Hold the mic button while you talk, then let go.'); }
-    paint();                                           /* the button lets go at once */
+    paint();                                           /* the button turns off at once */
     if (now || !S.local) { send('talk', { on: false }); closeMic(); return; }
     clearTimeout(S.offTimer);
     S.offTimer = setTimeout(() => {
